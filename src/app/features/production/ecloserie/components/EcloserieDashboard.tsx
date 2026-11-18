@@ -45,7 +45,6 @@ export function EcloserieDashboard() {
 	const debouncedHistorySearch = useDebouncedValue(historySearch);
 	const peutCreerEclosion = useCan("eclosions", "create");
 	const peutCreerLot = useCan("lots", "create");
-	const peutConfigurerBassin = useCan("bassins", "create");
 
 	useEffect(() => {
 		let isActive = true;
@@ -214,7 +213,6 @@ export function EcloserieDashboard() {
 
 			<nav className="ecloserie-actions" aria-label="Actions d'écloserie">
 				{/* <Button variant="ghost" href="/environnement/new">+ Ajouter un paramètre environnemental</Button> */}
-				{peutConfigurerBassin && <Button variant="ghost" href="/bassins/new">Configurer bassin / hapa</Button>}
 				{peutCreerEclosion && (
 					<Button variant="primary" href="/production/ecloserie/nouveau">
 						Enregistrer une éclosion
