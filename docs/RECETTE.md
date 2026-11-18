@@ -86,6 +86,9 @@ Cas limites :
 | G | liste des éclosions, lien vers un lot existant | les trois actions (la colonne « Lot » affiche « — » si aucun lot) | Lecture seule | `/production/ecloserie/nouveau` tapé à la main : refus |
 | E | liste des éclosions, lien vers un lot existant | les trois actions | Lecture seule | `/production/ecloserie/nouveau` tapé à la main : refus |
 
+Cas limites :
+- éclosion datée de moins de 3 jours après la ponte : doit être refusée (400 sous « Date d'éclosion »). **Aujourd'hui acceptée** : règle à corriger dans le backend (voir INTEGRATION.md, « Règles à corriger dans le backend »).
+
 ## Exemple : traitement, clôture (`/production/traitement/[id]`, guide § 4.2)
 
 | Rôle | Visible | Masqué | Parcours nominal | Refus attendus |

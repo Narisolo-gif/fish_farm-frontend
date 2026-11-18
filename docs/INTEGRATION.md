@@ -69,6 +69,17 @@ Les boutons à l'intérieur d'un écran suivent la même règle, action par acti
 | Durée des jetons (§ 6.8) | accès 15 j > refresh 7 j, « à corriger » | toujours 15 j / 7 j (`config/settings.py`) | à signaler au backend |
 | Sortie de stock | sortie et création du lot via `grossissement/lots-grossissement/apercu-sortie/` et `POST lots-grossissement/` (§ 4.7) | `effectifs/sorties-stock/` est en lecture seule, plus l'action `annuler` | le code : le frontend doit migrer (voir Stock) |
 
+## Règles à corriger dans le backend
+
+Constatées pendant la recette du frontend. Le backend reste l'autorité : le frontend n'ajoute pas ces contrôles de son côté. Il les reflétera (date minimale du champ, message) une fois la règle en place côté backend.
+
+| Constat (date) | Règle attendue | État actuel du backend | Où corriger |
+|---|---|---|---|
+| Éclosion le jour même de la ponte acceptée (recette du 2026-11-18) | `date_eclosion` ≥ `date_ponte` + **3 jours** ; sinon 400 sur la clé `date_eclosion`, avec un message en français | `validate_date_eclosion` refuse seulement une date future ; aucune comparaison avec la date de la ponte (`reference_ponte`) | `apps/ecloserie/serializers.py` (validation croisée avec la ponte), test associé, `REGLES_DE_GESTION_FISH_FARM.md`, guide d'intégration § 4 |
+| Durée des jetons (guide § 6.8) | jeton d'accès plus court que le refresh | accès 15 j, refresh 7 j | `config/settings.py` |
+
+Côté frontend, une fois la règle corrigée : le formulaire `/production/ecloserie/nouveau` prendra comme date minimale la date de la ponte choisie + 3 jours.
+
 ## Écrans
 
 Statuts : **fait** (branché et conforme), **partiel** (branché, mais des écarts à corriger), **à faire** (maquette ou non branché), **hors périmètre** (pas d'API backend).
