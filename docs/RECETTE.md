@@ -152,6 +152,24 @@ Cas limites :
 - lot sorti vers le grossissement : la fiche affiche « Sorti », les journaux passent en lecture seule ;
 - « Sortir vers le grossissement » mène à `/production/grossissement/nouveau?stock=<id>` : le préremplissage arrive à l'étape grossissement (sortie).
 
+## Journaux de terrain (onglets mortalité et provende des fiches, guide § 4.5, § 4.6)
+
+À dérouler sur une fiche traitement en cours, puis sur une fiche stock.
+
+| Rôle | Visible | Masqué | Parcours nominal | Refus attendus |
+|---|---|---|---|---|
+| A | « + Mortalité / perte », « + Consommation », « Corriger », « Annuler » | — | Comme D | — |
+| D | idem A | — | Saisir une mortalité (cause), une perte (catégorie et justification), une distribution → ligne ajoutée, totaux à jour ; « Corriger » → motif + nouvelle saisie → ancienne ligne « Annulé », nouvelle ligne valide ; « Annuler » → motif → ligne « Annulé » | 400 affiché tel quel : effectif insuffisant, plus de 3 distributions dans la journée, date future |
+| G | journaux, totaux | saisie, « Corriger », « Annuler » | Lecture seule | — |
+| E | « + Mortalité / perte », « + Consommation » | « Corriger », « Annuler » | Saisir une mortalité et une distribution | idem D |
+
+Cas limites :
+- traitement clôturé avec « Non » à la mise en stock (hapas bloqués) : saisie refusée par le backend, message affiché sous le formulaire ;
+- lot clôturé : journal en lecture seule (pas de bouton) ou refus du backend ;
+- correction dont la nouvelle saisie échoue : message « l'événement d'origine a été annulé, mais la nouvelle saisie a échoué… » ;
+- utilisateur pas encore chargé : aucun bouton d'écriture, puis apparition sans erreur ;
+- double clic sur « Enregistrer » ou « Confirmer » : bouton désactivé pendant l'envoi.
+
 ## À automatiser plus tard (Playwright)
 
 Phase suivante, rien n'est installé pour l'instant. Un parcours par rôle sur la base `seed_grossissement` :
