@@ -9,6 +9,9 @@ export type EvenementMortalitePerte = {
 	reference_bassin: string;
 	id_hapa: number | null;
 	nom_hapa: string | null;
+	/** Lot présent dans le hapa (ou le bassin) au moment de la saisie. */
+	id_lot?: number | null;
+	reference_lot?: string | null;
 	espece: string;
 	quantite: number;
 	date_evenement: string;

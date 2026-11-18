@@ -112,7 +112,9 @@ Cas limites :
 | G | liste, fiches | « + Nouveau traitement » | Lecture seule | `/production/traitement/nouveau` tapé à la main : refus |
 | E | liste, fiches | « + Nouveau traitement » | Lecture seule | idem G |
 
-Cas limites : un lot déjà en traitement, ou « sans traitement », n'est pas proposé.
+Cas limites :
+- un lot déjà en traitement, ou « sans traitement », n'est pas proposé ;
+- onglet mortalité de la fiche : le journal liste les mortalités et pertes du lot (`?lot=<id_lot>`), y compris celles saisies dans un hapa partagé ou sans hapa ; plus de filtre par hapa ni par date. Même comportement sur la fiche de mise en stock.
 
 ## Traitement, clôture (`/production/traitement/[id]`, onglet clôture, guide § 4.2)
 

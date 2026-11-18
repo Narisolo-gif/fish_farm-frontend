@@ -12,6 +12,7 @@ import { AnnulationDialog } from "@/app/features/production/shared/mortalite-ui/
 import { MortalitePerteForm } from "@/app/features/production/shared/mortalite-ui/components/MortalitePerteForm";
 import {
 	annulerEvenement,
+	filtresEvenements,
 	getCategories,
 	getCauses,
 	getEvenements,
@@ -44,6 +45,8 @@ export type MortalitePerteJournalProps = {
 	espece?: string | null;
 	/** Date de début de l'opération (YYYY-MM-DD) : les événements antérieurs sont ignorés. */
 	dateMin?: string | null;
+	/** Journal d'un lot : les événements sont lus avec `?lot=`, sans filtre par hapa ni par date. */
+	lotId?: number | null;
 	readOnly?: boolean;
 	readOnlyReason?: string;
 	title?: string;
@@ -63,6 +66,7 @@ export function MortalitePerteJournal({
 	restrictToHapas = false,
 	espece = null,
 	dateMin = null,
+	lotId = null,
 	readOnly = false,
 	readOnlyReason = "",
 	title = "Journal mortalité / perte",
@@ -89,7 +93,7 @@ export function MortalitePerteJournal({
 		if (bassinId === null) return;
 		try {
 			const [loadedEvenements, loadedMouvements, loadedCauses, loadedCategories] = await Promise.all([
-				getEvenements({ bassin: bassinId, date_min: dateMin ?? undefined }),
+				getEvenements(filtresEvenements({ bassinId, lotId, dateMin })),
 				getMouvements({ bassin: bassinId }),
 				getCauses(),
 				getCategories(),
@@ -104,7 +108,7 @@ export function MortalitePerteJournal({
 		} finally {
 			setIsLoading(false);
 		}
-	}, [bassinId, dateMin]);
+	}, [bassinId, dateMin, lotId]);
 
 	// Le parent change la `key` du journal quand le périmètre change : l'état repart alors de zéro.
 	useEffect(() => {
@@ -118,9 +122,13 @@ export function MortalitePerteJournal({
 		[restrictToHapas, scopeHapaIds, espece],
 	);
 
+	// Avec `lotId`, le backend a déjà restreint les événements au lot : pas de filtre par hapa.
 	const scopedEvenements = useMemo(
-		() => evenements.filter((evenement) => inScope({ hapa_id: evenement.id_hapa, espece: evenement.espece })),
-		[evenements, inScope],
+		() =>
+			lotId !== null
+				? evenements
+				: evenements.filter((evenement) => inScope({ hapa_id: evenement.id_hapa, espece: evenement.espece })),
+		[evenements, inScope, lotId],
 	);
 	const scopedMouvements = useMemo(
 		() => mouvements.filter((mouvement) => inScope({ hapa_id: mouvement.hapa, espece: mouvement.espece })),

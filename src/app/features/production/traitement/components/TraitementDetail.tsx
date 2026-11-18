@@ -120,7 +120,7 @@ export function TraitementDetail({ traitementId }: { traitementId: string }) {
 							bassinCategorie="TRAITEMENT"
 							hapas={traitementDetail.hapas.map((hapa) => ({ id: hapa.id_hapa, nom: hapa.nom_hapa }))}
 							restrictToHapas
-							dateMin={traitementDetail.date_ouverture.slice(0, 10)}
+							lotId={traitementDetail.id_lot}
 							readOnly={isClosed}
 							readOnlyReason="Traitement clôturé : les hapas sont bloqués, les écarts se justifient à la mise en stock."
 						/>
