@@ -17,7 +17,7 @@ Le client API ajoute le jeton et rafraîchit la session sur 401 (`src/lib/apiCli
 **Règle unique : un écran est accessible si et seulement si l'appel API principal de l'écran est autorisé pour le rôle.** Le frontend n'ajoute aucune règle : il lit `can(role, ressource, action)` sur la copie de `MATRICE` (`src/lib/permissions.ts`, voir `apps/core/permissions.py`). Si la matrice backend change, l'accès aux écrans suit après resynchronisation de `permissions.ts`.
 
 Conséquences :
-- l'**espace d'administration** repose sur les comptes (`utilisateurs.list` : A, D, G). Il n'est donc **jamais accessible à l'Employé** ;
+- la **gestion des utilisateurs** (`/utilisateurs`) repose sur `utilisateurs.list` (A, D, G) : elle n'est **jamais accessible à l'Employé**. Il n'y a plus d'espace d'administration séparé (décision du 2026-11-18) : un seul menu pour tous, filtré par la matrice ;
 - un écran sans API n'a pas de droit dans la matrice et reste **refusé** (refus par défaut, comme le backend) ;
 - un rôle non autorisé voit « Vous n'avez pas les droits nécessaires pour cette action. » (`MESSAGE_403`), sans qu'aucun appel d'API ne parte. La navigation ne montre pas les liens qu'il ne peut pas ouvrir ;
 - tant que `/api/auth/me/` n'a pas répondu, l'écran n'affiche ni contenu ni refus ;
@@ -25,12 +25,11 @@ Conséquences :
 
 | Route | Appel principal | Droit API | A | D | G | E |
 |---|---|---|:-:|:-:|:-:|:-:|
-| `/admin` (accueil) | comptes | `utilisateurs.list` | ✓ | ✓ | ✓ | — |
-| `/admin/users` | `GET /api/users/` | `utilisateurs.list` | ✓ | ✓ | ✓ | — |
-| `/admin/users/new` | `POST /api/users/` | `utilisateurs.create` | ✓ | — | ✓ | — |
+| `/utilisateurs` | `GET /api/users/` | `utilisateurs.list` | ✓ | ✓ | ✓ | — |
+| `/utilisateurs/new` | `POST /api/users/` | `utilisateurs.create` | ✓ | — | ✓ | — |
 | action de modification d'un compte | `PATCH /api/users/{id}/` | `utilisateurs.partial_update` (+ garde-fou : seul A agit sur un compte Administrateur ou attribue ce rôle) | ✓ | — | ✓ | — |
 | action de désactivation / réinitialisation | `DELETE`, `reset-password` | `utilisateurs.destroy`, `utilisateurs.reset_password` | ✓ | — | ✓ | — |
-| `/admin/orders`, `/admin/orders/[reference]` | aucune API (module commandes pas encore développé) | — | — | — | — | — |
+| `/admin/...` (supprimé), commandes | aucune API (module commandes pas encore développé) ; maquettes supprimées, à recréer avec l'API | — | — | — | — | — |
 | `/provende` (gestion des provendes : liste, création, modification) | `POST provende/`, `PATCH provende/{id}/` | `provendes.create` | ✓ | ✓ | — | — |
 | `/provende/new` | `POST provende/` | `provendes.create` | ✓ | ✓ | — | — |
 | `/change-password` | `POST /api/users/change-password/` | `utilisateurs.change_password` | ✓ | ✓ | ✓ | ✓ |
@@ -53,9 +52,9 @@ Conséquences :
 
 Les boutons à l'intérieur d'un écran suivent la même règle, action par action (`useCan`).
 
-**Page d'arrivée après connexion** : `/change-password` si `must_change_password` est vrai. Sinon `/admin` pour l'Administrateur, et `/production` pour les autres rôles.
+**Page d'arrivée après connexion** : `/change-password` si `must_change_password` est vrai. Sinon `/utilisateurs` pour l'Administrateur et la Gestionnaire, et `/production` pour le Directeur et l'Employé.
 
-**Navigation** : un lien n'apparaît que si sa route est accessible. L'Employé ne voit donc pas l'espace d'administration, la Gestionnaire et l'Employé ne voient pas « Provenderies », et `/admin/orders` est **caché pour tous** (décision du 2026-11-18 : le module commandes n'est pas encore développé côté backend). Les liens `/admin/stock` et `/admin/alerts` n'existent pas et sont retirés.
+**Navigation** : un lien n'apparaît que si sa route est accessible. Un seul menu pour tous les rôles : l'Employé ne voit pas « Utilisateurs », la Gestionnaire et l'Employé ne voient pas « Provenderies ».
 
 **Mise en œuvre** : la table est codée dans `src/lib/acces.ts` (`DROITS_ECRANS`, `peutOuvrir`), et un test vérifie que chaque page de `src/app` y a un droit. Le contrôle est posé une seule fois, dans `AppShell`, autour de toutes les pages (`AccesProtege`), et les menus sont filtrés avec `peutOuvrir`. Une nouvelle page doit être ajoutée à la table, sinon elle est refusée à tous.
 
@@ -78,12 +77,10 @@ Deux écarts concernent **tous** les écrans de production : aucun bouton n'est 
 
 | Route | Écran | Endpoints appelés | Statut | Écarts à corriger (section du guide) |
 |---|---|---|---|---|
-| `/login` | Connexion | `auth/login/`, `auth/me/` | fait | Redirection : seul l'Administrateur va vers `/admin` ; la Gestionnaire (qui gère les comptes) va vers `/production` (§ 3). |
+| `/login` | Connexion | `auth/login/`, `auth/me/` | fait | Arrivée : `/utilisateurs` pour A et G, `/production` pour D et E. |
 | tous | Accès aux écrans | `auth/me/` | fait | Contrôle par écran conforme au droit API (voir « Accès aux écrans par rôle »). |
 | `/change-password` | Mot de passe | `users/change-password/` | fait | — |
-| `/admin` | Accueil administration | aucun (données `src/lib/data.ts`) | à faire | Maquette. La navigation pointe vers `/admin/stock` et `/admin/alerts`, routes inexistantes. |
-| `/admin/users`, `/admin/users/new` | Comptes | `users/`, `roles` | partiel | Écriture réservée à A et G ; seul A attribue le rôle Administrateur ou modifie un compte Administrateur (§ 3). Vérifier la désactivation et la réinitialisation contre `54ffab2`. |
-| `/admin/orders`, `/admin/orders/[reference]` | Commandes | aucun (`src/lib/data.ts`) | caché | Pas d'API (module non développé côté backend). Route refusée et lien retiré du menu jusqu'à l'existence de l'API. |
+| `/utilisateurs`, `/utilisateurs/new` | Comptes | `users/`, `roles` | partiel | Écriture réservée à A et G ; seul A attribue le rôle Administrateur ou modifie un compte Administrateur (§ 3). Vérifier la désactivation et la réinitialisation contre `54ffab2`. |
 | `/dashboard` | Indicateurs | aucun | à faire | Maquette. |
 | `/production` | Accueil production | aucun (`src/lib/data.ts`) | à faire | Maquette. |
 | `/production/reproduction` | Reproductions et pontes | `bassins/`, `reproduction/reproductions/`, `reproduction/pontes/` | partiel | Création et désactivation : A, D seulement (§ 3). |
@@ -105,5 +102,4 @@ Deux écarts concernent **tous** les écrans de production : aucun bouton n'est 
 
 ## Données locales à retirer
 
-- `src/app/features/production/shared/data/localProductionRecords.ts` : enregistrements gardés dans le navigateur.
-- `src/lib/data.ts` : maquettes. Elles sont utilisées par `BassinSelector`, `LotSelector`, `/admin`, `/admin/orders` et `/production`.
+- `src/lib/data.ts` : maquettes. Elles sont utilisées par `/` et `/production`.

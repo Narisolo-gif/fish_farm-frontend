@@ -44,10 +44,9 @@ Avec chaque compte, taper l'URL à la main. ✓ = l'écran s'affiche ; ✗ = mes
 
 | Route | A | D | G | E |
 |---|:-:|:-:|:-:|:-:|
-| `/admin` | ✓ | ✓ | ✓ | ✗ |
-| `/admin/users` | ✓ | ✓ | ✓ | ✗ |
-| `/admin/users/new` | ✓ | ✗ | ✓ | ✗ |
-| `/admin/orders` | ✗ | ✗ | ✗ | ✗ |
+| `/utilisateurs` | ✓ | ✓ | ✓ | ✗ |
+| `/utilisateurs/new` | ✓ | ✗ | ✓ | ✗ |
+| `/admin`, `/admin/users` (routes supprimées) | ✗ | ✗ | ✗ | ✗ |
 | `/provende`, `/provende/new` | ✓ | ✓ | ✗ | ✗ |
 | `/bassins` | ✓ | ✓ | ✓ | ✓ |
 | `/bassins/new` | ✓ | ✓ | ✗ | ✗ |
@@ -59,9 +58,9 @@ Avec chaque compte, taper l'URL à la main. ✓ = l'écran s'affiche ; ✗ = mes
 | `/change-password` | ✓ | ✓ | ✓ | ✓ |
 
 Contrôles :
-- Employé sur `/admin` : refus, et aucun appel `/api/users/` dans l'onglet Réseau des DevTools.
-- En-tête : « Administration » visible pour A, D, G seulement ; « Provenderies » pour A, D seulement.
-- Menu admin : « Commandes » n'apparaît jamais.
+- Employé sur `/utilisateurs` : refus, et aucun appel `/api/users/` dans l'onglet Réseau des DevTools.
+- Un seul menu pour tous : « Utilisateurs » visible pour A, D, G seulement ; « Provenderies » pour A, D seulement ; aucun lien « Administration » ni « Commandes ».
+- Arrivée après connexion : A et G sur `/utilisateurs`, D et E sur `/production`.
 - Déconnecté (jetons supprimés dans les DevTools) : toute route renvoie vers `/login`.
 - Pendant le chargement de l'utilisateur, ni contenu ni message de refus ne clignote.
 

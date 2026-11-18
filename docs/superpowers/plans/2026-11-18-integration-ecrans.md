@@ -160,6 +160,13 @@ it("refuse un rôle inconnu ou absent", () => {
   - l'Employé qui tape `/admin` voit le refus, et aucun appel `/api/users/` ne part (onglet Réseau) ;
   - les menus ne montrent que les liens accessibles.
 
+### Tâche 1b : un seul menu, plus d'espace d'administration (`feat/integration-01b-navigation`)
+
+Décision du 2026-11-18 : l'espace `/admin` (accueil maquette, menu latéral redondant, commandes cachées) est supprimé. La gestion des comptes devient `/utilisateurs` et `/utilisateurs/new`, accessible selon la matrice (`utilisateurs.list` / `create`). Un seul menu pour tous les rôles, filtré par `peutOuvrir`. Arrivée après connexion : `/utilisateurs` pour A et G, `/production` pour D et E. Le regroupement des accueils maquettes (`/`, `/dashboard`, `/production`) est reporté.
+
+- [x] Tests mis à jour d'abord (`acces.test.ts`, `accueil.test.ts`), vus rouges, puis verts.
+- [x] Pages déplacées, `src/app/admin` supprimé, `AppShell` simplifié, docs mises à jour.
+
 ### Tâche 2 : reproduction, pontes, éclosions (`feat/integration-02-reproduction`)
 
 **Fichiers :**
@@ -310,7 +317,7 @@ Le backend gère le **catalogue** des provendes (types et provendes) ; il n'a **
 
 ### Tâche 13 : comptes (`feat/integration-13-comptes`)
 
-**Fichiers :** créer `src/app/admin/users/usersApi.ts`, `src/app/admin/users/comptes.logic.ts` (+ tests) ; modifier `admin/users/page.tsx`, `admin/users/new/page.tsx` (l'accès aux routes est déjà assuré par la tâche 1).
+**Fichiers :** créer `src/app/utilisateurs/usersApi.ts`, `src/app/utilisateurs/comptes.logic.ts` (+ tests) ; modifier `utilisateurs/page.tsx`, `utilisateurs/new/page.tsx` (l'accès aux routes est déjà assuré par la tâche 1).
 
 **Interfaces produites :**
 - `rolesAttribuables(roleCourant: string | null, roles: {id: number; libelle: string}[])` : tous pour l'Administrateur ; sans « Administrateur » pour la Gestionnaire ; aucun pour les autres.
