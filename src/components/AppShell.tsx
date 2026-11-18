@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { AccesProtege } from "@/components/AccesProtege";
+import { peutOuvrir } from "@/lib/acces";
 import { logout } from "@/lib/apiClient";
 import { useCurrentUser } from "@/lib/currentUser";
 
 type SidebarProps = {
   isAdmin: boolean;
+  role: string | undefined;
   onLogout: () => void;
 };
 
@@ -18,6 +21,14 @@ const adminNavigation = [
   { label: "Bassins", href: "/bassins", icon: "⌂" },
 ];
 
+const topNavigation = [
+  { label: "Dashboard", href: "/dashboard" },
+  { label: "Production", href: "/production" },
+  { label: "Administration", href: "/admin" },
+  { label: "Bassins", href: "/bassins" },
+  { label: "Provenderies", href: "/provende" },
+];
+
 const productionNavigation = [
   { label: "Reproduction", href: "/production/reproduction", icon: "♡" },
   { label: "Écloserie", href: "/production/ecloserie", icon: "◯" },
@@ -27,8 +38,11 @@ const productionNavigation = [
   { label: "Grossissements", href: "/production/grossissement", icon: "↟" },
 ];
 
-function Sidebar({ isAdmin, onLogout }: SidebarProps) {
-  const navigation = isAdmin ? adminNavigation : productionNavigation;
+function Sidebar({ isAdmin, role, onLogout }: SidebarProps) {
+  // Un lien n'apparaît que si son écran est accessible (droit API, voir `acces.ts`).
+  const navigation = (isAdmin ? adminNavigation : productionNavigation).filter((item) =>
+    peutOuvrir(role, item.href),
+  );
 
   return (
     <aside className="sidebar">
@@ -58,6 +72,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { user } = useCurrentUser();
   const username = user?.username ?? "Utilisateur";
+  const role = user?.role?.libelle;
 
   async function handleLogout() {
     await logout();
@@ -78,10 +93,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </span>
         </Link>
         <nav className="topnav" aria-label="Navigation principale">
-          <Link href="/dashboard">Dashboard</Link>
-          <Link href="/production">Production</Link>
-          <Link href="/bassins">Bassins</Link>
-          <Link href="/provende">Provenderies</Link>
+          {topNavigation
+            .filter((item) => peutOuvrir(role, item.href))
+            .map((item) => (
+              <Link key={item.href} href={item.href}>{item.label}</Link>
+            ))}
         </nav>
         <label className="search-box">
           <span aria-hidden="true">⌕</span>
@@ -103,8 +119,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <div className="workspace">
-        <Sidebar isAdmin={pathname.startsWith("/admin")} onLogout={handleLogout} />
-        <main className="main-content">{children}</main>
+        <Sidebar isAdmin={pathname.startsWith("/admin")} role={role} onLogout={handleLogout} />
+        <main className="main-content">
+          <AccesProtege chemin={pathname}>{children}</AccesProtege>
+        </main>
       </div>
       <footer className="footer">
         <span>Fish Farm Anosy</span>

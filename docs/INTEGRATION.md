@@ -36,7 +36,7 @@ Conséquences :
 | `/change-password` | `POST /api/users/change-password/` | `utilisateurs.change_password` | ✓ | ✓ | ✓ | ✓ |
 | `/bassins`, `/bassins/[bassinId]` | `GET bassins/` | `bassins.list`, `bassins.retrieve` | ✓ | ✓ | ✓ | ✓ |
 | `/bassins/new` | `POST bassins/` | `bassins.create` | ✓ | ✓ | — | — |
-| `/production`, `/dashboard` (accueils) | lecture de la production | `lots.list` | ✓ | ✓ | ✓ | ✓ |
+| `/`, `/production`, `/dashboard` (accueils) | lecture de la production | `lots.list` | ✓ | ✓ | ✓ | ✓ |
 | `/production/reproduction` | `GET reproductions/` | `reproductions.list` | ✓ | ✓ | ✓ | ✓ |
 | `/production/ecloserie` | `GET ecloserie/` | `eclosions.list` | ✓ | ✓ | ✓ | ✓ |
 | `/production/ecloserie/nouveau` | `POST ecloserie/` | `eclosions.create` | ✓ | ✓ | — | — |
@@ -57,7 +57,7 @@ Les boutons à l'intérieur d'un écran suivent la même règle, action par acti
 
 **Navigation** : un lien n'apparaît que si sa route est accessible. L'Employé ne voit donc pas l'espace d'administration, la Gestionnaire et l'Employé ne voient pas « Provenderies », et `/admin/orders` est **caché pour tous** (décision du 2026-11-18 : le module commandes n'est pas encore développé côté backend). Les liens `/admin/stock` et `/admin/alerts` n'existent pas et sont retirés.
 
-**État actuel** : `src/app/admin/layout.tsx` ne contrôle rien. Aujourd'hui, un Employé connecté ouvre tout l'espace d'administration. Ce sera corrigé à l'étape « accès aux écrans » du plan d'intégration, avant tout écran.
+**Mise en œuvre** : la table est codée dans `src/lib/acces.ts` (`DROITS_ECRANS`, `peutOuvrir`), et un test vérifie que chaque page de `src/app` y a un droit. Le contrôle est posé une seule fois, dans `AppShell`, autour de toutes les pages (`AccesProtege`), et les menus sont filtrés avec `peutOuvrir`. Une nouvelle page doit être ajoutée à la table, sinon elle est refusée à tous.
 
 ## Écarts entre le guide et le code backend
 
@@ -79,7 +79,7 @@ Deux écarts concernent **tous** les écrans de production : aucun bouton n'est 
 | Route | Écran | Endpoints appelés | Statut | Écarts à corriger (section du guide) |
 |---|---|---|---|---|
 | `/login` | Connexion | `auth/login/`, `auth/me/` | fait | Redirection : seul l'Administrateur va vers `/admin` ; la Gestionnaire (qui gère les comptes) va vers `/production` (§ 3). |
-| tous | Accès aux écrans | `auth/me/` | à faire | Aucun contrôle d'accès par écran : l'Employé ouvre `/admin`. Voir « Accès aux écrans par rôle ». |
+| tous | Accès aux écrans | `auth/me/` | fait | Contrôle par écran conforme au droit API (voir « Accès aux écrans par rôle »). |
 | `/change-password` | Mot de passe | `users/change-password/` | fait | — |
 | `/admin` | Accueil administration | aucun (données `src/lib/data.ts`) | à faire | Maquette. La navigation pointe vers `/admin/stock` et `/admin/alerts`, routes inexistantes. |
 | `/admin/users`, `/admin/users/new` | Comptes | `users/`, `roles` | partiel | Écriture réservée à A et G ; seul A attribue le rôle Administrateur ou modifie un compte Administrateur (§ 3). Vérifier la désactivation et la réinitialisation contre `54ffab2`. |
