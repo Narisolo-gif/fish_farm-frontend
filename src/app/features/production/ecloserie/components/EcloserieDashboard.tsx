@@ -1,6 +1,5 @@
 "use client";
 
-import { listResults } from "@/lib/formatters";
 import { useEffect, useMemo, useState } from "react";
 import { DataTable } from "@/components/DataTable";
 import { Button, SectionHeading, StatCard } from "@/components/ui";
@@ -20,14 +19,18 @@ import type {
 } from "@/app/features/production/reproduction/types/reproduction.types";
 import type { EnvironmentalBasin } from "@/app/features/production/shared/environnement/types/environment.types";
 import type { LotRecord } from "@/app/features/production/lots/types/lot.types";
-import { apiRequest } from "@/lib/apiClient";
-import { getAccessToken } from "@/lib/session";
+import { useCan } from "@/lib/currentUser";
+import { getEclosions } from "@/app/features/production/ecloserie/services/ecloserieApi";
+import { getLots } from "@/app/features/production/lots/services/lotApi";
+import {
+	getBassinsReproduction,
+	getPontes,
+	getReproductions,
+} from "@/app/features/production/reproduction/services/reproductionApi";
 import { matchesSearch } from "@/lib/search";
 import Link from "next/link";
 
 const rowsPerPage = 10;
-
-type ApiListResponse<T> = T[] | { results: T[] };
 
 export function EcloserieDashboard() {
 	const [basins, setBasins] = useState<EnvironmentalBasin[]>([]);
@@ -40,35 +43,28 @@ export function EcloserieDashboard() {
 	const [historyError, setHistoryError] = useState("");
 	const [historySearch, setHistorySearch] = useState("");
 	const debouncedHistorySearch = useDebouncedValue(historySearch);
+	const peutCreerEclosion = useCan("eclosions", "create");
+	const peutCreerLot = useCan("lots", "create");
+	const peutConfigurerBassin = useCan("bassins", "create");
 
 	useEffect(() => {
 		let isActive = true;
 
 		void Promise.resolve().then(async () => {
-			const accessToken = getAccessToken();
-			if (!accessToken) {
-				if (isActive) {
-					setHistoryError("Votre session a expiré. Veuillez vous reconnecter.");
-					setIsLoadingHistory(false);
-				}
-				return;
-			}
-
 			try {
-				const [basinsResponse, reproductionsResponse, pontesResponse, eclosionsResponse, lotsResponse] = await Promise.all([
-					apiRequest<ApiListResponse<EnvironmentalBasin>>("/api/v1/bassins/?categorie=REPRODUCTION"),
-					apiRequest<ApiListResponse<ReproductionRecord>>("/api/v1/reproduction/reproductions/"),
-					apiRequest<ApiListResponse<PonteRecord>>("/api/v1/reproduction/pontes/"),
-					apiRequest<ApiListResponse<ApiEclosionRecord>>("/api/v1/ecloserie/"),
-					apiRequest<ApiListResponse<LotRecord>>("/api/v1/lots/"),
+				const [loadedBasins, loadedReproductions, loadedPontes, loadedEclosions, loadedLots] = await Promise.all([
+					getBassinsReproduction(),
+					getReproductions(),
+					getPontes(),
+					getEclosions(),
+					getLots(),
 				]);
 				if (isActive) {
-					const loadedBasins = listResults(basinsResponse);
 					setBasins(loadedBasins);
-					setReproductions(listResults(reproductionsResponse));
-					setPontes(listResults(pontesResponse));
-					setEclosions(listResults(eclosionsResponse));
-					setLots(listResults(lotsResponse));
+					setReproductions(loadedReproductions);
+					setPontes(loadedPontes);
+					setEclosions(loadedEclosions);
+					setLots(loadedLots);
 					// Bassins triés par date de création décroissante : le plus récent par défaut.
 					setSelectedBasinId(loadedBasins[0]?.id ?? null);
 				}
@@ -186,7 +182,7 @@ export function EcloserieDashboard() {
 								eclosion.observation || "—",
 								lot ? (
 									<Link key={`${eclosion.id}-lot`} href={`/production/lots/${lot.id}`}>{lot.reference}</Link>
-								) : eclosion.statut === undefined || eclosion.statut === "ACTIF" ? (
+								) : peutCreerLot && (eclosion.statut === undefined || eclosion.statut === "ACTIF") ? (
 									<Link key={`${eclosion.id}-lot`} href={`/production/lots/new?eclosion=${eclosion.id}`}>
 										Créer le lot
 									</Link>
@@ -218,10 +214,12 @@ export function EcloserieDashboard() {
 
 			<nav className="ecloserie-actions" aria-label="Actions d'écloserie">
 				{/* <Button variant="ghost" href="/environnement/new">+ Ajouter un paramètre environnemental</Button> */}
-				<Button variant="ghost" href="/bassins/new">Configurer bassin / hapa</Button>
-				<Button variant="primary" href="/production/ecloserie/nouveau">
-					Enregistrer une éclosion
-				</Button>
+				{peutConfigurerBassin && <Button variant="ghost" href="/bassins/new">Configurer bassin / hapa</Button>}
+				{peutCreerEclosion && (
+					<Button variant="primary" href="/production/ecloserie/nouveau">
+						Enregistrer une éclosion
+					</Button>
+				)}
 			</nav>
 		</div>
 	);

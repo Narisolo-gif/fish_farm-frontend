@@ -2,11 +2,9 @@
 
 import { type FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { apiRequest } from "@/lib/apiClient";
-import { getAccessToken } from "@/lib/session";
+import { createEclosion } from "@/app/features/production/ecloserie/services/ecloserieApi";
+import { getPontes } from "@/app/features/production/reproduction/services/reproductionApi";
 import type { PonteRecord } from "@/app/features/production/reproduction/types/reproduction.types";
-
-type ApiListResponse<T> = T[] | { results: T[] };
 
 export function NewEclosionForm() {
 	const router = useRouter();
@@ -22,21 +20,10 @@ export function NewEclosionForm() {
 		let isActive = true;
 
 		void Promise.resolve().then(async () => {
-			const accessToken = getAccessToken();
-			if (!accessToken) {
-				if (isActive) {
-					setPontesError("Votre session a expiré. Veuillez vous reconnecter.");
-					setIsLoadingPontes(false);
-				}
-				return;
-			}
-
 			try {
-				const response = await apiRequest<ApiListResponse<PonteRecord>>(
-					"/api/v1/reproduction/pontes/",
-				);
+				const loadedPontes = await getPontes();
 				if (isActive) {
-					setPontes(Array.isArray(response) ? response : response.results);
+					setPontes(loadedPontes);
 				}
 			} catch (error) {
 				if (isActive) {
@@ -93,26 +80,17 @@ export function NewEclosionForm() {
 			return;
 		}
 
-		const accessToken = getAccessToken();
-		if (!accessToken) {
-			setSaveError("Votre session a expiré. Veuillez vous reconnecter.");
-			return;
-		}
-
 		setIsSubmitting(true);
 		setSaveError("");
 
 		try {
-			await apiRequest("/api/v1/ecloserie/", {
-				method: "POST",
-				body: JSON.stringify({
-					reference: reference.trim(),
-					reference_ponte: selectedPonte.reference,
-					date_eclosion: hatchingDate,
-					quantite_oeufs_eclos: hatchedEggQuantity,
-					quantite_alevins_obtenu: fryQuantity,
-					observation: observation.trim(),
-				}),
+			await createEclosion({
+				reference: reference.trim(),
+				reference_ponte: selectedPonte.reference,
+				date_eclosion: hatchingDate,
+				quantite_oeufs_eclos: hatchedEggQuantity,
+				quantite_alevins_obtenu: fryQuantity,
+				observation: observation.trim(),
 			});
 			router.push("/production/ecloserie");
 		} catch (error) {

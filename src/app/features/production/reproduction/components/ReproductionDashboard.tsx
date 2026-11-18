@@ -1,6 +1,5 @@
 "use client";
 
-import { listResults } from "@/lib/formatters";
 import { useEffect, useMemo, useState } from "react";
 import { SectionHeading } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
@@ -16,8 +15,15 @@ import {
 } from "@/app/features/production/reproduction/components/ReproductionBasinHeader";
 import { EnvironmentalParametersSection } from "@/app/features/production/shared/environnement/components/EnvironmentalParametersSection";
 import { MortalitePerteJournal } from "@/app/features/production/shared/mortalite-ui/components/MortalitePerteJournal";
-import { ApiError, type ApiFieldErrors, apiRequest } from "@/lib/apiClient";
-import { getAccessToken } from "@/lib/session";
+import { ApiError, type ApiFieldErrors } from "@/lib/apiClient";
+import { useCan } from "@/lib/currentUser";
+import {
+	createPonte as enregistrerPonte,
+	createReproduction as enregistrerReproduction,
+	getBassinsReproduction,
+	getPontes,
+	getReproductions,
+} from "@/app/features/production/reproduction/services/reproductionApi";
 import { matchesSearch } from "@/lib/search";
 import type { EnvironmentalBasin } from "@/app/features/production/shared/environnement/types/environment.types";
 import type {
@@ -29,8 +35,6 @@ import type {
 
 const rowsPerPage = 5;
 const historyRange = 5;
-
-type ApiListResponse<T> = T[] | { results: T[] };
 
 function getErrorMessage(error: unknown, fallback: string) {
 	return error instanceof Error ? error.message : fallback;
@@ -45,7 +49,6 @@ function speciesLabel(species: ReproductionRecord["espece"]) {
 }
 
 export function ReproductionDashboard() {
-	const [accessToken, setAccessToken] = useState<string | null>(null);
 	const [basins, setBasins] = useState<EnvironmentalBasin[]>([]);
 	const [reproductions, setReproductions] = useState<ReproductionRecord[]>([]);
 	const [pontes, setPontes] = useState<PonteRecord[]>([]);
@@ -65,33 +68,10 @@ export function ReproductionDashboard() {
 	const debouncedLotSearch = useDebouncedValue(lotSearch);
 	const debouncedPonteSearch = useDebouncedValue(ponteSearch);
 
-	useEffect(() => {
-		let isActive = true;
-
-		void Promise.resolve().then(() => {
-			if (!isActive) {
-				return;
-			}
-
-			const token = getAccessToken();
-			if (token) {
-				setAccessToken(token);
-			} else {
-				setLoadError("Votre session a expiré. Veuillez vous reconnecter.");
-				setIsLoading(false);
-			}
-		});
-
-		return () => {
-			isActive = false;
-		};
-	}, []);
+	const peutCreerReproduction = useCan("reproductions", "create");
+	const peutCreerPonte = useCan("pontes", "create");
 
 	useEffect(() => {
-		if (!accessToken) {
-			return;
-		}
-
 		let isActive = true;
 
 		async function loadReproductionData() {
@@ -99,23 +79,16 @@ export function ReproductionDashboard() {
 			setLoadError("");
 
 			try {
-				const [basinsResponse, reproductionsResponse, pontesResponse] = await Promise.all([
-					apiRequest<ApiListResponse<EnvironmentalBasin>>(
-						"/api/v1/bassins/?categorie=REPRODUCTION",
-					),
-					apiRequest<ApiListResponse<ReproductionRecord>>(
-						"/api/v1/reproduction/reproductions/",
-					),
-					apiRequest<ApiListResponse<PonteRecord>>(
-						"/api/v1/reproduction/pontes/",
-					),
+				const [loadedBasins, loadedReproductions, loadedPontes] = await Promise.all([
+					getBassinsReproduction(),
+					getReproductions(),
+					getPontes(),
 				]);
 
 				if (isActive) {
-					const loadedBasins = listResults(basinsResponse);
 					setBasins(loadedBasins);
-					setReproductions(listResults(reproductionsResponse));
-					setPontes(listResults(pontesResponse));
+					setReproductions(loadedReproductions);
+					setPontes(loadedPontes);
 					// Le backend trie les bassins par date de création décroissante :
 					// le premier est le plus récent et sert de bassin par défaut.
 					setSelectedBasinId((current) =>
@@ -140,7 +113,7 @@ export function ReproductionDashboard() {
 		return () => {
 			isActive = false;
 		};
-	}, [accessToken, reloadVersion]);
+	}, [reloadVersion]);
 
 	const selectedBasin = basins.find((basin) => basin.id === selectedBasinId) ?? null;
 	const activeReproductions = reproductions.filter((reproduction) => reproduction.statut === "ACTIF");
@@ -218,10 +191,7 @@ export function ReproductionDashboard() {
 		setLotError("");
 
 		try {
-			await apiRequest<ReproductionRecord>("/api/v1/reproduction/reproductions/", {
-				method: "POST",
-				body: JSON.stringify(reproduction),
-			});
+			await enregistrerReproduction(reproduction);
 			setIsLotFormOpen(false);
 			setLotFieldErrors({});
 			selectBasin(reproduction.bassin);
@@ -244,10 +214,7 @@ export function ReproductionDashboard() {
 		setPonteError("");
 
 		try {
-			await apiRequest<PonteRecord>("/api/v1/reproduction/pontes/", {
-				method: "POST",
-				body: JSON.stringify(ponte),
-			});
+			await enregistrerPonte(ponte);
 			setIsPonteFormOpen(false);
 			selectBasin(ponte.bassin);
 			setReloadVersion((version) => version + 1);
@@ -409,6 +376,7 @@ export function ReproductionDashboard() {
 					</section>
 
 					<nav className="reproduction-actions" aria-label="Actions de reproduction">
+						{peutCreerReproduction && (
 						<button
 							className="button button-ghost"
 							type="button"
@@ -422,6 +390,8 @@ export function ReproductionDashboard() {
 						>
 							+ Ajouter un lot de reproduction
 						</button>
+						)}
+						{peutCreerPonte && (
 						<button
 							className="button button-primary"
 							type="button"
@@ -434,11 +404,12 @@ export function ReproductionDashboard() {
 						>
 							Enregistrer une ponte
 						</button>
+						)}
 					</nav>
-					{!isLoading && availableBasins.length === 0 && (
+					{peutCreerReproduction && !isLoading && availableBasins.length === 0 && (
 						<p className="reproduction-data-note">Aucun bassin actif sans reproduction en cours n&apos;est disponible pour un nouveau lot.</p>
 					)}
-					{!isLoading && activeReproductions.length === 0 && (
+					{peutCreerPonte && !isLoading && activeReproductions.length === 0 && (
 						<p className="reproduction-data-note">Aucune reproduction active n&apos;est disponible pour enregistrer une ponte.</p>
 					)}
 				</>
