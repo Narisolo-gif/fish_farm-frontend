@@ -1835,6 +1835,33 @@ tr:last-child td {
     gap: 0 16px
 }
 
+/* Sortie vers le grossissement : champs contenus dans leur colonne, référence longue tronquée. */
+.sortie-grossissement .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+}
+
+.sortie-grossissement .form-grid > label {
+    min-width: 0
+}
+
+.sortie-grossissement select {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.sortie-grossissement .closure-bilan {
+    margin-top: 16px
+}
+
+@media (max-width: 600px) {
+    .sortie-grossissement .form-grid {
+        grid-template-columns: minmax(0, 1fr)
+    }
+}
+
 .stock-hapas-section {
     min-inline-size: 0;
     margin: 0 0 22px;
