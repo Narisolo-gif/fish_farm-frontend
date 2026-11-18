@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useCan } from "@/lib/currentUser";
 
 const actions = [
   { label: "Historique", href: "/production/grossissement/historique" },
@@ -8,6 +11,11 @@ const actions = [
 ];
 
 export function GrossissementHome() {
+  // Sortie du stock vers le grossissement : A, D (guide § 4.7).
+  const peutSortir = useCan("lots_grossissement", "create");
+  const liens = peutSortir
+    ? [{ label: "Sortir un lot du stock", href: "/production/grossissement/nouveau" }, ...actions]
+    : actions;
   return (
     <div className="page grossissement-home">
       <section className="production-hero">
@@ -22,7 +30,7 @@ export function GrossissementHome() {
       </section>
 
       <nav className="ecloserie-actions grossissement-actions" aria-label="Grossissement">
-        {actions.map(({ label, href }) =>
+        {liens.map(({ label, href }) =>
           href ? (
             <Link className="button button-ghost grossissement-action" href={href} key={label}>
               <span>{label}</span>
