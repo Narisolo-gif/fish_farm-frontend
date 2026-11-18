@@ -2,15 +2,20 @@ import { PageHeader } from "@/components/PageHeader";
 import { TraitementFeatureNav } from "@/app/features/production/traitement/components/TraitementFeatureNav";
 import type { TraitementSection } from "@/app/features/production/traitement/types/traitement.types";
 
+function formatDate(date: string) {
+	const [annee, mois, jour] = date.slice(0, 10).split("-");
+	return annee && mois && jour ? `${jour}/${mois}/${annee}` : date;
+}
+
 export function TraitementDetailHeader({
-	traitementId,
+	dateOuverture,
 	referenceLot,
 	statut,
 	isLoading,
 	activeFeature,
 	onFeatureChange,
 }: {
-	traitementId: string;
+	dateOuverture: string | null;
 	referenceLot: string | null;
 	statut: "EN_COURS" | "CLOTUREE" | null;
 	isLoading: boolean;
@@ -24,8 +29,8 @@ export function TraitementDetailHeader({
 			<PageHeader eyebrow="Production" title="Détail du traitement" />
 			<dl className="treatment-meta">
 				<div>
-					<dt>Traitement</dt>
-					<dd>{traitementId}</dd>
+					<dt>Date d&apos;ouverture</dt>
+					<dd>{isLoading ? "Chargement..." : dateOuverture ? formatDate(dateOuverture) : "—"}</dd>
 				</div>
 				<div>
 					<dt>Lot</dt>

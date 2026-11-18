@@ -107,10 +107,10 @@ Cas limites :
 
 | Rôle | Visible | Masqué | Parcours nominal | Refus attendus |
 |---|---|---|---|---|
-| A | « + Nouveau traitement » | — | Comme D | — |
-| D | « + Nouveau traitement » | — | Choisir un lot créé (à traiter), un bassin de traitement actif, une provende de traitement ; répartir l'effectif sur les hapas → le traitement apparaît « En cours » dans la liste | somme des hapas ≠ effectif initial : message ; 400 : message |
-| G | liste, fiches | « + Nouveau traitement » | Lecture seule | `/production/traitement/nouveau` tapé à la main : refus |
-| E | liste, fiches | « + Nouveau traitement » | Lecture seule | idem G |
+| A | « + Ouvrir un traitement » | — | Comme D | — |
+| D | « + Ouvrir un traitement » | — | Choisir un lot créé (à traiter) : l'effectif entrant se remplit avec sa quantité initiale, non modifiable ; choisir un bassin de traitement actif, une provende de traitement ; répartir l'effectif sur les hapas → le traitement apparaît « En cours » dans la liste | somme des hapas ≠ effectif entrant : message ; 400 : message |
+| G | liste, fiches | « + Ouvrir un traitement » | Lecture seule | `/production/traitement/nouveau` tapé à la main : refus |
+| E | liste, fiches | « + Ouvrir un traitement » | Lecture seule | idem G |
 
 Cas limites :
 - un lot déjà en traitement, ou « sans traitement », n'est pas proposé ;

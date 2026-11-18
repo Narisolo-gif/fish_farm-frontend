@@ -22,7 +22,6 @@ export function TraitementForm() {
 	const [bassinId, setBassinId] = useState("");
 	const [provendeId, setProvendeId] = useState("");
 	const [startDate, setStartDate] = useState("");
-	const [initialCount, setInitialCount] = useState("");
 	const [hapaCounts, setHapaCounts] = useState<Record<number, string>>({});
 	const [observation, setObservation] = useState("");
 	const [loading, setLoading] = useState(true);
@@ -79,15 +78,10 @@ export function TraitementForm() {
 		event.preventDefault();
 		setError("");
 
-		const effectif = Number(initialCount);
-		if (!Number.isInteger(effectif) || effectif <= 0) {
-			setError("L'effectif initial doit être un nombre entier strictement supérieur à zéro.");
-			return;
-		}
-		if (selectedLot && effectif > selectedLot.quantite_initiale) {
-			setError(
-				`L'effectif initial ne peut pas dépasser celui du lot (${selectedLot.quantite_initiale}).`,
-			);
+		// L'effectif entrant est la quantité initiale du lot, non modifiable.
+		const effectif = selectedLot?.quantite_initiale ?? 0;
+		if (effectif <= 0) {
+			setError("Sélectionnez un lot pour connaître son effectif entrant.");
 			return;
 		}
 
@@ -112,7 +106,7 @@ export function TraitementForm() {
 				return;
 			}
 			if (hapas.reduce((total, hapa) => total + hapa.effectif_initial, 0) !== effectif) {
-				setError("La somme des effectifs par hapa doit être égale à l'effectif initial du traitement.");
+				setError("La somme des effectifs par hapa doit être égale à l'effectif entrant du traitement.");
 				return;
 			}
 		}
@@ -213,21 +207,19 @@ export function TraitementForm() {
 					/>
 				</label>
 				<label>
-					Effectif initial
-					<input
-						type="number"
-						min="1"
-						max={selectedLot?.quantite_initiale}
-						step="1"
-						value={initialCount}
-						onChange={(event) => setInitialCount(event.target.value)}
-						required
-					/>
-				</label>
-				<label>
-					Observation
+					Effectif entrant
 					<input
 						type="text"
+						value={selectedLot ? selectedLot.quantite_initiale.toLocaleString("fr-FR") : ""}
+						placeholder="Rempli avec la quantité initiale du lot"
+						readOnly
+						disabled
+					/>
+				</label>
+				<label className="treatment-observation-field">
+					Observation
+					<textarea
+						rows={4}
 						value={observation}
 						onChange={(event) => setObservation(event.target.value)}
 						placeholder="Ajouter une observation"
@@ -241,7 +233,7 @@ export function TraitementForm() {
 					<div className="stock-hapas-grid">
 						{activeHapas.map((hapa) => (
 							<label key={hapa.id}>
-								{hapa.nom} · effectif initial
+								{hapa.nom} · effectif entrant
 								<input
 									type="number"
 									min="1"
@@ -258,7 +250,7 @@ export function TraitementForm() {
 						))}
 					</div>
 					<p className="helper-text">
-						La somme des effectifs saisis doit correspondre à l&apos;effectif initial du traitement.
+						La somme des effectifs saisis doit correspondre à l&apos;effectif entrant du traitement.
 					</p>
 				</fieldset>
 			)}

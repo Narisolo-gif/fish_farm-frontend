@@ -110,7 +110,7 @@ export default function TraitementsPage() {
 				eyebrow="Production"
 				title="Traitements"
 				description="Suivi des lots en traitement."
-				action={peutOuvrir ? <Button href="/production/traitement/nouveau">+ Nouveau traitement</Button> : undefined}
+				action={peutOuvrir ? <Button href="/production/traitement/nouveau">+ Ouvrir un traitement</Button> : undefined}
 			/>
 
 			{error && <p role="alert" className="login-error">{error}</p>}

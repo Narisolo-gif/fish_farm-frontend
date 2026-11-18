@@ -104,7 +104,7 @@ export function TraitementDetail({ traitementId }: { traitementId: string }) {
 	return (
 		<div className="page">
 			<TraitementDetailHeader
-				traitementId={traitementId}
+				dateOuverture={traitementDetail?.date_ouverture ?? null}
 				referenceLot={traitementDetail?.reference_lot ?? null}
 				statut={traitementDetail?.statut ?? null}
 				isLoading={isLoadingDetail}
@@ -151,7 +151,6 @@ export function TraitementDetail({ traitementId }: { traitementId: string }) {
 					{traitementDetail ? (
 						<PlanHapasSection
 							bassinId={traitementDetail.id_bassin}
-							lotId={traitementDetail.id_lot}
 							hapas={traitementDetail.hapas.map((hapa) => ({ id: hapa.id_hapa, nom: hapa.nom_hapa }))}
 						/>
 					) : isLoadingDetail ? (

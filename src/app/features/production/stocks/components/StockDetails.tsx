@@ -142,7 +142,6 @@ export function StockDetail({ lotStockageId }: { lotStockageId: string }) {
                     ) : stock ? (
                         <PlanHapasSection
                             bassinId={stock.id_bassin}
-                            lotId={stock.id_lot}
                             hapas={stock.hapas.map((hapa) => ({ id: hapa.id_hapa, nom: hapa.nom_hapa }))}
                         />
                     ) : (
