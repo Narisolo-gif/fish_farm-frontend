@@ -8,6 +8,8 @@ import { Pagination } from "@/components/Pagination";
 import { StatCard } from "@/components/ui";
 import { usePagination } from "@/app/hooks/usePagination";
 import { matchesSearch } from "@/lib/search";
+import { useCan } from "@/lib/currentUser";
+import { actionsJournal } from "@/app/features/production/shared/journal/journal.logic";
 import { AnnulationDialog } from "@/app/features/production/shared/mortalite-ui/components/AnnulationDialog";
 import { MortalitePerteForm } from "@/app/features/production/shared/mortalite-ui/components/MortalitePerteForm";
 import {
@@ -71,6 +73,11 @@ export function MortalitePerteJournal({
 	readOnlyReason = "",
 	title = "Journal mortalité / perte",
 }: MortalitePerteJournalProps) {
+	const actions = actionsJournal({
+		peutSaisir: useCan("evenements_mortalite_perte", "create"),
+		peutAnnuler: useCan("evenements_mortalite_perte", "annuler"),
+		readOnly,
+	});
 	const [evenements, setEvenements] = useState<EvenementMortalitePerte[]>([]);
 	const [mouvements, setMouvements] = useState<MouvementEffectif[]>([]);
 	const [causes, setCauses] = useState<Referentiel[]>([]);
@@ -229,7 +236,7 @@ export function MortalitePerteJournal({
 
 			<div className="treatment-mortality-heading">
 				<h2>{title}</h2>
-				{!readOnly && !isFormOpen && (
+				{actions.saisir && !isFormOpen && (
 					<button className="button button-primary" type="button" onClick={() => openForm(null)} disabled={isLoading}>
 						+ Mortalité / perte
 					</button>
@@ -323,29 +330,33 @@ export function MortalitePerteJournal({
 											Annulé
 										</span>
 									),
-									isValide && !readOnly ? (
+									isValide && (actions.corriger || actions.annuler) ? (
 										<div key={`${evenement.id}-actions`} className="lot-actions">
-											<button
-												type="button"
-												className="button button-ghost icon-button"
-												onClick={() => openForm(evenement)}
-												aria-label={`Corriger l'événement du ${formatDateTime(evenement.date_evenement)}`}
-												title="Corriger"
-											>
-												<ActionIcon name="edit" />
-											</button>
-											<button
-												type="button"
-												className="button button-danger icon-button"
-												onClick={() => {
-													setMessage("");
-													setAnnulation(evenement);
-												}}
-												aria-label={`Annuler l'événement du ${formatDateTime(evenement.date_evenement)}`}
-												title="Annuler"
-											>
-												<ActionIcon name="cancel" />
-											</button>
+											{actions.corriger && (
+												<button
+													type="button"
+													className="button button-ghost icon-button"
+													onClick={() => openForm(evenement)}
+													aria-label={`Corriger l'événement du ${formatDateTime(evenement.date_evenement)}`}
+													title="Corriger"
+												>
+													<ActionIcon name="edit" />
+												</button>
+											)}
+											{actions.annuler && (
+												<button
+													type="button"
+													className="button button-danger icon-button"
+													onClick={() => {
+														setMessage("");
+														setAnnulation(evenement);
+													}}
+													aria-label={`Annuler l'événement du ${formatDateTime(evenement.date_evenement)}`}
+													title="Annuler"
+												>
+													<ActionIcon name="cancel" />
+												</button>
+											)}
 										</div>
 									) : (
 										"—"

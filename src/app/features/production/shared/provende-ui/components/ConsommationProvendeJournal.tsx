@@ -8,6 +8,8 @@ import { Pagination } from "@/components/Pagination";
 import { StatCard } from "@/components/ui";
 import { usePagination } from "@/app/hooks/usePagination";
 import { matchesSearch } from "@/lib/search";
+import { useCan } from "@/lib/currentUser";
+import { actionsJournal } from "@/app/features/production/shared/journal/journal.logic";
 import { AnnulationDialog } from "@/app/features/production/shared/mortalite-ui/components/AnnulationDialog";
 import type { JournalHapa } from "@/app/features/production/shared/mortalite-ui/types/mortalite.types";
 import { ConsommationProvendeForm } from "@/app/features/production/shared/provende-ui/components/ConsommationProvendeForm";
@@ -78,6 +80,11 @@ export function ConsommationProvendeJournal({
 	typesAutorises,
 	title = "Journal de consommation de provende",
 }: ConsommationProvendeJournalProps) {
+	const actions = actionsJournal({
+		peutSaisir: useCan("consommations_provende", "create"),
+		peutAnnuler: useCan("consommations_provende", "annuler"),
+		readOnly: false,
+	});
 	const [consommations, setConsommations] = useState<ConsommationProvende[]>([]);
 	const [provendes, setProvendes] = useState<Provende[]>([]);
 	const [typeCodes, setTypeCodes] = useState<Map<number, TypeProvendeCode>>(new Map());
@@ -285,7 +292,7 @@ export function ConsommationProvendeJournal({
 
 			<div className="treatment-mortality-heading">
 				<h2>{title}</h2>
-				{!isFormOpen && (
+				{actions.saisir && !isFormOpen && (
 					<button className="button button-primary" type="button" onClick={() => openForm(null)} disabled={isLoading}>
 						+ Consommation
 					</button>
@@ -386,29 +393,33 @@ export function ConsommationProvendeJournal({
 											Annulée
 										</span>
 									),
-									isValide ? (
+									isValide && (actions.corriger || actions.annuler) ? (
 										<div key={`${consommation.id}-actions`} className="lot-actions">
-											<button
-												type="button"
-												className="button button-ghost icon-button"
-												onClick={() => openForm(consommation)}
-												aria-label={`Corriger la distribution du ${formatDateTime(consommation.date_distribution)}`}
-												title="Corriger"
-											>
-												<ActionIcon name="edit" />
-											</button>
-											<button
-												type="button"
-												className="button button-danger icon-button"
-												onClick={() => {
-													setMessage("");
-													setAnnulation(consommation);
-												}}
-												aria-label={`Annuler la distribution du ${formatDateTime(consommation.date_distribution)}`}
-												title="Annuler"
-											>
-												<ActionIcon name="cancel" />
-											</button>
+											{actions.corriger && (
+												<button
+													type="button"
+													className="button button-ghost icon-button"
+													onClick={() => openForm(consommation)}
+													aria-label={`Corriger la distribution du ${formatDateTime(consommation.date_distribution)}`}
+													title="Corriger"
+												>
+													<ActionIcon name="edit" />
+												</button>
+											)}
+											{actions.annuler && (
+												<button
+													type="button"
+													className="button button-danger icon-button"
+													onClick={() => {
+														setMessage("");
+														setAnnulation(consommation);
+													}}
+													aria-label={`Annuler la distribution du ${formatDateTime(consommation.date_distribution)}`}
+													title="Annuler"
+												>
+													<ActionIcon name="cancel" />
+												</button>
+											)}
 										</div>
 									) : (
 										"—"
