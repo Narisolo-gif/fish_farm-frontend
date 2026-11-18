@@ -2,9 +2,9 @@
 export function pageAccueil(
 	role: string | null,
 	mustChangePassword: boolean,
-): "/change-password" | "/admin" | "/production" {
+): "/change-password" | "/utilisateurs" | "/production" {
 	if (mustChangePassword) {
 		return "/change-password";
 	}
-	return role === "Administrateur" ? "/admin" : "/production";
+	return role === "Administrateur" || role === "Gestionnaire" ? "/utilisateurs" : "/production";
 }

@@ -242,7 +242,7 @@ export default function UsersPage() {
 				eyebrow="ADMINISTRATION"
 				title="Utilisateurs"
 				description="Gérez les utilisateurs."
-				action={<Button href="/admin/users/new">+ Ajouter</Button>}
+				action={<Button href="/utilisateurs/new">+ Ajouter</Button>}
 			/>
 			{error && <p role="alert" className="login-error">{error}</p>}
 			{notice && <p role="status" className="helper-text">{notice}</p>}

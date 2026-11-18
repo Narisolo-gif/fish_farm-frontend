@@ -8,25 +8,17 @@ import { logout } from "@/lib/apiClient";
 import { useCurrentUser } from "@/lib/currentUser";
 
 type SidebarProps = {
-  isAdmin: boolean;
   role: string | undefined;
   onLogout: () => void;
 };
 
-const adminNavigation = [
-  { label: "Utilisateurs", href: "/admin/users", icon: "♙" },
-  { label: "Provenderies", href: "/provende", icon: "▣" },
-  { label: "Commandes", href: "/admin/orders", icon: "▤" },
-  { label: "Tableau de bord", href: "/admin", icon: "⌂" },
-  { label: "Bassins", href: "/bassins", icon: "⌂" },
-];
-
+// Un seul menu pour tous les rôles ; chaque lien est filtré par la matrice (`peutOuvrir`).
 const topNavigation = [
   { label: "Dashboard", href: "/dashboard" },
   { label: "Production", href: "/production" },
-  { label: "Administration", href: "/admin" },
   { label: "Bassins", href: "/bassins" },
   { label: "Provenderies", href: "/provende" },
+  { label: "Utilisateurs", href: "/utilisateurs" },
 ];
 
 const productionNavigation = [
@@ -38,16 +30,14 @@ const productionNavigation = [
   { label: "Grossissements", href: "/production/grossissement", icon: "↟" },
 ];
 
-function Sidebar({ isAdmin, role, onLogout }: SidebarProps) {
+function Sidebar({ role, onLogout }: SidebarProps) {
   // Un lien n'apparaît que si son écran est accessible (droit API, voir `acces.ts`).
-  const navigation = (isAdmin ? adminNavigation : productionNavigation).filter((item) =>
-    peutOuvrir(role, item.href),
-  );
+  const navigation = productionNavigation.filter((item) => peutOuvrir(role, item.href));
 
   return (
     <aside className="sidebar">
-      <div className="sidebar-label">{isAdmin ? "Admin" : "Production"}</div>
-      <nav aria-label={`Navigation ${isAdmin ? "Admin" : "Production"}`}>
+      <div className="sidebar-label">Production</div>
+      <nav aria-label="Navigation Production">
         {navigation.map((item) => (
           <Link key={item.href} href={item.href} className="module-link">
             <span>{item.icon}</span>
@@ -119,7 +109,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <div className="workspace">
-        <Sidebar isAdmin={pathname.startsWith("/admin")} role={role} onLogout={handleLogout} />
+        <Sidebar role={role} onLogout={handleLogout} />
         <main className="main-content">
           <AccesProtege chemin={pathname}>{children}</AccesProtege>
         </main>

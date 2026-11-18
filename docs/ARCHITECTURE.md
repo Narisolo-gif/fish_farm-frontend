@@ -10,9 +10,7 @@ Chaque `page.tsx` reste mince : il assemble des composants importés depuis `src
 |---|---|
 | `/` | Accueil |
 | `/login`, `/change-password` | Connexion, changement de mot de passe (obligatoire si `must_change_password`) |
-| `/admin` | Accueil de l'administration |
-| `/admin/users`, `/admin/users/new` | Comptes utilisateurs |
-| `/admin/orders`, `/admin/orders/[reference]` | Commandes (maquette, sans API) |
+| `/utilisateurs`, `/utilisateurs/new` | Comptes utilisateurs (pas d'espace d'administration séparé) |
 | `/dashboard` | Indicateurs |
 | `/production` | Accueil du module Production |
 | `/production/reproduction` | Reproductions et pontes |
@@ -63,6 +61,5 @@ Composants génériques sans logique métier (coque, en-têtes, tableau, paginat
 
 ## Dette connue
 
-- `src/app/features/production/shared/data/localProductionRecords.ts` : données conservées dans le navigateur, à remplacer par l'API.
-- `src/lib/data.ts` : données de maquette (accueil, administration, commandes, sélecteurs).
+- `src/lib/data.ts` : données de maquette des accueils (`/`, `/production`).
 - Pages qui appellent encore `fetch` ou lisent le jeton elles-mêmes : à migrer vers `apiRequest`.

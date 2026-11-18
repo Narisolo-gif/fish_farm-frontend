@@ -75,7 +75,7 @@ export default function NewUserPage() {
 					is_active: isActive === "true",
 				}),
 			});
-			router.push("/admin/users");
+			router.push("/utilisateurs");
 		} catch (err) {
 			setError(
 				err instanceof Error
@@ -132,7 +132,7 @@ export default function NewUserPage() {
 				</label>
 				{error && <p role="alert" className="login-error">{error}</p>}
 				<div className="form-actions">
-					<Button variant="ghost" href="/admin/users">
+					<Button variant="ghost" href="/utilisateurs">
 						Annuler
 					</Button>
 					<button

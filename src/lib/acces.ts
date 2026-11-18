@@ -17,10 +17,9 @@ export const DROITS_ECRANS: readonly DroitEcran[] = [
 	{ motif: /^\/production$/, ressource: "lots", action: "list" },
 	// Compte
 	{ motif: /^\/change-password$/, ressource: "utilisateurs", action: "change_password" },
-	// Administration (pas de ligne pour /admin/orders : module sans API, caché)
-	{ motif: /^\/admin$/, ressource: "utilisateurs", action: "list" },
-	{ motif: /^\/admin\/users\/new$/, ressource: "utilisateurs", action: "create" },
-	{ motif: /^\/admin\/users$/, ressource: "utilisateurs", action: "list" },
+	// Utilisateurs (gestion des comptes)
+	{ motif: /^\/utilisateurs\/new$/, ressource: "utilisateurs", action: "create" },
+	{ motif: /^\/utilisateurs$/, ressource: "utilisateurs", action: "list" },
 	// Provendes (gestion du catalogue)
 	{ motif: /^\/provende(\/new)?$/, ressource: "provendes", action: "create" },
 	// Bassins

@@ -3,8 +3,8 @@ import { pageAccueil } from "./accueil";
 
 describe("pageAccueil", () => {
 	it.each([
-		["Administrateur", false, "/admin"],
-		["Gestionnaire", false, "/production"],
+		["Administrateur", false, "/utilisateurs"],
+		["Gestionnaire", false, "/utilisateurs"],
 		["Directeur", false, "/production"],
 		["Employé", false, "/production"],
 		["Directeur", true, "/change-password"],
