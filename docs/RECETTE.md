@@ -170,6 +170,24 @@ Cas limites :
 - utilisateur pas encore chargé : aucun bouton d'écriture, puis apparition sans erreur ;
 - double clic sur « Enregistrer » ou « Confirmer » : bouton désactivé pendant l'envoi.
 
+## Sortie vers le grossissement (`/production/grossissement/nouveau`, guide § 4.7)
+
+| Rôle | Visible | Masqué | Parcours nominal | Refus attendus |
+|---|---|---|---|---|
+| A | formulaire, « Sortir un lot du stock » (accueil grossissement), « Sortir vers le grossissement » (fiche stock) | — | Comme D | — |
+| D | idem A | — | Fiche d'un stock à finalité grossissement → « Sortir vers le grossissement » → lot prérempli ; choisir le bassin → l'aperçu affiche l'effectif sortant, les hapas vidés, le code proposé, l'échantillon cible ; saisir poissons pesés et poids total → poids moyen initial calculé ; « Valider » → fiche du lot créé ; la fiche stock affiche « Sorti » | 400 sous le champ (date future, code déjà utilisé, bassin non actif, justification manquante) |
+| G | — | formulaire, liens de sortie | — | `/production/grossissement/nouveau` tapé à la main : refus |
+| E | — | idem G | — | idem G |
+
+Cas limites :
+- poissons pesés sous la cible → « Valider » → dialogue « Échantillon sous la cible » → « Confirmer et créer le lot » crée le lot ; « Revenir au formulaire » ne crée rien ;
+- effectif entrant modifié (différent de l'effectif sortant) : « Justification de l'écart » apparaît et devient obligatoire ;
+- date de pesée postérieure à la mise en place : bloquée par le champ, sinon 400 sous « Date de la pesée » ;
+- `?stock=` d'un stock à finalité vente ou d'un lot déjà sorti : message « Ce stock ne peut pas sortir » ;
+- saisie rapide : l'aperçu affiché correspond toujours aux dernières valeurs ;
+- double clic sur « Valider » : bouton désactivé pendant l'envoi ;
+- annulation de la sortie depuis la fiche stock (A, D) : le lot revient en stock, refusée si le lot de grossissement a une pesée.
+
 ## À automatiser plus tard (Playwright)
 
 Phase suivante, rien n'est installé pour l'instant. Un parcours par rôle sur la base `seed_grossissement` :
