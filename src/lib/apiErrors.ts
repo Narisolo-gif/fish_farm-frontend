@@ -90,3 +90,14 @@ export function toApiError(status: number, data: unknown): ApiError {
 	const general = getGeneralErrorMessage(data) || (status === 403 ? MESSAGE_403 : "");
 	return new ApiError(getErrorMessage(data) || repli, status, extractFieldErrors(data), general, data);
 }
+
+/**
+ * Messages à afficher en tête de formulaire : le message général, puis ceux des champs
+ * que le formulaire n'affiche pas (ex. `date_cloture`), pour qu'aucune erreur ne se perde.
+ */
+export function messagesHorsChamps(erreur: ApiError, champsAffiches: readonly string[]): string[] {
+	const horsChamps = Object.entries(erreur.fieldErrors)
+		.filter(([champ]) => !champsAffiches.includes(champ))
+		.flatMap(([, messages]) => messages);
+	return erreur.generalMessage ? [erreur.generalMessage, ...horsChamps] : horsChamps;
+}

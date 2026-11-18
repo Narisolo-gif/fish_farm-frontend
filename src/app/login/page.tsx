@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { pageAccueil } from "@/lib/accueil";
 import { apiRequest } from "@/lib/apiClient";
 import { clearSession, setTokens } from "@/lib/session";
 
@@ -51,13 +52,7 @@ export default function LoginPage() {
 				must_change_password: boolean;
 			}>("/api/auth/me/");
 
-			if (user.must_change_password) {
-				router.push("/change-password");
-			} else if (user.role?.libelle === "Administrateur") {
-				router.push("/admin");
-			} else {
-				router.push("/production");
-			}
+			router.push(pageAccueil(user.role?.libelle ?? null, user.must_change_password));
 		} catch (err) {
 			setError(
 				err instanceof Error

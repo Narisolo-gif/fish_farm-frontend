@@ -12,6 +12,53 @@ Le client API ajoute le jeton et rafraîchit la session sur 401 (`src/lib/apiCli
 
 **Aucun écran n'utilise encore `useCan`** : tous les boutons sont visibles pour tous les rôles. C'est le premier point de chaque écran dans la suite.
 
+## Accès aux écrans par rôle
+
+**Règle unique : un écran est accessible si et seulement si l'appel API principal de l'écran est autorisé pour le rôle.** Le frontend n'ajoute aucune règle : il lit `can(role, ressource, action)` sur la copie de `MATRICE` (`src/lib/permissions.ts`, voir `apps/core/permissions.py`). Si la matrice backend change, l'accès aux écrans suit après resynchronisation de `permissions.ts`.
+
+Conséquences :
+- l'**espace d'administration** repose sur les comptes (`utilisateurs.list` : A, D, G). Il n'est donc **jamais accessible à l'Employé** ;
+- un écran sans API n'a pas de droit dans la matrice et reste **refusé** (refus par défaut, comme le backend) ;
+- un rôle non autorisé voit « Vous n'avez pas les droits nécessaires pour cette action. » (`MESSAGE_403`), sans qu'aucun appel d'API ne parte. La navigation ne montre pas les liens qu'il ne peut pas ouvrir ;
+- tant que `/api/auth/me/` n'a pas répondu, l'écran n'affiche ni contenu ni refus ;
+- masquer un écran ne remplace pas le 403 du backend, qui reste l'autorité.
+
+| Route | Appel principal | Droit API | A | D | G | E |
+|---|---|---|:-:|:-:|:-:|:-:|
+| `/admin` (accueil) | comptes | `utilisateurs.list` | ✓ | ✓ | ✓ | — |
+| `/admin/users` | `GET /api/users/` | `utilisateurs.list` | ✓ | ✓ | ✓ | — |
+| `/admin/users/new` | `POST /api/users/` | `utilisateurs.create` | ✓ | — | ✓ | — |
+| action de modification d'un compte | `PATCH /api/users/{id}/` | `utilisateurs.partial_update` (+ garde-fou : seul A agit sur un compte Administrateur ou attribue ce rôle) | ✓ | — | ✓ | — |
+| action de désactivation / réinitialisation | `DELETE`, `reset-password` | `utilisateurs.destroy`, `utilisateurs.reset_password` | ✓ | — | ✓ | — |
+| `/admin/orders`, `/admin/orders/[reference]` | aucune API (module commandes pas encore développé) | — | — | — | — | — |
+| `/provende` (gestion des provendes : liste, création, modification) | `POST provende/`, `PATCH provende/{id}/` | `provendes.create` | ✓ | ✓ | — | — |
+| `/provende/new` | `POST provende/` | `provendes.create` | ✓ | ✓ | — | — |
+| `/change-password` | `POST /api/users/change-password/` | `utilisateurs.change_password` | ✓ | ✓ | ✓ | ✓ |
+| `/bassins`, `/bassins/[bassinId]` | `GET bassins/` | `bassins.list`, `bassins.retrieve` | ✓ | ✓ | ✓ | ✓ |
+| `/bassins/new` | `POST bassins/` | `bassins.create` | ✓ | ✓ | — | — |
+| `/production`, `/dashboard` (accueils) | lecture de la production | `lots.list` | ✓ | ✓ | ✓ | ✓ |
+| `/production/reproduction` | `GET reproductions/` | `reproductions.list` | ✓ | ✓ | ✓ | ✓ |
+| `/production/ecloserie` | `GET ecloserie/` | `eclosions.list` | ✓ | ✓ | ✓ | ✓ |
+| `/production/ecloserie/nouveau` | `POST ecloserie/` | `eclosions.create` | ✓ | ✓ | — | — |
+| `/production/lots`, `/[lotId]` | `GET lots/` | `lots.list`, `lots.retrieve` | ✓ | ✓ | ✓ | ✓ |
+| `/production/lots/new` | `POST lots/` | `lots.create` | ✓ | ✓ | — | — |
+| `/production/lots/[lotId]/modifier` | `PATCH lots/{id}/` | `lots.partial_update` | ✓ | ✓ | — | — |
+| `/production/traitement`, `/[traitementId]` | `GET traitement/` | `traitement.list`, `traitement.retrieve` | ✓ | ✓ | ✓ | ✓ |
+| `/production/traitement/nouveau` | `POST traitement/` | `traitement.create` | ✓ | ✓ | — | — |
+| `/production/stock`, `/[lotStockageId]` | `GET stocks/` | `stocks.list`, `stocks.retrieve` | ✓ | ✓ | ✓ | ✓ |
+| `/production/stock/nouveau` | `POST stocks/` | `stocks.create` | ✓ | ✓ | — | — |
+| `/production/grossissement`, `/[grossissementId]`, `/suivi`, `/historique` | `GET lots-grossissement/` (et `suivi`, `historique-clotures`) | `lots_grossissement.list`, `.retrieve`, `.suivi`, `.historique_clotures` | ✓ | ✓ | ✓ | ✓ |
+| `/production/grossissement/nouveau` | `POST lots-grossissement/apercu-sortie/`, `POST lots-grossissement/` | `lots_grossissement.create` | ✓ | ✓ | — | — |
+| `/environnement/new` | `POST environnement/` | `environnement.create` | ✓ | ✓ | — | ✓ |
+
+Les boutons à l'intérieur d'un écran suivent la même règle, action par action (`useCan`).
+
+**Page d'arrivée après connexion** : `/change-password` si `must_change_password` est vrai. Sinon `/admin` pour l'Administrateur, et `/production` pour les autres rôles.
+
+**Navigation** : un lien n'apparaît que si sa route est accessible. L'Employé ne voit donc pas l'espace d'administration, la Gestionnaire et l'Employé ne voient pas « Provenderies », et `/admin/orders` est **caché pour tous** (décision du 2026-11-18 : le module commandes n'est pas encore développé côté backend). Les liens `/admin/stock` et `/admin/alerts` n'existent pas et sont retirés.
+
+**État actuel** : `src/app/admin/layout.tsx` ne contrôle rien. Aujourd'hui, un Employé connecté ouvre tout l'espace d'administration. Ce sera corrigé à l'étape « accès aux écrans » du plan d'intégration, avant tout écran.
+
 ## Écarts entre le guide et le code backend
 
 | Sujet | Le guide dit | Le code fait (`apps/core/permissions.py`) | Le frontend suit |
@@ -32,10 +79,11 @@ Deux écarts concernent **tous** les écrans de production : aucun bouton n'est 
 | Route | Écran | Endpoints appelés | Statut | Écarts à corriger (section du guide) |
 |---|---|---|---|---|
 | `/login` | Connexion | `auth/login/`, `auth/me/` | fait | Redirection : seul l'Administrateur va vers `/admin` ; la Gestionnaire (qui gère les comptes) va vers `/production` (§ 3). |
+| tous | Accès aux écrans | `auth/me/` | à faire | Aucun contrôle d'accès par écran : l'Employé ouvre `/admin`. Voir « Accès aux écrans par rôle ». |
 | `/change-password` | Mot de passe | `users/change-password/` | fait | — |
 | `/admin` | Accueil administration | aucun (données `src/lib/data.ts`) | à faire | Maquette. La navigation pointe vers `/admin/stock` et `/admin/alerts`, routes inexistantes. |
 | `/admin/users`, `/admin/users/new` | Comptes | `users/`, `roles` | partiel | Écriture réservée à A et G ; seul A attribue le rôle Administrateur ou modifie un compte Administrateur (§ 3). Vérifier la désactivation et la réinitialisation contre `54ffab2`. |
-| `/admin/orders`, `/admin/orders/[reference]` | Commandes | aucun (`src/lib/data.ts`) | hors périmètre | Pas d'API. |
+| `/admin/orders`, `/admin/orders/[reference]` | Commandes | aucun (`src/lib/data.ts`) | caché | Pas d'API (module non développé côté backend). Route refusée et lien retiré du menu jusqu'à l'existence de l'API. |
 | `/dashboard` | Indicateurs | aucun | à faire | Maquette. |
 | `/production` | Accueil production | aucun (`src/lib/data.ts`) | à faire | Maquette. |
 | `/production/reproduction` | Reproductions et pontes | `bassins/`, `reproduction/reproductions/`, `reproduction/pontes/` | partiel | Création et désactivation : A, D seulement (§ 3). |
@@ -52,7 +100,7 @@ Deux écarts concernent **tous** les écrans de production : aucun bouton n'est 
 | `/production/grossissement/historique` | Historique des clôtures | à vérifier | à faire | `lots-grossissement/historique-clotures/` (§ 4.7). |
 | `/bassins`, `/new`, `/[bassinId]` | Bassins et hapas | `bassins/` | partiel | Écriture : A, D (§ 3). |
 | `/environnement/new` et sections environnement | Mesures | `environnement/`, `environnement/latest/`, `bassins/` | partiel | Saisie : A, D, E ; modification et suppression : A, D (voir les écarts). La route `environnement/latest/` existe (action `dernieres_mesures`). |
-| `/provende`, `/provende/new` | Stock de provendes | aucun (`/new` vide) | hors périmètre | Pas d'API de stock de provendes ; les référentiels `provende/` et `provende/types/` sont utilisés ailleurs. |
+| `/provende`, `/provende/new` | Gestion des provendes | aucun (maquette « Stock de provendes », `/new` vide) | à faire | Brancher le catalogue : `GET provende/`, `GET provende/types/`, `POST provende/` `{type_provende, reference, date_creation, remarques}`, `PATCH`/`DELETE provende/{id}/` (A, D). **Pas de stock de provende dans le backend** (aucune quantité ni entrée) : retirer la notion de stock de l'écran. |
 | Journaux (dans les fiches) | Mortalités, pertes, provende | `effectifs/evenements-mortalite-perte/`, `causes-mortalite/`, `categories-perte/`, `provende/consommations-provende/` | partiel | Saisie : A, D, E ; annulation : A, D (§ 4.5, § 4.6). Afficher les refus (hapa bloqué, lot clôturé, effectif insuffisant). |
 
 ## Données locales à retirer
