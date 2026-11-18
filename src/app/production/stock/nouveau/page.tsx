@@ -1,12 +1,12 @@
 import { Breadcrumb, PageHeader } from "@/components/PageHeader";
 import { StockForm } from "@/app/features/production/stocks/components/StockForm";
 
-export default async function NewTraitementPage({
+export default async function NewStockPage({
     searchParams,
 }: {
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-    // `?lot=` : arrivée depuis l'historique de sortie d'un traitement clôturé.
+    // `?lot=` : arrivée depuis la clôture d'un traitement (« Mettre en stock maintenant ? » → Oui).
     const { lot } = await searchParams;
 
     return (
@@ -14,8 +14,8 @@ export default async function NewTraitementPage({
             <Breadcrumb items={["Lot stockage", "Nouveau"]} />
             <PageHeader
                 eyebrow="Production"
-                title="Ouvrir un stock"
-                description="Associez un lot à un bassin et indiquez la date de début."
+                title="Mettre en stock"
+                description="Répartissez l'effectif du lot sur les hapas d'un bassin de stock."
             />
             <StockForm initialLotId={typeof lot === "string" ? lot : undefined} />
         </div>

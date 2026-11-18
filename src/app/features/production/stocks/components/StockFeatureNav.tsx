@@ -5,7 +5,6 @@ const features: { id: StockFeature; label: string }[] = [
     { id: "provende", label: "Provende" },
     { id: "plan", label: "Plan" },
     { id: "environnement", label: "Paramètre env." },
-    { id: "cloture", label: "Clôturer" },
     { id: "historique-sortie", label: "Historique de sortie" },
 ];
 

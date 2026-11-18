@@ -5,21 +5,15 @@ import { ActionIcon } from "@/components/ActionIcon";
 import { DataTable } from "@/components/DataTable";
 import { ListSearch } from "@/components/ListSearch";
 import { Pagination } from "@/components/Pagination";
-import { SectionHeading } from "@/components/ui";
+import { Button, SectionHeading } from "@/components/ui";
 import { usePagination } from "@/app/hooks/usePagination";
+import { useCan } from "@/lib/currentUser";
 import { matchesSearch } from "@/lib/search";
 import { AnnulationDialog } from "@/app/features/production/shared/mortalite-ui/components/AnnulationDialog";
-import { SortieStockForm } from "@/app/features/production/stocks/components/SortieStockForm";
-import { ValidationSortieDialog } from "@/app/features/production/stocks/components/ValidationSortieDialog";
-import {
-	annulerSortie,
-	getBassinsDestination,
-	getSortiesDuLot,
-} from "@/app/features/production/stocks/services/sortieStockApi";
+import { annulerSortie, getSortiesDuLot } from "@/app/features/production/stocks/services/sortieStockApi";
 import {
 	STATUT_SORTIE_LABELS,
 	TYPE_SORTIE_LABELS,
-	type BassinDestination,
 	type SortieStock,
 	type StatutSortieStock,
 } from "@/app/features/production/stocks/types/sortieStock.types";
@@ -29,7 +23,6 @@ const rowsPerPage = 5;
 type StatutFilter = "TOUS" | StatutSortieStock;
 
 const STATUT_BADGES: Record<StatutSortieStock, string> = {
-	BROUILLON: "badge badge-blue",
 	VALIDEE: "badge badge-green",
 	ANNULEE: "badge badge-amber",
 };
@@ -47,30 +40,24 @@ function formatEffectif(value: number | null) {
 }
 
 export function StockExitHistorySection({
+	stockId,
 	lotId,
-	dateMiseEnStock,
 	finalite,
 	lotStade,
-	isClosed,
 	onLotChanged,
 }: {
+	stockId: number;
 	lotId: number;
-	dateMiseEnStock: string;
 	finalite: string | null;
 	lotStade: string | null;
-	isClosed: boolean;
-	/** Appelé après une validation ou une annulation : le stade du lot a pu changer. */
+	/** Appelé après une annulation : le lot revient en stock. */
 	onLotChanged: () => void;
 }) {
 	const [sorties, setSorties] = useState<SortieStock[]>([]);
-	const [bassins, setBassins] = useState<BassinDestination[]>([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [loadError, setLoadError] = useState("");
 	const [message, setMessage] = useState("");
 
-	const [isFormOpen, setIsFormOpen] = useState(false);
-	const [edition, setEdition] = useState<SortieStock | null>(null);
-	const [validation, setValidation] = useState<SortieStock | null>(null);
 	const [annulation, setAnnulation] = useState<SortieStock | null>(null);
 
 	const [search, setSearch] = useState("");
@@ -78,9 +65,7 @@ export function StockExitHistorySection({
 
 	const load = useCallback(async () => {
 		try {
-			const [loadedSorties, loadedBassins] = await Promise.all([getSortiesDuLot(lotId), getBassinsDestination()]);
-			setSorties(loadedSorties);
-			setBassins(loadedBassins);
+			setSorties(await getSortiesDuLot(lotId));
 			setLoadError("");
 		} catch (error) {
 			setLoadError(error instanceof Error ? error.message : "Impossible de charger l'historique de sortie.");
@@ -93,18 +78,16 @@ export function StockExitHistorySection({
 		void Promise.resolve().then(load);
 	}, [load]);
 
-	// Contrainte backend : une seule sortie active (brouillon ou validée) par lot.
-	const sortieActive = sorties.find((sortie) => sortie.statut !== "ANNULEE") ?? null;
+	const peutSortir = useCan("lots_grossissement", "create");
+	const peutAnnuler = useCan("sorties_stock", "annuler");
+
+	// La sortie se fait depuis l'écran de sortie du grossissement (guide § 4.7), une seule sortie validée par lot.
 	const creationBlockedReason =
 		finalite !== "GROSSISSEMENT"
-			? `Finalité du stock : ${finalite === "VENTE" ? "vente" : "non définie"}. Seule la sortie vers le grossissement est disponible pour l'instant.`
-			: isClosed
-				? "Le stock est clôturé : aucune nouvelle sortie n'est possible."
-				: lotStade !== null && lotStade !== "EN_STOCK"
-					? "Le lot n'est plus au stade « En stock » : aucune nouvelle sortie n'est possible."
-					: sortieActive
-						? `Une sortie ${sortieActive.statut === "BROUILLON" ? "en brouillon" : "validée"} existe déjà pour ce lot.`
-						: "";
+			? `Finalité du stock : ${finalite === "VENTE" ? "vente" : "non définie"}. Seule la sortie vers le grossissement existe.`
+			: lotStade !== null && lotStade !== "EN_STOCK"
+				? "Le lot n'est plus au stade « En stock » : aucune nouvelle sortie n'est possible."
+				: "";
 
 	const filteredSorties = sorties.filter(
 		(sortie) =>
@@ -129,48 +112,19 @@ export function StockExitHistorySection({
 		rowsPerPage,
 	);
 
-	function openForm(sortie: SortieStock | null) {
-		setMessage("");
-		setEdition(sortie);
-		setIsFormOpen(true);
-	}
-
-	function closeForm() {
-		setIsFormOpen(false);
-		setEdition(null);
-	}
-
 	return (
 		<section className="ecloserie-section" aria-label="Historique de sortie">
 			<SectionHeading
 				title="Historique de sortie"
 				action={
-					!creationBlockedReason && !isFormOpen ? (
-						<button className="button button-primary" type="button" onClick={() => openForm(null)} disabled={isLoading}>
-							Créer une sortie
-						</button>
+					peutSortir && !creationBlockedReason ? (
+						<Button href={`/production/grossissement/nouveau?stock=${stockId}`}>Sortir vers le grossissement</Button>
 					) : undefined
 				}
 			/>
 
 			{!isLoading && !loadError && creationBlockedReason && <p className="helper-text">{creationBlockedReason}</p>}
 			{message && <p className="form-success" role="status">{message}</p>}
-
-			{isFormOpen && (
-				<SortieStockForm
-					key={edition?.id ?? "new"}
-					lotId={lotId}
-					dateMiseEnStock={dateMiseEnStock}
-					bassins={bassins}
-					sortie={edition}
-					onCancel={closeForm}
-					onSaved={(savedMessage) => {
-						closeForm();
-						setMessage(savedMessage);
-						void load();
-					}}
-				/>
-			)}
 
 			{loadError ? (
 				<p className="form-error" role="alert">{loadError}</p>
@@ -198,7 +152,6 @@ export function StockExitHistorySection({
 								}}
 							>
 								<option value="TOUS">Tous</option>
-								<option value="BROUILLON">Brouillons</option>
 								<option value="VALIDEE">Validées</option>
 								<option value="ANNULEE">Annulées</option>
 							</select>
@@ -247,35 +200,10 @@ export function StockExitHistorySection({
 								>
 									{STATUT_SORTIE_LABELS[sortie.statut]}
 								</span>,
-								sortie.statut === "ANNULEE" ? (
+								sortie.statut === "ANNULEE" || !peutAnnuler ? (
 									"—"
 								) : (
 									<div key={`${sortie.id}-actions`} className="lot-actions">
-										{sortie.statut === "BROUILLON" && (
-											<>
-												<button
-													type="button"
-													className="button button-ghost icon-button"
-													onClick={() => openForm(sortie)}
-													aria-label={`Modifier la sortie du ${formatDateTime(sortie.date_sortie)}`}
-													title="Modifier"
-												>
-													<ActionIcon name="edit" />
-												</button>
-												<button
-													type="button"
-													className="button button-primary icon-button"
-													onClick={() => {
-														setMessage("");
-														setValidation(sortie);
-													}}
-													aria-label={`Valider la sortie du ${formatDateTime(sortie.date_sortie)}`}
-													title="Valider"
-												>
-													<ActionIcon name="validate" />
-												</button>
-											</>
-										)}
 										<button
 											type="button"
 											className="button button-danger icon-button"
@@ -309,35 +237,17 @@ export function StockExitHistorySection({
 				</div>
 			)}
 
-			{validation && (
-				<ValidationSortieDialog
-					sortie={validation}
-					onClose={() => setValidation(null)}
-					onValidated={async () => {
-						setValidation(null);
-						setMessage("Sortie validée : le lot est transféré en grossissement.");
-						await load();
-						onLotChanged();
-					}}
-				/>
-			)}
-
 			{annulation && (
 				<AnnulationDialog
 					title="Annuler la sortie"
-					description={
-						annulation.statut === "VALIDEE"
-							? `Sortie validée du ${formatDateTime(annulation.date_sortie)} vers ${annulation.reference_bassin_destination}. Les mouvements d'effectif seront annulés, le lot de grossissement créé sera supprimé et le lot repassera en stock. Impossible si le lot de grossissement a déjà un poids initial ou un historique.`
-							: `Brouillon de sortie du ${formatDateTime(annulation.date_sortie)} vers ${annulation.reference_bassin_destination}.`
-					}
+					description={`Sortie validée du ${formatDateTime(annulation.date_sortie)} vers ${annulation.reference_bassin_destination}. Les mouvements d'effectif seront annulés, le lot de grossissement créé sera supprimé et le lot repassera en stock. Impossible si le lot de grossissement a déjà un poids initial ou un historique.`}
 					onClose={() => setAnnulation(null)}
 					onConfirm={async (motif) => {
-						const etaitValidee = annulation.statut === "VALIDEE";
 						await annulerSortie(annulation.id, motif);
 						setAnnulation(null);
-						setMessage(etaitValidee ? "Sortie annulée : le lot est revenu en stock." : "Brouillon de sortie annulé.");
+						setMessage("Sortie annulée : le lot est revenu en stock.");
 						await load();
-						if (etaitValidee) onLotChanged();
+						onLotChanged();
 					}}
 				/>
 			)}

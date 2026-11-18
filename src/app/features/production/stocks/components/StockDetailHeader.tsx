@@ -1,83 +1,61 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { StockFeatureNav } from "@/app/features/production/stocks/components/StockFeatureNav";
-import {
-	getStockDetail,
-	type StockRecord,
-} from "@/app/features/production/stocks/services/stockApi";
+import type { StockRecord } from "@/app/features/production/stocks/services/stockApi";
 import type { StockSection } from "@/app/features/production/stocks/types/stock.types";
 
+function formatDate(date: string) {
+	const [annee, mois, jour] = date.slice(0, 10).split("-");
+	return annee && mois && jour ? `${jour}/${mois}/${annee}` : date;
+}
+
+const FINALITE_LABELS: Record<string, string> = { GROSSISSEMENT: "Grossissement", VENTE: "Vente" };
+
+/** Le stock n'a pas de statut propre : il suit le stade du lot (« En stock » tant qu'il n'est pas sorti). */
 export function StockDetailHeader({
-	lotStockageId,
-	isClosed,
+	stock,
+	lotStade,
 	activeFeature,
 	onFeatureChange,
 }: {
-	lotStockageId: string;
-	isClosed: boolean;
+	stock: StockRecord | null;
+	lotStade: string | null;
 	activeFeature: StockSection;
 	onFeatureChange: (feature: StockSection) => void;
 }) {
-	const [stock, setStock] = useState<StockRecord | null>(null);
-	const [isLoading, setIsLoading] = useState(true);
-	const [error, setError] = useState("");
-
-	useEffect(() => {
-		let isActive = true;
-
-		async function loadStock() {
-			try {
-				const detail = await getStockDetail(lotStockageId);
-				if (isActive) {
-					setStock(detail);
-				}
-			} catch (loadError) {
-				if (isActive) {
-					setError(
-						loadError instanceof Error
-							? loadError.message
-							: "Impossible de charger les détails de la mise en stock.",
-					);
-				}
-			} finally {
-				if (isActive) {
-					setIsLoading(false);
-				}
-			}
-		}
-
-		void loadStock();
-		return () => {
-			isActive = false;
-		};
-	}, [lotStockageId]);
+	const enStock = lotStade === "EN_STOCK";
+	const chargement = "Chargement...";
 
 	return (
 		<>
 			<PageHeader eyebrow="Production" title="Détail du stock" />
-			{error && <p className="form-error" role="alert">{error}</p>}
 			<dl className="stock-meta">
 				<div>
-					<dt>Référence</dt>
-					<dd>{stock ? `#${stock.id}` : isLoading ? "Chargement..." : `#${lotStockageId}`}</dd>
+					<dt>Date de mise en stock</dt>
+					<dd>{stock ? formatDate(stock.date_mise_en_stock) : chargement}</dd>
 				</div>
 				<div>
 					<dt>Lot</dt>
-					<dd>{stock?.reference_lot ?? "—"}</dd>
+					<dd>{stock?.reference_lot ?? chargement}</dd>
 				</div>
 				<div>
 					<dt>Statut</dt>
-					<dd><span className={`badge${isClosed ? " badge-amber" : " badge-green"}`}>{isClosed ? "Clôturé" : "Ouvert"}</span></dd>
+					<dd>
+						{lotStade === null ? chargement : (
+							<span className={`badge${enStock ? " badge-green" : " badge-amber"}`}>{enStock ? "En stock" : "Sorti"}</span>
+						)}
+					</dd>
 				</div>
 				<div>
 					<dt>Bassin</dt>
-					<dd>{stock?.reference_bassin ?? "—"}</dd>
+					<dd>{stock?.reference_bassin ?? chargement}</dd>
+				</div>
+				<div>
+					<dt>Finalité</dt>
+					<dd>{stock ? (stock.finalite ? FINALITE_LABELS[stock.finalite] ?? stock.finalite : "—") : chargement}</dd>
 				</div>
 				<div>
 					<dt>Effectif entrant</dt>
-					<dd>{stock ? stock.effectif_entrant.toLocaleString("fr-FR") : "—"}</dd>
+					<dd>{stock ? stock.effectif_entrant.toLocaleString("fr-FR") : chargement}</dd>
 				</div>
 			</dl>
 			<StockFeatureNav activeFeature={activeFeature} onSelect={onFeatureChange} />

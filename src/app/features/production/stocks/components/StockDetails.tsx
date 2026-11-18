@@ -36,24 +36,18 @@ const ParamEnvSection = dynamic(
     { loading: () => <p className="treatment-section-loading" role="status">Chargement des paramètres environnementaux...</p> },
 );
 
-const StockClotureSection = dynamic(
-    () => import("@/app/features/production/stocks/components/StockClotureSection").then((module) => module.StockClotureSection),
-    { loading: () => <p className="treatment-section-loading" role="status">Chargement du récapitulatif du stock...</p> },
-);
-
 const StockExitHistorySection = dynamic(
     () => import("@/app/features/production/stocks/components/StockExitHistorySection").then((module) => module.StockExitHistorySection),
-    { loading: () => <p className="treatment-section-loading" role="status">Chargement de l'historique de sortie...</p> },
+    { loading: () => <p className="treatment-section-loading" role="status">Chargement de l&apos;historique de sortie...</p> },
 );
 
 export function StockDetail({ lotStockageId }: { lotStockageId: string }) {
     const [activeSection, setActiveSection] = useState<StockSection>("mortalite");
     const [visitedSections, setVisitedSections] = useState<StockSection[]>(["mortalite"]);
-    const [isClosed, setIsClosed] = useState(false);
     const [stock, setStock] = useState<StockRecord | null>(null);
     const [lotStade, setLotStade] = useState<string | null>(null);
     const [stockError, setStockError] = useState("");
-    // Incrémenté après une validation / annulation de sortie : le stade du lot a pu changer.
+    // Incrémenté après l'annulation d'une sortie : le stade du lot a pu changer.
     const [reloadKey, setReloadKey] = useState(0);
 
     useEffect(() => {
@@ -82,8 +76,8 @@ export function StockDetail({ lotStockageId }: { lotStockageId: string }) {
         };
     }, [lotStockageId, reloadKey]);
 
-    // Une fois la sortie de stock validée, le lot quitte le stade EN_STOCK : le journal passe en lecture seule.
-    const isStockReadOnly = isClosed || (lotStade !== null && lotStade !== "EN_STOCK");
+    // Une fois le lot sorti vers le grossissement, le journal passe en lecture seule.
+    const isStockReadOnly = lotStade !== null && lotStade !== "EN_STOCK";
 
     function selectSection(section: StockSection) {
         setActiveSection(section);
@@ -93,8 +87,8 @@ export function StockDetail({ lotStockageId }: { lotStockageId: string }) {
     return (
         <div className="page">
             <StockDetailHeader
-                lotStockageId={lotStockageId}
-                isClosed={isClosed}
+                stock={stock}
+                lotStade={lotStade}
                 activeFeature={activeSection}
                 onFeatureChange={selectSection}
             />
@@ -154,26 +148,16 @@ export function StockDetail({ lotStockageId }: { lotStockageId: string }) {
                     <ParamEnvSection basinCategory="STOCKS" />
                 </div>
             )}
-            {visitedSections.includes("cloture") && (
-                <div hidden={activeSection !== "cloture"}>
-                    <StockClotureSection
-                        lotStockageId={lotStockageId}
-                        isClosed={isClosed}
-                        onClose={() => setIsClosed(true)}
-                    />
-                </div>
-            )}
             {visitedSections.includes("historique-sortie") && (
                 <div hidden={activeSection !== "historique-sortie"}>
                     {stockError ? (
                         <p className="form-error" role="alert">{stockError}</p>
                     ) : stock ? (
                         <StockExitHistorySection
+                            stockId={stock.id}
                             lotId={stock.id_lot}
-                            dateMiseEnStock={stock.date_mise_en_stock}
                             finalite={stock.finalite}
                             lotStade={lotStade}
-                            isClosed={isClosed}
                             onLotChanged={() => setReloadKey((key) => key + 1)}
                         />
                     ) : (
