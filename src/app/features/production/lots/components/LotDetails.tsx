@@ -42,7 +42,6 @@ export function LotDetails({ lotId }: { lotId: string }) {
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState("");
 	const [actionError, setActionError] = useState("");
-	const [actionSuccess, setActionSuccess] = useState("");
 
 	const [effectif, setEffectif] = useState<LotEffectif | null>(null);
 	const [effectifError, setEffectifError] = useState("");
@@ -109,21 +108,14 @@ export function LotDetails({ lotId }: { lotId: string }) {
 				</div>
 				<LotActions
 					lot={lot}
-					onClosed={(closed) => {
-						setLot(closed);
-						setActionError("");
-						setActionSuccess("Lot clôturé avec succès.");
-					}}
 					onDeleted={() => router.push("/production/lots")}
 					onError={(message) => {
-						setActionSuccess("");
 						setActionError(message);
 					}}
 				/>
 			</header>
 
 			{actionError && <p className="form-error" role="alert">{actionError}</p>}
-			{actionSuccess && <p className="form-success" role="status">{actionSuccess}</p>}
 
 			<section className="lot-stepper-section" aria-label="Suivi du stade du lot">
 				<h2 className="lot-section-title">Suivi du stade</h2>

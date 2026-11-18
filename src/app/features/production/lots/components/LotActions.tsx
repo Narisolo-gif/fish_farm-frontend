@@ -4,47 +4,31 @@ import Link from "next/link";
 import { useState } from "react";
 import { ActionIcon } from "@/components/ActionIcon";
 import { DetailIconLink } from "@/components/DetailIconLink";
-import { cloturerLot, deleteLot } from "@/app/features/production/lots/services/lotApi";
-import {
-	canCloseLot,
-	canDeleteLot,
-	canEditLot,
-	type LotRecord,
-} from "@/app/features/production/lots/types/lot.types";
+import { useCurrentUser } from "@/lib/currentUser";
+import { deleteLot } from "@/app/features/production/lots/services/lotApi";
+import { actionsLot, type LotRecord } from "@/app/features/production/lots/types/lot.types";
 
 /** Seule action de la colonne « Actions » de l'historique : la gestion du lot se fait depuis le détail. */
 export function LotDetailLink({ lot }: { lot: Pick<LotRecord, "id" | "reference"> }) {
 	return <DetailIconLink href={`/production/lots/${lot.id}`} label={`Voir le détail du lot ${lot.reference}`} />;
 }
 
-/** Actions de gestion affichées dans la page détail du lot. */
+/**
+ * Actions de gestion affichées dans la page détail du lot, selon le rôle et le stade.
+ * Pas de clôture : la fin de vie d'un lot passe par la clôture du lot de grossissement.
+ */
 export function LotActions({
 	lot,
-	onClosed,
 	onDeleted,
 	onError,
 }: {
 	lot: LotRecord;
-	onClosed: (lot: LotRecord) => void;
 	onDeleted: (lot: LotRecord) => void;
 	onError: (message: string) => void;
 }) {
 	const [isBusy, setIsBusy] = useState(false);
-
-	async function handleClose() {
-		if (!window.confirm(`Clôturer le lot ${lot.reference} ? Il ne pourra plus être modifié.`)) {
-			return;
-		}
-		setIsBusy(true);
-		try {
-			const result = await cloturerLot(lot.id);
-			onClosed({ ...lot, stade: result.stade });
-		} catch (error) {
-			onError(error instanceof Error ? error.message : "Impossible de clôturer ce lot.");
-		} finally {
-			setIsBusy(false);
-		}
-	}
+	const { user } = useCurrentUser();
+	const actions = actionsLot(user?.role?.libelle, lot);
 
 	async function handleDelete() {
 		if (!window.confirm(`Supprimer définitivement le lot ${lot.reference} ?`)) {
@@ -62,7 +46,7 @@ export function LotActions({
 
 	return (
 		<div className="lot-actions">
-			{canEditLot(lot) && (
+			{actions.modifier && (
 				<Link
 					className="button button-ghost icon-button"
 					href={`/production/lots/${lot.id}/modifier`}
@@ -72,19 +56,7 @@ export function LotActions({
 					<ActionIcon name="edit" />
 				</Link>
 			)}
-			{canCloseLot(lot) && (
-				<button
-					type="button"
-					className="button button-ghost icon-button"
-					onClick={() => void handleClose()}
-					disabled={isBusy}
-					aria-label={`Clôturer le lot ${lot.reference}`}
-					title="Clôturer"
-				>
-					<ActionIcon name="close" />
-				</button>
-			)}
-			{canDeleteLot(lot) && (
+			{actions.supprimer && (
 				<button
 					type="button"
 					className="button button-danger icon-button"

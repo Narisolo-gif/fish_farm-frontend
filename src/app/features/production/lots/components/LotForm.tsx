@@ -3,6 +3,7 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError } from "@/lib/apiClient";
+import type { ApiEclosionRecord } from "@/app/features/production/ecloserie/data/ecloserieData";
 import {
 	createLot,
 	getAvailableEclosions,
@@ -13,7 +14,6 @@ import {
 	LOT_PARCOURS_LABELS,
 	canEditLot,
 	getStadeLabel,
-	type LotEclosion,
 	type LotParcours,
 	type LotRecord,
 } from "@/app/features/production/lots/types/lot.types";
@@ -28,7 +28,7 @@ export function LotForm(props: LotFormProps) {
 	const lotId = props.mode === "edit" ? props.lotId : "";
 	const initialEclosionId = props.mode === "create" ? props.initialEclosionId ?? "" : "";
 
-	const [eclosions, setEclosions] = useState<LotEclosion[]>([]);
+	const [eclosions, setEclosions] = useState<ApiEclosionRecord[]>([]);
 	const [lot, setLot] = useState<LotRecord | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
 	const [loadError, setLoadError] = useState("");

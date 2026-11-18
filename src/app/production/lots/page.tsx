@@ -9,6 +9,7 @@ import { Pagination } from "@/components/Pagination";
 import { PageHeader } from "@/components/PageHeader";
 import { usePagination } from "@/app/hooks/usePagination";
 import { matchesSearch } from "@/lib/search";
+import { useCan } from "@/lib/currentUser";
 import { LotDetailLink } from "@/app/features/production/lots/components/LotActions";
 import { getLots } from "@/app/features/production/lots/services/lotApi";
 import {
@@ -25,6 +26,7 @@ function formatDate(value: string) {
 }
 
 export default function LotsPage() {
+	const peutCreerLot = useCan("lots", "create");
 	const [lots, setLots] = useState<LotRecord[]>([]);
 	const [search, setSearch] = useState("");
 	const [isLoading, setIsLoading] = useState(true);
@@ -82,7 +84,7 @@ export default function LotsPage() {
 				eyebrow="Production"
 				title="Lots"
 				description="Historique des lots issus des éclosions et suivi de leur stade."
-				action={<Button href="/production/lots/new">+ Nouveau lot</Button>}
+				action={peutCreerLot ? <Button href="/production/lots/new">+ Nouveau lot</Button> : undefined}
 			/>
 			<div className="list-content">
 				{error && <p className="form-error" role="alert">{error}</p>}

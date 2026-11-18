@@ -3,11 +3,11 @@ import { apiRequest } from "@/lib/apiClient";
 import {
 	computeLotEffectif,
 	type LotCreatePayload,
-	type LotEclosion,
 	type LotRecord,
 	type LotUpdatePayload,
 } from "@/app/features/production/lots/types/lot.types";
 import type { MouvementEffectif } from "@/app/features/production/shared/mortalite-ui/types/mortalite.types";
+import { getEclosions } from "@/app/features/production/ecloserie/services/ecloserieApi";
 
 type ApiListResponse<T> = T[] | { results: T[] };
 
@@ -36,12 +36,6 @@ export async function getLotEffectif(lot: Pick<LotRecord, "id" | "quantite_initi
 	return computeLotEffectif(lot, mouvements);
 }
 
-export async function getEclosions() {
-	return listResults(
-		await apiRequest<ApiListResponse<LotEclosion>>("/api/v1/ecloserie/"),
-	);
-}
-
 /** Éclosions actives qui n'ont pas encore donné de lot (relation OneToOne côté backend). */
 export async function getAvailableEclosions() {
 	const [eclosions, lots] = await Promise.all([getEclosions(), getLots()]);
@@ -63,13 +57,6 @@ export async function updateLot(lotId: number | string, payload: LotUpdatePayloa
 		method: "PATCH",
 		body: JSON.stringify(payload),
 	});
-}
-
-export async function cloturerLot(lotId: number | string) {
-	return apiRequest<{ detail: string; id: number; reference: string; stade: LotRecord["stade"] }>(
-		`${lotUrl(lotId)}cloturer/`,
-		{ method: "PATCH" },
-	);
 }
 
 export async function deleteLot(lotId: number | string) {
