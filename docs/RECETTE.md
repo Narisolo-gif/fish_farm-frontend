@@ -114,7 +114,7 @@ Cas limites :
 
 Cas limites :
 - un lot déjà en traitement, ou « sans traitement », n'est pas proposé ;
-- onglet mortalité de la fiche : le journal liste les mortalités et pertes du lot (`?lot=<id_lot>`), y compris celles saisies dans un hapa partagé ou sans hapa ; plus de filtre par hapa ni par date. Même comportement sur la fiche de mise en stock.
+- onglet mortalité de la fiche : le journal liste les mortalités et pertes du lot **dans le bassin de la fiche** (`?bassin=<id>&lot=<id_lot>`), y compris celles saisies dans un hapa partagé ou sans hapa ; plus de filtre par hapa ni par date. Même règle sur la fiche de mise en stock (les morts du traitement n'y apparaissent pas) et sur la fiche de grossissement (lot d'origine dans le bassin de grossissement).
 
 ## Traitement, clôture (`/production/traitement/[id]`, onglet clôture, guide § 4.2)
 
@@ -132,6 +132,25 @@ Cas limites :
 - traitement déjà clôturé : l'aperçu montre la vraie date de clôture et le bouton n'apparaît plus ;
 - « OK » cliqué deux fois rapidement : une seule clôture (bouton désactivé pendant l'envoi) ;
 - changer la date plusieurs fois très vite : l'aperçu affiché correspond à la dernière date choisie.
+
+## Mise en stock (`/production/stock`, `/nouveau`, `/[lotStockageId]`, guide § 4.3)
+
+| Rôle | Visible | Masqué | Parcours nominal | Refus attendus |
+|---|---|---|---|---|
+| A | « + Mettre en stock », « Sortir vers le grossissement », annulation d'une sortie | — | Comme D | — |
+| D | idem A | onglet « Clôturer » (supprimé), modification, suppression | Clôture d'un traitement → « Oui » → formulaire prérempli avec le lot ; référence affichée (effectif final du traitement) ; date proposée : aujourd'hui, au plus tôt la date de clôture ; répartir l'effectif sur les hapas du bassin de stock → retour à la liste ; la fiche affiche « En stock » | 400 : message sous le champ (date, hapas, justification) |
+| G | liste, fiches, historique des sorties | « + Mettre en stock », « Sortir vers le grossissement », annulation | Lecture seule | `/production/stock/nouveau` tapé à la main : refus |
+| E | liste, fiches, saisie de mortalité et de provende tant que le lot est en stock | idem G | Lecture et saisie | idem G |
+
+Cas limites :
+- lot sans traitement (parcours « sans traitement ») : référence = quantité initiale du lot ;
+- total des hapas différent de la référence : le champ « Justification de l'écart » apparaît et devient obligatoire ;
+- total supérieur à la référence : message sous les hapas, « Mettre en stock » désactivé ;
+- date antérieure à la clôture du traitement : bloquée par le champ ; si forcée, 400 sous « Date de mise en stock » ;
+- bassin de stock sans hapa actif : message, « Mettre en stock » désactivé ;
+- `?lot=` d'un lot déjà en stock ou dont le traitement n'est pas clôturé : message « Ce lot ne peut pas être mis en stock » ;
+- lot sorti vers le grossissement : la fiche affiche « Sorti », les journaux passent en lecture seule ;
+- « Sortir vers le grossissement » mène à `/production/grossissement/nouveau?stock=<id>` : le préremplissage arrive à l'étape grossissement (sortie).
 
 ## À automatiser plus tard (Playwright)
 

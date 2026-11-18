@@ -8,6 +8,7 @@ import { ListSearch } from "@/components/ListSearch";
 import { PageHeader } from "@/components/PageHeader";
 import { Pagination } from "@/components/Pagination";
 import { usePagination } from "@/app/hooks/usePagination";
+import { useCan } from "@/lib/currentUser";
 import {
     getStockHistory,
     type StockRecord,
@@ -19,6 +20,7 @@ function formatDate(value: string) {
 }
 
 export default function StocksPage() {
+    const peutMettreEnStock = useCan("stocks", "create");
     const [stocks, setStocks] = useState<StockRecord[]>([]);
     const [search, setSearch] = useState("");
     const [isLoading, setIsLoading] = useState(true);
@@ -82,7 +84,7 @@ export default function StocksPage() {
                 eyebrow="Production"
                 title="Stockage"
                 description="Historiques des stocks."
-                action={<Button href="/production/stock/nouveau">+ Nouveau stock</Button>}
+                action={peutMettreEnStock ? <Button href="/production/stock/nouveau">+ Mettre en stock</Button> : undefined}
             />
             <div className="list-content">
                 {error && <p className="form-error" role="alert">{error}</p>}

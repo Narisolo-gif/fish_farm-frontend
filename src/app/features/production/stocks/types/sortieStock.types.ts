@@ -1,7 +1,6 @@
-export type StatutSortieStock = "BROUILLON" | "VALIDEE" | "ANNULEE";
+export type StatutSortieStock = "VALIDEE" | "ANNULEE";
 
 export const STATUT_SORTIE_LABELS: Record<StatutSortieStock, string> = {
-	BROUILLON: "Brouillon",
 	VALIDEE: "Validée",
 	ANNULEE: "Annulée",
 };
@@ -38,17 +37,3 @@ export type SortieStock = {
 	created_at: string;
 };
 
-export type SortieStockPayload = {
-	id_bassin_destination: number;
-	date_sortie: string;
-	observation: string;
-};
-
-export type ApercuSortie = {
-	lignes: SortieStockLigne[];
-	effectif_sortant: number;
-	effectif_entrant: number;
-	ecart_effectif: number;
-};
-
-export type BassinDestination = { id: number; reference: string; categorie: string; statut: string };

@@ -3,7 +3,6 @@ export type StockFeature =
 	| "provende"
 	| "plan"
 	| "environnement"
-	| "cloture"
 	| "historique-sortie";
 
 export type StockSection = StockFeature;

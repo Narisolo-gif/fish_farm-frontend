@@ -29,6 +29,7 @@ export type StockLot = {
 	id: number;
 	reference: string;
 	quantite_initiale: number;
+	parcours_production: string;
 	stade: "CREEE" | "EN_TRAITEMENT" | "EN_STOCK" | "CLOTUREE" | string;
 };
 
@@ -48,6 +49,7 @@ export type StockBassin = {
 export type StockTreatment = {
 	id_lot: number;
 	effectif_final: number | null;
+	date_cloture: string | null;
 	statut: string;
 };
 
@@ -90,15 +92,18 @@ export async function getStockFormOptions() {
 	};
 }
 
-export async function createStock(payload: {
+/** Corps de `POST /api/v1/stocks/` (guide § 4.3) : les hapas sont obligatoires. */
+export type StockPayload = {
 	id_lot: number;
 	id_bassin: number;
 	finalite: FinaliteStock;
-	effectif_entrant?: number;
-	hapas?: { id_hapa: number; effectif_entrant: number }[];
+	date_mise_en_stock: string;
 	justification_ecart: string;
 	observation: string;
-}) {
+	hapas: { id_hapa: number; effectif_entrant: number }[];
+};
+
+export async function createStock(payload: StockPayload) {
 	return apiRequest<StockRecord>("/api/v1/stocks/", {
 		method: "POST",
 		body: JSON.stringify(payload),

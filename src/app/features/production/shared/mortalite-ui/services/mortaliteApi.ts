@@ -33,8 +33,9 @@ export function getEvenements(filters: FiltresEvenements) {
 }
 
 /**
- * Journal d'un lot : le backend rattache chaque événement au lot présent dans le hapa à la saisie
- * (`?lot=`), sans filtre par hapa ni par date. Sinon, journal du bassin depuis `dateMin`.
+ * Journal d'un lot à un emplacement : le backend rattache chaque événement au lot présent à la saisie
+ * (`?lot=`) ; le bassin écarte les événements du même lot ailleurs (ex. : traitement vu depuis le stock).
+ * Sans lot, journal du bassin depuis `dateMin`.
  */
 export function filtresEvenements({
 	bassinId,
@@ -46,7 +47,7 @@ export function filtresEvenements({
 	dateMin: string | null;
 }): FiltresEvenements {
 	if (lotId !== null) {
-		return { lot: lotId };
+		return { bassin: bassinId, lot: lotId };
 	}
 	return dateMin ? { bassin: bassinId, date_min: dateMin } : { bassin: bassinId };
 }

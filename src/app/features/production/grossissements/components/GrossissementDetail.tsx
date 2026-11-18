@@ -95,7 +95,7 @@ export function GrossissementDetail({ grossissementId }: { grossissementId?: str
               bassinId={lot.id_bassin}
               bassinCategorie="GROSSISSEMENT"
               espece={lot.espece}
-              dateMin={lot.date_mise_en_place.slice(0, 10)}
+              lotId={lot.id_lot_origine}
               readOnly={lot.statut === "CLOTURE"}
               readOnlyReason="Lot de grossissement clôturé : le journal est en lecture seule."
             />
