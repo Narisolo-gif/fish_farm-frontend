@@ -45,7 +45,7 @@ export type MortalitePerteJournalProps = {
 	espece?: string | null;
 	/** Date de début de l'opération (YYYY-MM-DD) : les événements antérieurs sont ignorés. */
 	dateMin?: string | null;
-	/** Journal d'un lot : les événements sont lus avec `?lot=`, sans filtre par hapa ni par date. */
+	/** Journal d'un lot dans ce bassin : `?bassin=&lot=`, sans filtre par hapa ni par date. */
 	lotId?: number | null;
 	readOnly?: boolean;
 	readOnlyReason?: string;
@@ -122,7 +122,7 @@ export function MortalitePerteJournal({
 		[restrictToHapas, scopeHapaIds, espece],
 	);
 
-	// Avec `lotId`, le backend a déjà restreint les événements au lot : pas de filtre par hapa.
+	// Avec `lotId`, le backend a déjà restreint les événements au lot et au bassin : pas de filtre par hapa.
 	const scopedEvenements = useMemo(
 		() =>
 			lotId !== null

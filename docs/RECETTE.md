@@ -114,7 +114,7 @@ Cas limites :
 
 Cas limites :
 - un lot déjà en traitement, ou « sans traitement », n'est pas proposé ;
-- onglet mortalité de la fiche : le journal liste les mortalités et pertes du lot (`?lot=<id_lot>`), y compris celles saisies dans un hapa partagé ou sans hapa ; plus de filtre par hapa ni par date. Même comportement sur la fiche de mise en stock.
+- onglet mortalité de la fiche : le journal liste les mortalités et pertes du lot **dans le bassin de la fiche** (`?bassin=<id>&lot=<id_lot>`), y compris celles saisies dans un hapa partagé ou sans hapa ; plus de filtre par hapa ni par date. Même règle sur la fiche de mise en stock (les morts du traitement n'y apparaissent pas) et sur la fiche de grossissement (lot d'origine dans le bassin de grossissement).
 
 ## Traitement, clôture (`/production/traitement/[id]`, onglet clôture, guide § 4.2)
 
