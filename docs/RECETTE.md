@@ -64,6 +64,31 @@ Contrôles :
 - Déconnecté (jetons supprimés dans les DevTools) : toute route renvoie vers `/login`.
 - Pendant le chargement de l'utilisateur, ni contenu ni message de refus ne clignote.
 
+## Reproduction et pontes (`/production/reproduction`, guide § 3)
+
+| Rôle | Visible | Masqué | Parcours nominal | Refus attendus |
+|---|---|---|---|---|
+| A | « + Ajouter un lot de reproduction », « Enregistrer une ponte » | — | Comme D | — |
+| D | les deux boutons | — | Choisir un bassin → ajouter un lot de reproduction → il apparaît dans l'historique ; enregistrer une ponte → elle apparaît dans l'historique des pontes | 400 : message sous le champ (ex. référence en double) |
+| G | listes, historiques | les deux boutons et leurs messages d'aide | Lecture seule | — |
+| E | listes, historiques | les deux boutons et leurs messages d'aide | Lecture seule | — |
+
+Cas limites :
+- bassin sans reproduction active : « Enregistrer une ponte » désactivé (D) ;
+- aucun bassin libre : « + Ajouter un lot de reproduction » désactivé, avec le message d'aide (D).
+
+## Écloserie (`/production/ecloserie`, `/production/ecloserie/nouveau`, guide § 3)
+
+| Rôle | Visible | Masqué | Parcours nominal | Refus attendus |
+|---|---|---|---|---|
+| A | « Enregistrer une éclosion », « Configurer bassin / hapa », « Créer le lot » | — | Comme D | — |
+| D | les trois actions | — | Enregistrer une éclosion depuis une ponte → retour à la liste ; « Créer le lot » ouvre le formulaire de lot prérempli | 400 ou 403 : message en français |
+| G | liste des éclosions, lien vers un lot existant | les trois actions (la colonne « Lot » affiche « — » si aucun lot) | Lecture seule | `/production/ecloserie/nouveau` tapé à la main : refus |
+| E | liste des éclosions, lien vers un lot existant | les trois actions | Lecture seule | `/production/ecloserie/nouveau` tapé à la main : refus |
+
+Cas limites :
+- éclosion datée de moins de 3 jours après la ponte : doit être refusée (400 sous « Date d'éclosion »). **Aujourd'hui acceptée** : règle à corriger dans le backend (voir INTEGRATION.md, « Règles à corriger dans le backend »).
+
 ## Exemple : traitement, clôture (`/production/traitement/[id]`, guide § 4.2)
 
 | Rôle | Visible | Masqué | Parcours nominal | Refus attendus |

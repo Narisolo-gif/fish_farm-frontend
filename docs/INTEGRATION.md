@@ -69,6 +69,17 @@ Les boutons à l'intérieur d'un écran suivent la même règle, action par acti
 | Durée des jetons (§ 6.8) | accès 15 j > refresh 7 j, « à corriger » | toujours 15 j / 7 j (`config/settings.py`) | à signaler au backend |
 | Sortie de stock | sortie et création du lot via `grossissement/lots-grossissement/apercu-sortie/` et `POST lots-grossissement/` (§ 4.7) | `effectifs/sorties-stock/` est en lecture seule, plus l'action `annuler` | le code : le frontend doit migrer (voir Stock) |
 
+## Règles à corriger dans le backend
+
+Constatées pendant la recette du frontend. Le backend reste l'autorité : le frontend n'ajoute pas ces contrôles de son côté. Il les reflétera (date minimale du champ, message) une fois la règle en place côté backend.
+
+| Constat (date) | Règle attendue | État actuel du backend | Où corriger |
+|---|---|---|---|
+| Éclosion le jour même de la ponte acceptée (recette du 2026-11-18) | `date_eclosion` ≥ `date_ponte` + **3 jours** ; sinon 400 sur la clé `date_eclosion`, avec un message en français | `validate_date_eclosion` refuse seulement une date future ; aucune comparaison avec la date de la ponte (`reference_ponte`) | `apps/ecloserie/serializers.py` (validation croisée avec la ponte), test associé, `REGLES_DE_GESTION_FISH_FARM.md`, guide d'intégration § 4 |
+| Durée des jetons (guide § 6.8) | jeton d'accès plus court que le refresh | accès 15 j, refresh 7 j | `config/settings.py` |
+
+Côté frontend, une fois la règle corrigée : le formulaire `/production/ecloserie/nouveau` prendra comme date minimale la date de la ponte choisie + 3 jours.
+
 ## Écrans
 
 Statuts : **fait** (branché et conforme), **partiel** (branché, mais des écarts à corriger), **à faire** (maquette ou non branché), **hors périmètre** (pas d'API backend).
@@ -83,8 +94,8 @@ Deux écarts concernent **tous** les écrans de production : aucun bouton n'est 
 | `/utilisateurs`, `/utilisateurs/new` | Comptes | `users/`, `roles` | partiel | Écriture réservée à A et G ; seul A attribue le rôle Administrateur ou modifie un compte Administrateur (§ 3). Vérifier la désactivation et la réinitialisation contre `54ffab2`. |
 | `/dashboard` | Indicateurs | aucun | à faire | Maquette. |
 | `/production` | Accueil production | aucun (`src/lib/data.ts`) | à faire | Maquette. |
-| `/production/reproduction` | Reproductions et pontes | `bassins/`, `reproduction/reproductions/`, `reproduction/pontes/` | partiel | Création et désactivation : A, D seulement (§ 3). |
-| `/production/ecloserie`, `/nouveau` | Éclosions | `bassins/`, `reproduction/*`, `ecloserie/`, `lots/` | partiel | Création : A, D (§ 3). |
+| `/production/reproduction` | Reproductions et pontes | `bassins/?categorie=REPRODUCTION`, `reproduction/reproductions/`, `reproduction/pontes/` (service `reproductionApi.ts`) | fait | Création réservée à A, D (`useCan`). Désactivation non exposée : aucun bouton à l'écran, et `pontes` n'a pas de route `desactiver` côté backend (seules les reproductions et les éclosions en ont une). |
+| `/production/ecloserie`, `/nouveau` | Éclosions | `bassins/`, `reproduction/*`, `ecloserie/`, `lots/` (service `ecloserieApi.ts`) | fait | « Enregistrer une éclosion » : A, D ; « Créer le lot » : A, D ; « Configurer bassin / hapa » : A, D. `lotApi.getEclosions` fait doublon avec `ecloserieApi.getEclosions` : à fusionner à l'étape lots. |
 | `/production/lots`, `/new`, `/[lotId]`, `/[lotId]/modifier` | Lots | `lots/`, `effectifs/`, `ecloserie/` | partiel | **Bouton « Clôturer » à retirer** : `PATCH lots/{id}/cloturer/` répond 404 (§ 4.1, § 6.1). Le bouton « Supprimer » (`DELETE lots/{id}/`) reste réservé à A et D. L'effectif est recalculé côté client (`computeLotEffectif`) : utiliser `effectifs/solde/` (§ 4.4). Le stade s'affiche, mais ne se saisit pas. |
 | `/production/traitement`, `/nouveau` | Traitements | `traitement/`, `lots/`, `bassins/`, `provende/`, `provende/types/` | partiel | Ouverture : A, D (§ 4.2). |
 | `/production/traitement/[traitementId]` | Fiche traitement | `traitement/{id}/`, mortalités, provende | partiel | **La clôture n'appelle pas l'API** (simple état local). À brancher : `apercu-cloture/` (avec `date_cloture`), `cloturer/`, puis le dialogue « Mettre en stock maintenant ? » (§ 4.2). |
