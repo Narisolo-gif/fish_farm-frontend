@@ -298,7 +298,7 @@ Le backend gère le **catalogue** des provendes (types et provendes) ; il n'a **
 
 **Fichiers :**
 - Étendre `shared/provende-ui/services/provendeApi.ts` (+ `provendeApi.test.ts` existant depuis la tâche 6).
-- Modifier : `src/app/provende/page.tsx` (liste au lieu de la maquette « Stock de provendes »), `src/app/provende/new/page.tsx` (formulaire), libellé du lien `AppShell` « Provenderies » → « Provendes ».
+- Modifier : `src/app/provende/page.tsx` (liste au lieu de la maquette « Stock de provendes »), `src/app/provende/new/page.tsx` (formulaire). Les deux liens `AppShell` (menu admin et en-tête) gardent le libellé « Provenderies » (décision du 2026-11-18).
 
 **Interfaces produites :**
 - `type ProvendePayload = { type_provende: number; reference: string; date_creation: string; remarques: string }` (champs de `ProvendeSerializer` ; `type_provende_libelle` est en lecture seule et n'est jamais envoyé).

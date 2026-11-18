@@ -55,7 +55,7 @@ Les boutons à l'intérieur d'un écran suivent la même règle, action par acti
 
 **Page d'arrivée après connexion** : `/change-password` si `must_change_password` est vrai. Sinon `/admin` pour l'Administrateur, et `/production` pour les autres rôles.
 
-**Navigation** : un lien n'apparaît que si sa route est accessible. L'Employé ne voit donc pas l'espace d'administration, la Gestionnaire et l'Employé ne voient pas « Provendes », et `/admin/orders` est **caché pour tous** (décision du 2026-11-18 : le module commandes n'est pas encore développé côté backend). Les liens `/admin/stock` et `/admin/alerts` n'existent pas et sont retirés.
+**Navigation** : un lien n'apparaît que si sa route est accessible. L'Employé ne voit donc pas l'espace d'administration, la Gestionnaire et l'Employé ne voient pas « Provenderies », et `/admin/orders` est **caché pour tous** (décision du 2026-11-18 : le module commandes n'est pas encore développé côté backend). Les liens `/admin/stock` et `/admin/alerts` n'existent pas et sont retirés.
 
 **État actuel** : `src/app/admin/layout.tsx` ne contrôle rien. Aujourd'hui, un Employé connecté ouvre tout l'espace d'administration. Ce sera corrigé à l'étape « accès aux écrans » du plan d'intégration, avant tout écran.
 

@@ -12,7 +12,7 @@ type SidebarProps = {
 
 const adminNavigation = [
   { label: "Utilisateurs", href: "/admin/users", icon: "♙" },
-  { label: "Provendes", href: "/provende", icon: "▣" },
+  { label: "Provenderies", href: "/provende", icon: "▣" },
   { label: "Commandes", href: "/admin/orders", icon: "▤" },
   { label: "Tableau de bord", href: "/admin", icon: "⌂" },
   { label: "Bassins", href: "/bassins", icon: "⌂" },
