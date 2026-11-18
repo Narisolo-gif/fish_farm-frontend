@@ -1,51 +1,17 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { listResults } from "@/lib/formatters";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
-import { apiRequest } from "@/lib/apiClient";
-import { getAccessToken } from "@/lib/session";
-
-type ApiHapa = {
-	id: number;
-	nom: string;
-	actif: boolean;
-	statut: string;
-};
-
-type ApiBassin = {
-	id: number;
-	reference: string;
-	categorie: string;
-	statut: string;
-	hapas: ApiHapa[];
-};
-
-type ApiLot = {
-	id: number;
-	reference: string;
-	quantite_initiale: number;
-	parcours_production: string;
-	stade: string;
-};
-
-type ApiProvende = {
-	id: number;
-	reference: string;
-	type_provende: number;
-};
-
-type ApiTypeProvende = {
-	id: number;
-	type: string;
-};
-
-type ApiTraitement = {
-	id_lot: number;
-};
-
-type ApiListResponse<T> = T[] | { results: T[] };
+import {
+	createTraitement,
+	getOptionsOuverture,
+} from "@/app/features/production/traitement/services/traitementApi";
+import type {
+	OptionBassin as ApiBassin,
+	OptionLot as ApiLot,
+	OptionProvende as ApiProvende,
+} from "@/app/features/production/traitement/types/traitement.types";
 
 export function TraitementForm() {
 	const router = useRouter();
@@ -56,7 +22,6 @@ export function TraitementForm() {
 	const [bassinId, setBassinId] = useState("");
 	const [provendeId, setProvendeId] = useState("");
 	const [startDate, setStartDate] = useState("");
-	const [initialCount, setInitialCount] = useState("");
 	const [hapaCounts, setHapaCounts] = useState<Record<number, string>>({});
 	const [observation, setObservation] = useState("");
 	const [loading, setLoading] = useState(true);
@@ -79,54 +44,13 @@ export function TraitementForm() {
 		let isActive = true;
 
 		async function loadOptions() {
-			const accessToken = getAccessToken();
-			if (!accessToken) {
-				setError("Votre session a expiré. Veuillez vous reconnecter.");
-				setLoading(false);
-				return;
-			}
-
 			try {
-				const [lotsResponse, bassinsResponse, provendesResponse, typesResponse, traitementsResponse] =
-					await Promise.all([
-						apiRequest<ApiListResponse<ApiLot>>("/api/v1/lots/"),
-						apiRequest<ApiListResponse<ApiBassin>>(
-							"/api/v1/bassins/?categorie=TRAITEMENT&statut=ACTIF",
-						),
-						apiRequest<ApiListResponse<ApiProvende>>("/api/v1/provende/"),
-						apiRequest<ApiListResponse<ApiTypeProvende>>("/api/v1/provende/types/"),
-						apiRequest<ApiListResponse<ApiTraitement>>("/api/v1/traitement/"),
-					]);
-				const treatmentTypeId = listResults(typesResponse).find(
-					(type) => type.type === "TRAITEMENT",
-				)?.id;
-				const treatedLotIds = new Set(
-					listResults(traitementsResponse).map((traitement) => traitement.id_lot),
-				);
+				const options = await getOptionsOuverture();
 
 				if (isActive) {
-					setLots(
-						listResults(lotsResponse).filter(
-							(lot) =>
-								lot.stade === "CREEE" &&
-								lot.parcours_production !== "SANS_TRAITEMENT" &&
-								!treatedLotIds.has(lot.id),
-						),
-					);
-					setBassins(
-						listResults(bassinsResponse).filter(
-							(bassin) =>
-								bassin.categorie === "TRAITEMENT" &&
-								bassin.statut === "ACTIF",
-						),
-					);
-					setProvendes(
-						treatmentTypeId === undefined
-							? []
-							: listResults(provendesResponse).filter(
-									(provende) => provende.type_provende === treatmentTypeId,
-								),
-					);
+					setLots(options.lots);
+					setBassins(options.bassins);
+					setProvendes(options.provendes);
 				}
 			} catch (loadError) {
 				if (isActive) {
@@ -154,15 +78,10 @@ export function TraitementForm() {
 		event.preventDefault();
 		setError("");
 
-		const effectif = Number(initialCount);
-		if (!Number.isInteger(effectif) || effectif <= 0) {
-			setError("L'effectif initial doit être un nombre entier strictement supérieur à zéro.");
-			return;
-		}
-		if (selectedLot && effectif > selectedLot.quantite_initiale) {
-			setError(
-				`L'effectif initial ne peut pas dépasser celui du lot (${selectedLot.quantite_initiale}).`,
-			);
+		// L'effectif entrant est la quantité initiale du lot, non modifiable.
+		const effectif = selectedLot?.quantite_initiale ?? 0;
+		if (effectif <= 0) {
+			setError("Sélectionnez un lot pour connaître son effectif entrant.");
 			return;
 		}
 
@@ -187,30 +106,21 @@ export function TraitementForm() {
 				return;
 			}
 			if (hapas.reduce((total, hapa) => total + hapa.effectif_initial, 0) !== effectif) {
-				setError("La somme des effectifs par hapa doit être égale à l'effectif initial du traitement.");
+				setError("La somme des effectifs par hapa doit être égale à l'effectif entrant du traitement.");
 				return;
 			}
 		}
 
-		const accessToken = getAccessToken();
-		if (!accessToken) {
-			setError("Votre session a expiré. Veuillez vous reconnecter.");
-			return;
-		}
-
 		setSubmitting(true);
 		try {
-			await apiRequest<{ id: number }>("/api/v1/traitement/", {
-				method: "POST",
-				body: JSON.stringify({
-					id_lot: Number(lotId),
-					id_bassin: Number(bassinId),
-					id_used_provende: Number(provendeId),
-					date_ouverture: startDate,
-					effectif_initial: effectif,
-					observation: observation.trim(),
-					...(activeHapas.length > 0 ? { hapas } : {}),
-				}),
+			await createTraitement({
+				id_lot: Number(lotId),
+				id_bassin: Number(bassinId),
+				id_used_provende: Number(provendeId),
+				date_ouverture: startDate,
+				effectif_initial: effectif,
+				observation: observation.trim(),
+				...(activeHapas.length > 0 ? { hapas } : {}),
 			});
 			router.push("/production/traitement");
 		} catch (submitError) {
@@ -297,21 +207,19 @@ export function TraitementForm() {
 					/>
 				</label>
 				<label>
-					Effectif initial
-					<input
-						type="number"
-						min="1"
-						max={selectedLot?.quantite_initiale}
-						step="1"
-						value={initialCount}
-						onChange={(event) => setInitialCount(event.target.value)}
-						required
-					/>
-				</label>
-				<label>
-					Observation
+					Effectif entrant
 					<input
 						type="text"
+						value={selectedLot ? selectedLot.quantite_initiale.toLocaleString("fr-FR") : ""}
+						placeholder="Rempli avec la quantité initiale du lot"
+						readOnly
+						disabled
+					/>
+				</label>
+				<label className="treatment-observation-field">
+					Observation
+					<textarea
+						rows={4}
 						value={observation}
 						onChange={(event) => setObservation(event.target.value)}
 						placeholder="Ajouter une observation"
@@ -325,7 +233,7 @@ export function TraitementForm() {
 					<div className="stock-hapas-grid">
 						{activeHapas.map((hapa) => (
 							<label key={hapa.id}>
-								{hapa.nom} · effectif initial
+								{hapa.nom} · effectif entrant
 								<input
 									type="number"
 									min="1"
@@ -342,7 +250,7 @@ export function TraitementForm() {
 						))}
 					</div>
 					<p className="helper-text">
-						La somme des effectifs saisis doit correspondre à l&apos;effectif initial du traitement.
+						La somme des effectifs saisis doit correspondre à l&apos;effectif entrant du traitement.
 					</p>
 				</fieldset>
 			)}

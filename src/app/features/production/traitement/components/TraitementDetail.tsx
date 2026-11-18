@@ -7,8 +7,7 @@ import type {
 	TraitementDetailData,
 	TraitementSection,
 } from "@/app/features/production/traitement/types/traitement.types";
-import { apiRequest } from "@/lib/apiClient";
-import { getAccessToken } from "@/lib/session";
+import { getTraitement } from "@/app/features/production/traitement/services/traitementApi";
 
 const MortalitePerteJournal = dynamic(
 	() =>
@@ -59,6 +58,7 @@ export function TraitementDetail({ traitementId }: { traitementId: string }) {
 	const [traitementDetail, setTraitementDetail] = useState<TraitementDetailData | null>(null);
 	const [isLoadingDetail, setIsLoadingDetail] = useState(true);
 	const [detailError, setDetailError] = useState("");
+	const [reloadVersion, setReloadVersion] = useState(0);
 
 	useEffect(() => {
 		let isActive = true;
@@ -66,19 +66,9 @@ export function TraitementDetail({ traitementId }: { traitementId: string }) {
 		async function loadTraitementDetail() {
 			setIsLoadingDetail(true);
 			setDetailError("");
-			setTraitementDetail(null);
-
-			const accessToken = getAccessToken();
-			if (!accessToken) {
-				setDetailError("Votre session a expiré. Veuillez vous reconnecter.");
-				setIsLoadingDetail(false);
-				return;
-			}
 
 			try {
-				const detail = await apiRequest<TraitementDetailData>(
-					`/api/v1/traitement/${encodeURIComponent(traitementId)}/`,
-				);
+				const detail = await getTraitement(traitementId);
 
 				if (isActive) {
 					setTraitementDetail(detail);
@@ -104,7 +94,7 @@ export function TraitementDetail({ traitementId }: { traitementId: string }) {
 		return () => {
 			isActive = false;
 		};
-	}, [traitementId]);
+	}, [traitementId, reloadVersion]);
 
 	function selectSection(section: TraitementSection) {
 		setActiveSection(section);
@@ -114,7 +104,7 @@ export function TraitementDetail({ traitementId }: { traitementId: string }) {
 	return (
 		<div className="page">
 			<TraitementDetailHeader
-				traitementId={traitementId}
+				dateOuverture={traitementDetail?.date_ouverture ?? null}
 				referenceLot={traitementDetail?.reference_lot ?? null}
 				statut={traitementDetail?.statut ?? null}
 				isLoading={isLoadingDetail}
@@ -130,7 +120,7 @@ export function TraitementDetail({ traitementId }: { traitementId: string }) {
 							bassinCategorie="TRAITEMENT"
 							hapas={traitementDetail.hapas.map((hapa) => ({ id: hapa.id_hapa, nom: hapa.nom_hapa }))}
 							restrictToHapas
-							dateMin={traitementDetail.date_ouverture.slice(0, 10)}
+							lotId={traitementDetail.id_lot}
 							readOnly={isClosed}
 							readOnlyReason="Traitement clôturé : les hapas sont bloqués, les écarts se justifient à la mise en stock."
 						/>
@@ -161,7 +151,6 @@ export function TraitementDetail({ traitementId }: { traitementId: string }) {
 					{traitementDetail ? (
 						<PlanHapasSection
 							bassinId={traitementDetail.id_bassin}
-							lotId={traitementDetail.id_lot}
 							hapas={traitementDetail.hapas.map((hapa) => ({ id: hapa.id_hapa, nom: hapa.nom_hapa }))}
 						/>
 					) : isLoadingDetail ? (
@@ -176,11 +165,14 @@ export function TraitementDetail({ traitementId }: { traitementId: string }) {
 			)}
 			{visitedSections.includes("cloture") && (
 				<div hidden={activeSection !== "cloture"}>
-					<ClotureSection
-						traitementId={traitementId}
-						isClosed={isClosed}
-						onClose={() => setIsClosed(true)}
-					/>
+					{traitementDetail ? (
+						<ClotureSection
+							traitement={traitementDetail}
+							onCloture={() => setReloadVersion((version) => version + 1)}
+						/>
+					) : isLoadingDetail ? (
+						<p className="treatment-section-loading" role="status">Chargement du récapitulatif...</p>
+					) : null}
 				</div>
 			)}
 			{visitedSections.includes("historique-sortie") && (

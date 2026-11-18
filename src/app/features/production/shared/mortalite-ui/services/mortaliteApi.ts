@@ -26,8 +26,29 @@ async function getList<T>(endpoint: string) {
 
 const EVENEMENTS = "/api/v1/effectifs/evenements-mortalite-perte/";
 
-export function getEvenements(filters: { bassin: number; date_min?: string }) {
+export type FiltresEvenements = { bassin?: number; lot?: number; date_min?: string };
+
+export function getEvenements(filters: FiltresEvenements) {
 	return getList<EvenementMortalitePerte>(`${EVENEMENTS}${query(filters)}`);
+}
+
+/**
+ * Journal d'un lot : le backend rattache chaque événement au lot présent dans le hapa à la saisie
+ * (`?lot=`), sans filtre par hapa ni par date. Sinon, journal du bassin depuis `dateMin`.
+ */
+export function filtresEvenements({
+	bassinId,
+	lotId,
+	dateMin,
+}: {
+	bassinId: number;
+	lotId: number | null;
+	dateMin: string | null;
+}): FiltresEvenements {
+	if (lotId !== null) {
+		return { lot: lotId };
+	}
+	return dateMin ? { bassin: bassinId, date_min: dateMin } : { bassin: bassinId };
 }
 
 export function getCauses() {

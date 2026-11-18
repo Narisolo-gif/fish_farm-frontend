@@ -103,12 +103,25 @@ Cas limites :
 - lot clôturé : ni « Modifier » ni « Supprimer » (D) ;
 - le stade ne se saisit nulle part : il s'affiche seulement (fiche, liste, formulaire de modification en lecture seule).
 
-## Exemple : traitement, clôture (`/production/traitement/[id]`, guide § 4.2)
+## Traitement, ouverture (`/production/traitement`, `/production/traitement/nouveau`, guide § 4.2)
 
 | Rôle | Visible | Masqué | Parcours nominal | Refus attendus |
 |---|---|---|---|---|
-| A | « Clôturer » | — | Comme D | — |
-| D | « Clôturer » | — | « Clôturer » → aperçu en lecture seule (effectifs, morts et pertes, taux de survie) → « OK » → traitement `CLOTUREE` → « Mettre en stock maintenant ? » : « Oui » ouvre la mise en stock préremplie | — |
+| A | « + Ouvrir un traitement » | — | Comme D | — |
+| D | « + Ouvrir un traitement » | — | Choisir un lot créé (à traiter) : l'effectif entrant se remplit avec sa quantité initiale, non modifiable ; choisir un bassin de traitement actif, une provende de traitement ; répartir l'effectif sur les hapas → le traitement apparaît « En cours » dans la liste | somme des hapas ≠ effectif entrant : message ; 400 : message |
+| G | liste, fiches | « + Ouvrir un traitement » | Lecture seule | `/production/traitement/nouveau` tapé à la main : refus |
+| E | liste, fiches | « + Ouvrir un traitement » | Lecture seule | idem G |
+
+Cas limites :
+- un lot déjà en traitement, ou « sans traitement », n'est pas proposé ;
+- onglet mortalité de la fiche : le journal liste les mortalités et pertes du lot (`?lot=<id_lot>`), y compris celles saisies dans un hapa partagé ou sans hapa ; plus de filtre par hapa ni par date. Même comportement sur la fiche de mise en stock.
+
+## Traitement, clôture (`/production/traitement/[id]`, onglet clôture, guide § 4.2)
+
+| Rôle | Visible | Masqué | Parcours nominal | Refus attendus |
+|---|---|---|---|---|
+| A | récapitulatif, « Clôturer » | — | Comme D | — |
+| D | récapitulatif, « Clôturer » | — | « Clôturer » → date (aujourd'hui par défaut) → aperçu en lecture seule (effectifs, morts et pertes, taux de survie), rechargé à chaque changement de date → « OK » → message de clôture → « Mettre en stock maintenant ? » : « Oui » ouvre `/production/stock/nouveau?lot=<id>` (préremplissage livré à l'étape mise en stock) ; « Non » ferme et la fiche passe à « Clôturé » | — |
 | G | aperçu en lecture | « Clôturer » | Lecture seule | `POST cloturer/` → 403 si appelé |
 | E | aperçu en lecture, saisie de mortalité tant que le traitement est en cours | « Clôturer » | Lecture et saisie | `POST cloturer/` → 403 si appelé |
 
@@ -116,7 +129,9 @@ Cas limites :
 - date de clôture future, ou antérieure à l'ouverture : `cloturable` est faux, `raison_refus` s'affiche et « OK » est désactivé ;
 - date antérieure à un mouvement des hapas : même comportement ;
 - « Non » au dialogue de mise en stock : le lot reste `EN_TRAITEMENT` et toute mortalité ou perte sur ses hapas est refusée ;
-- traitement déjà clôturé : l'aperçu montre la vraie date de clôture et le bouton n'apparaît plus.
+- traitement déjà clôturé : l'aperçu montre la vraie date de clôture et le bouton n'apparaît plus ;
+- « OK » cliqué deux fois rapidement : une seule clôture (bouton désactivé pendant l'envoi) ;
+- changer la date plusieurs fois très vite : l'aperçu affiché correspond à la dernière date choisie.
 
 ## À automatiser plus tard (Playwright)
 

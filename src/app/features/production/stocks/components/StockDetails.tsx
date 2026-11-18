@@ -108,7 +108,7 @@ export function StockDetail({ lotStockageId }: { lotStockageId: string }) {
                             bassinCategorie="STOCKS"
                             hapas={stock.hapas.map((hapa) => ({ id: hapa.id_hapa, nom: hapa.nom_hapa }))}
                             restrictToHapas
-                            dateMin={stock.date_mise_en_stock.slice(0, 10)}
+                            lotId={stock.id_lot}
                             readOnly={isStockReadOnly}
                             readOnlyReason="Le lot n'est plus en stock : le journal est en lecture seule."
                         />
@@ -142,7 +142,6 @@ export function StockDetail({ lotStockageId }: { lotStockageId: string }) {
                     ) : stock ? (
                         <PlanHapasSection
                             bassinId={stock.id_bassin}
-                            lotId={stock.id_lot}
                             hapas={stock.hapas.map((hapa) => ({ id: hapa.id_hapa, nom: hapa.nom_hapa }))}
                         />
                     ) : (
