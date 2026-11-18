@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "@/lib/apiErrors";
-import { echantillonNonConforme, nettoyerPayload, stocksSortables } from "./sortie.logic";
+import {
+	echantillonNonConforme,
+	etapeComplete,
+	libelleCourt,
+	nettoyerPayload,
+	pourcentageEchantillon,
+	stocksSortables,
+} from "./sortie.logic";
 
 describe("nettoyerPayload", () => {
 	it("n'envoie pas les champs vides et convertit les entiers", () => {
@@ -69,5 +76,45 @@ describe("stocksSortables", () => {
 			{ id: 13, stade: "EN_STOCK" },
 		];
 		expect(stocksSortables(stocks, lots).map((s) => s.id)).toEqual([1]);
+	});
+});
+
+describe("pourcentageEchantillon", () => {
+	it("poissons pesés ÷ effectif sortant × 100, arrondi à 2 décimales", () => {
+		expect(pourcentageEchantillon(30, 1200)).toBe(2.5);
+		expect(pourcentageEchantillon(1, 3)).toBe(33.33);
+	});
+
+	it("null tant que le nombre pesé ou l'effectif manque", () => {
+		expect(pourcentageEchantillon(null, 1200)).toBeNull();
+		expect(pourcentageEchantillon(30, null)).toBeNull();
+		expect(pourcentageEchantillon(30, 0)).toBeNull();
+	});
+});
+
+describe("etapeComplete", () => {
+	const base = { id_lot: 1, id_bassin_destination: 2 };
+
+	it("étape 1 (sortie) : lot, bassin et aperçu reçu, sans erreur sur ces champs", () => {
+		expect(etapeComplete(1, base, {}, true)).toBe(true);
+		expect(etapeComplete(1, base, {}, false)).toBe(false);
+		expect(etapeComplete(1, { id_lot: 1 } as never, {}, true)).toBe(false);
+		expect(etapeComplete(1, base, { id_bassin_destination: ["Bassin plein."] }, true)).toBe(false);
+	});
+
+	it("étape 2 (pesée) : date, poissons pesés et poids total, sans erreur sur ces champs", () => {
+		const pesee = { ...base, date_pesee_initiale: "2026-11-18", nombre_poissons_peses: 30, poids_total_g: "1250" };
+		expect(etapeComplete(2, pesee, {}, true)).toBe(true);
+		expect(etapeComplete(2, { ...pesee, poids_total_g: undefined }, {}, true)).toBe(false);
+		expect(etapeComplete(2, pesee, { nombre_poissons_peses: ["Dépasse la quantité sortie."] }, true)).toBe(false);
+		// Une erreur sur un champ d'une autre étape ne bloque pas celle-ci.
+		expect(etapeComplete(2, pesee, { code: ["Déjà utilisé."] }, true)).toBe(true);
+	});
+});
+
+describe("libelleCourt", () => {
+	it("tronque avec une ellipse au-delà de la longueur maximale", () => {
+		expect(libelleCourt("LOT-2026-ECLOSERIE-TILAPIA-0001", 20)).toBe("LOT-2026-ECLOSERIE-…");
+		expect(libelleCourt("L-001", 20)).toBe("L-001");
 	});
 });
