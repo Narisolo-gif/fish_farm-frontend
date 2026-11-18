@@ -58,6 +58,36 @@ function ApercuTable({ apercu }: { apercu: ApercuClotureTraitement }) {
 	);
 }
 
+/** Aperçu dans la boîte de validation : des cases qui passent à la ligne au lieu d'un tableau large. */
+function ApercuGrille({ apercu }: { apercu: ApercuClotureTraitement }) {
+	const cases: { libelle: string; valeur: string; fort?: boolean }[] = [
+		{ libelle: "Lot", valeur: apercu.reference_lot },
+		{ libelle: "Espèce", valeur: apercu.espece },
+		{ libelle: "Bassin", valeur: apercu.reference_bassin },
+		{ libelle: "Ouverture", valeur: formatDate(apercu.date_ouverture) },
+		{ libelle: "Clôture", valeur: formatDate(apercu.date_cloture) },
+		{ libelle: "Durée", valeur: `${nombre(apercu.duree_jours)} j` },
+		{ libelle: "Effectif initial", valeur: nombre(apercu.effectif_initial) },
+		{ libelle: "Effectif final", valeur: nombre(apercu.effectif_final), fort: true },
+		{ libelle: "Morts et pertes", valeur: nombre(apercu.morts_et_pertes) },
+		{
+			libelle: "Taux de survie",
+			valeur: apercu.taux_survie === null ? "—" : `${formatDecimal(apercu.taux_survie)} %`,
+			fort: true,
+		},
+	];
+	return (
+		<dl className="closure-apercu">
+			{cases.map(({ libelle, valeur, fort }) => (
+				<div key={libelle} className={fort ? "is-key" : undefined}>
+					<dt>{libelle}</dt>
+					<dd>{valeur}</dd>
+				</div>
+			))}
+		</dl>
+	);
+}
+
 type Etape = "ferme" | "validation" | "mise-en-stock";
 
 /**
@@ -198,13 +228,13 @@ export function ClotureSection({
 			{etape === "validation" && (
 				<div className="treatment-confirmation-backdrop">
 					<section
-						className="treatment-confirmation-dialog"
+						className="treatment-confirmation-dialog closure-dialog"
 						role="dialog"
 						aria-modal="true"
 						aria-labelledby="confirm-treatment-closure-title"
 					>
 						<h3 id="confirm-treatment-closure-title">Clôturer le traitement du lot {traitement.reference_lot}</h3>
-						<label>
+						<label className="closure-date">
 							Date de clôture
 							<input
 								type="date"
@@ -222,7 +252,7 @@ export function ClotureSection({
 							<p key={texte} className="form-error" role="alert">{texte}</p>
 						))}
 						{chargementApercu && !apercu && <p className="helper-text" role="status">Calcul de l&apos;aperçu...</p>}
-						{apercu && <ApercuTable apercu={apercu} />}
+						{apercu && <ApercuGrille apercu={apercu} />}
 						{apercu && !apercu.cloturable && apercu.raison_refus && (
 							<p className="form-error" role="alert">{apercu.raison_refus}</p>
 						)}
