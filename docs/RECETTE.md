@@ -38,6 +38,33 @@ Copier ce bloc pour chaque écran.
 
 Cas limites : …
 
+## Accès aux écrans (voir INTEGRATION.md, « Accès aux écrans par rôle »)
+
+Avec chaque compte, taper l'URL à la main. ✓ = l'écran s'affiche ; ✗ = message « Vous n'avez pas les droits nécessaires pour cette action. ».
+
+| Route | A | D | G | E |
+|---|:-:|:-:|:-:|:-:|
+| `/admin` | ✓ | ✓ | ✓ | ✗ |
+| `/admin/users` | ✓ | ✓ | ✓ | ✗ |
+| `/admin/users/new` | ✓ | ✗ | ✓ | ✗ |
+| `/admin/orders` | ✗ | ✗ | ✗ | ✗ |
+| `/provende`, `/provende/new` | ✓ | ✓ | ✗ | ✗ |
+| `/bassins` | ✓ | ✓ | ✓ | ✓ |
+| `/bassins/new` | ✓ | ✓ | ✗ | ✗ |
+| `/environnement/new` | ✓ | ✓ | ✗ | ✓ |
+| `/production/lots`, une fiche de lot | ✓ | ✓ | ✓ | ✓ |
+| `/production/lots/new`, `/production/lots/<id>/modifier` | ✓ | ✓ | ✗ | ✗ |
+| `/production/traitement/nouveau`, `/production/stock/nouveau`, `/production/grossissement/nouveau`, `/production/ecloserie/nouveau` | ✓ | ✓ | ✗ | ✗ |
+| `/production/grossissement/suivi`, `/production/grossissement/historique` | ✓ | ✓ | ✓ | ✓ |
+| `/change-password` | ✓ | ✓ | ✓ | ✓ |
+
+Contrôles :
+- Employé sur `/admin` : refus, et aucun appel `/api/users/` dans l'onglet Réseau des DevTools.
+- En-tête : « Administration » visible pour A, D, G seulement ; « Provenderies » pour A, D seulement.
+- Menu admin : « Commandes » n'apparaît jamais.
+- Déconnecté (jetons supprimés dans les DevTools) : toute route renvoie vers `/login`.
+- Pendant le chargement de l'utilisateur, ni contenu ni message de refus ne clignote.
+
 ## Exemple : traitement, clôture (`/production/traitement/[id]`, guide § 4.2)
 
 | Rôle | Visible | Masqué | Parcours nominal | Refus attendus |
