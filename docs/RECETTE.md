@@ -89,6 +89,20 @@ Cas limites :
 Cas limites :
 - éclosion datée de moins de 3 jours après la ponte : doit être refusée (400 sous « Date d'éclosion »). **Aujourd'hui acceptée** : règle à corriger dans le backend (voir INTEGRATION.md, « Règles à corriger dans le backend »).
 
+## Lots (`/production/lots`, `/new`, `/[lotId]`, `/[lotId]/modifier`, guide § 4.1)
+
+| Rôle | Visible | Masqué | Parcours nominal | Refus attendus |
+|---|---|---|---|---|
+| A | « + Nouveau lot » ; sur la fiche : « Modifier », « Supprimer » (lot `CREEE`) | « Clôturer » (n'existe plus) | Comme D | — |
+| D | idem A | « Clôturer » | Créer un lot depuis une éclosion → fiche au stade « Créé » ; modifier la référence ou les observations ; supprimer un lot `CREEE` → retour à la liste | 400 : message sous le champ (ex. référence en double) |
+| G | liste, fiche, étapes du cycle, effectif | « + Nouveau lot », « Modifier », « Supprimer », « Clôturer » | Lecture seule | `/production/lots/new` et `/production/lots/<id>/modifier` tapés à la main : refus |
+| E | idem G | idem G | Lecture seule | idem G |
+
+Cas limites :
+- lot au stade « En traitement » ou plus loin : « Supprimer » n'apparaît pas (D) ;
+- lot clôturé : ni « Modifier » ni « Supprimer » (D) ;
+- le stade ne se saisit nulle part : il s'affiche seulement (fiche, liste, formulaire de modification en lecture seule).
+
 ## Exemple : traitement, clôture (`/production/traitement/[id]`, guide § 4.2)
 
 | Rôle | Visible | Masqué | Parcours nominal | Refus attendus |

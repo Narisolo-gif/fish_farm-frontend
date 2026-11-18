@@ -1,4 +1,5 @@
 import type { MouvementEffectif as SharedMouvementEffectif } from "@/app/features/production/shared/mortalite-ui/types/mortalite.types";
+import { can } from "@/lib/permissions";
 
 export type LotStade ="CREEE" | "EN_TRAITEMENT" | "EN_STOCK" | "EN_GROSSISSEMENT" | "CLOTUREE";
 export type LotParcours = "TRAITEMENT_REQUIS" | "SANS_TRAITEMENT";
@@ -18,15 +19,6 @@ export type LotRecord = {
 	observations: string;
 	created_at: string;
 	updated_at: string;
-};
-
-export type LotEclosion = {
-	id: number;
-	reference: string;
-	reference_ponte: string;
-	date_eclosion: string;
-	quantite_alevins_obtenu: number;
-	statut: "ACTIF" | "INACTIF" | string;
 };
 
 type MouvementEffectif = Pick<
@@ -113,12 +105,8 @@ export function getStadeBadgeClass(stade: string) {
 	return `badge ${LOT_STADE_BADGES[stade as LotStade] ?? ""}`.trim();
 }
 
-/** Règles du backend : un lot clôturé n'est plus modifiable ni clôturable. */
+/** Règle du backend : un lot clôturé n'est plus modifiable. */
 export function canEditLot(lot: Pick<LotRecord, "stade">) {
-	return lot.stade !== "CLOTUREE";
-}
-
-export function canCloseLot(lot: Pick<LotRecord, "stade">) {
 	return lot.stade !== "CLOTUREE";
 }
 
@@ -131,6 +119,20 @@ export function canDeleteLot(lot: Pick<LotRecord, "stade">) {
 }
 
 /** Étapes du cycle de vie selon le parcours (pas de traitement pour SANS_TRAITEMENT). */
+/**
+ * Actions de gestion d'un lot pour un rôle : le droit API (matrice) et la règle de stade
+ * du backend doivent être réunis. Pas de clôture directe : la route est bloquée (404).
+ */
+export function actionsLot(
+	role: string | null | undefined,
+	lot: Pick<LotRecord, "stade">,
+): { modifier: boolean; supprimer: boolean } {
+	return {
+		modifier: can(role, "lots", "partial_update") && canEditLot(lot),
+		supprimer: can(role, "lots", "destroy") && canDeleteLot(lot),
+	};
+}
+
 export function getLotSteps(parcours: string): LotStade[] {
 	return parcours === "SANS_TRAITEMENT"
 		? ["CREEE", "EN_STOCK", "EN_GROSSISSEMENT", "CLOTUREE"]
