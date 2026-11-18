@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { listResults } from "@/lib/formatters";
 import { DetailIconLink } from "@/components/DetailIconLink";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui";
@@ -10,8 +9,8 @@ import { ListSearch } from "@/components/ListSearch";
 import { PageHeader } from "@/components/PageHeader";
 import { Pagination } from "@/components/Pagination";
 import { usePagination } from "@/app/hooks/usePagination";
-import { apiRequest } from "@/lib/apiClient";
-import { getAccessToken } from "@/lib/session";
+import { useCan } from "@/lib/currentUser";
+import { getTraitements } from "@/app/features/production/traitement/services/traitementApi";
 
 type ApiTraitement = {
 	id: number;
@@ -23,8 +22,6 @@ type ApiTraitement = {
 	date_cloture: string | null;
 	statut: "EN_COURS" | "CLOTUREE" | string;
 };
-
-type TraitementsResponse = ApiTraitement[] | { results: ApiTraitement[] };
 
 function formatDate(date: string | null) {
 	if (!date) {
@@ -47,6 +44,7 @@ function getStatusLabel(status: ApiTraitement["statut"]) {
 }
 
 export default function TraitementsPage() {
+	const peutOuvrir = useCan("traitement", "create");
 	const [traitements, setTraitements] = useState<ApiTraitement[]>([]);
 	const [search, setSearch] = useState("");
 	const [loading, setLoading] = useState(true);
@@ -79,18 +77,10 @@ export default function TraitementsPage() {
 		let isActive = true;
 
 		async function loadTraitements() {
-			const accessToken = getAccessToken();
-			if (!accessToken) {
-				setError("Votre session a expiré. Veuillez vous reconnecter.");
-				setLoading(false);
-				return;
-			}
-
 			try {
-				const response = await apiRequest<TraitementsResponse>("/api/v1/traitement/", {
-				});
+				const liste = await getTraitements<ApiTraitement>();
 				if (isActive) {
-					setTraitements(listResults(response));
+					setTraitements(liste);
 				}
 			} catch (loadError) {
 				if (isActive) {
@@ -120,7 +110,7 @@ export default function TraitementsPage() {
 				eyebrow="Production"
 				title="Traitements"
 				description="Suivi des lots en traitement."
-				action={<Button href="/production/traitement/nouveau">+ Nouveau traitement</Button>}
+				action={peutOuvrir ? <Button href="/production/traitement/nouveau">+ Nouveau traitement</Button> : undefined}
 			/>
 
 			{error && <p role="alert" className="login-error">{error}</p>}
