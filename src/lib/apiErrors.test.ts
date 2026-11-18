@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ApiError, MESSAGE_403, MESSAGE_GENERIQUE, toApiError } from "./apiErrors";
+import { ApiError, MESSAGE_403, MESSAGE_GENERIQUE, messagesHorsChamps, toApiError } from "./apiErrors";
 
 describe("toApiError", () => {
 	it("range un message de champ (chaîne) dans une liste", () => {
@@ -49,5 +49,17 @@ describe("toApiError", () => {
 
 	it("donne le message générique pour un 500 sans corps", () => {
 		expect(toApiError(500, null).message).toBe(MESSAGE_GENERIQUE);
+	});
+});
+
+describe("messagesHorsChamps", () => {
+	it("remonte les erreurs des champs absents du formulaire", () => {
+		const e = toApiError(400, { date_cloture: ["Date future."], quantite: "Trop.", detail: "Refus." });
+		expect(messagesHorsChamps(e, ["quantite"])).toEqual(["Refus.", "Date future."]);
+	});
+
+	it("ne renvoie rien quand tout est affiché sous un champ", () => {
+		const e = toApiError(400, { quantite: ["Trop."] });
+		expect(messagesHorsChamps(e, ["quantite"])).toEqual([]);
 	});
 });
