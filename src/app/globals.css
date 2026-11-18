@@ -2080,42 +2080,74 @@ tr:last-child td {
     outline: none
 }
 
-.closure-apercu {
+/* Aperçu en style bilan : deux blocs, libellé à gauche, valeur à droite */
+.closure-bilan {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 28px;
+    align-items: start
+}
+
+.closure-bilan-bloc h4 {
+    margin: 0 0 6px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--ink);
+    color: var(--ink);
+    font: 600 13px 'Space Grotesk';
+    letter-spacing: .04em;
+    text-transform: uppercase
+}
+
+.closure-bilan-bloc dl {
     margin: 0
 }
 
-.closure-apercu div {
-    display: grid;
-    gap: 6px;
-    padding: 12px 14px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--paper)
+.closure-bilan-bloc dl div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 9px 0;
+    border-bottom: 1px dashed var(--line)
 }
 
-.closure-apercu dt {
+.closure-bilan-bloc dt {
     color: var(--muted);
-    font-size: 12px;
-    font-weight: 700
+    font-size: 14px
 }
 
-.closure-apercu dd {
+.closure-bilan-bloc dd {
     margin: 0;
     color: var(--ink);
-    font: 600 16px 'Space Grotesk';
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
     overflow-wrap: anywhere
 }
 
-.closure-apercu .is-key {
-    border-color: var(--teal);
-    background: var(--surface)
+.closure-bilan-bloc .is-total {
+    border-top: 1px solid var(--ink);
+    border-bottom: 2px solid var(--ink)
 }
 
-.closure-apercu .is-key dd {
-    color: var(--teal-dark)
+.closure-bilan-bloc .is-total dt,
+.closure-bilan-bloc .is-total dd {
+    color: var(--ink);
+    font-weight: 700
+}
+
+.closure-bilan-bloc .is-total dd {
+    font: 700 16px 'Space Grotesk'
+}
+
+.closure-bilan-bloc .is-resultat {
+    border-bottom: 0
+}
+
+.closure-bilan-bloc .is-resultat dd {
+    color: var(--teal-dark);
+    font: 700 16px 'Space Grotesk'
 }
 
 @media (max-width: 600px) {
@@ -2123,8 +2155,8 @@ tr:last-child td {
         padding: 22px 18px
     }
 
-    .closure-apercu {
-        grid-template-columns: repeat(2, 1fr)
+    .closure-bilan {
+        grid-template-columns: 1fr
     }
 }
 

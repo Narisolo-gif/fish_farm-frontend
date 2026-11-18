@@ -58,33 +58,53 @@ function ApercuTable({ apercu }: { apercu: ApercuClotureTraitement }) {
 	);
 }
 
-/** Aperçu dans la boîte de validation : des cases qui passent à la ligne au lieu d'un tableau large. */
-function ApercuGrille({ apercu }: { apercu: ApercuClotureTraitement }) {
-	const cases: { libelle: string; valeur: string; fort?: boolean }[] = [
-		{ libelle: "Lot", valeur: apercu.reference_lot },
-		{ libelle: "Espèce", valeur: apercu.espece },
-		{ libelle: "Bassin", valeur: apercu.reference_bassin },
-		{ libelle: "Ouverture", valeur: formatDate(apercu.date_ouverture) },
-		{ libelle: "Clôture", valeur: formatDate(apercu.date_cloture) },
-		{ libelle: "Durée", valeur: `${nombre(apercu.duree_jours)} j` },
-		{ libelle: "Effectif initial", valeur: nombre(apercu.effectif_initial) },
-		{ libelle: "Effectif final", valeur: nombre(apercu.effectif_final), fort: true },
-		{ libelle: "Morts et pertes", valeur: nombre(apercu.morts_et_pertes) },
-		{
-			libelle: "Taux de survie",
-			valeur: apercu.taux_survie === null ? "—" : `${formatDecimal(apercu.taux_survie)} %`,
-			fort: true,
-		},
-	];
+type LigneBilan = { libelle: string; valeur: string; style?: "total" | "resultat" };
+
+function BlocBilan({ titre, lignes }: { titre: string; lignes: LigneBilan[] }) {
 	return (
-		<dl className="closure-apercu">
-			{cases.map(({ libelle, valeur, fort }) => (
-				<div key={libelle} className={fort ? "is-key" : undefined}>
-					<dt>{libelle}</dt>
-					<dd>{valeur}</dd>
-				</div>
-			))}
-		</dl>
+		<section className="closure-bilan-bloc" aria-label={titre}>
+			<h4>{titre}</h4>
+			<dl>
+				{lignes.map(({ libelle, valeur, style }) => (
+					<div key={libelle} className={style ? `is-${style}` : undefined}>
+						<dt>{libelle}</dt>
+						<dd>{valeur}</dd>
+					</div>
+				))}
+			</dl>
+		</section>
+	);
+}
+
+/** Aperçu dans la boîte de validation, en style bilan : libellé à gauche, valeur alignée à droite. */
+function ApercuBilan({ apercu }: { apercu: ApercuClotureTraitement }) {
+	return (
+		<div className="closure-bilan">
+			<BlocBilan
+				titre="Lot et période"
+				lignes={[
+					{ libelle: "Lot", valeur: apercu.reference_lot },
+					{ libelle: "Espèce", valeur: apercu.espece },
+					{ libelle: "Bassin", valeur: apercu.reference_bassin },
+					{ libelle: "Ouverture", valeur: formatDate(apercu.date_ouverture) },
+					{ libelle: "Clôture", valeur: formatDate(apercu.date_cloture) },
+					{ libelle: "Durée", valeur: `${nombre(apercu.duree_jours)} j` },
+				]}
+			/>
+			<BlocBilan
+				titre="Effectifs"
+				lignes={[
+					{ libelle: "Effectif initial", valeur: nombre(apercu.effectif_initial) },
+					{ libelle: "Morts et pertes", valeur: `− ${nombre(apercu.morts_et_pertes)}` },
+					{ libelle: "Effectif final", valeur: nombre(apercu.effectif_final), style: "total" },
+					{
+						libelle: "Taux de survie",
+						valeur: apercu.taux_survie === null ? "—" : `${formatDecimal(apercu.taux_survie)} %`,
+						style: "resultat",
+					},
+				]}
+			/>
+		</div>
 	);
 }
 
@@ -252,7 +272,7 @@ export function ClotureSection({
 							<p key={texte} className="form-error" role="alert">{texte}</p>
 						))}
 						{chargementApercu && !apercu && <p className="helper-text" role="status">Calcul de l&apos;aperçu...</p>}
-						{apercu && <ApercuGrille apercu={apercu} />}
+						{apercu && <ApercuBilan apercu={apercu} />}
 						{apercu && !apercu.cloturable && apercu.raison_refus && (
 							<p className="form-error" role="alert">{apercu.raison_refus}</p>
 						)}
