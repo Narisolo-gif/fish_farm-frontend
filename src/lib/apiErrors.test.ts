@@ -53,6 +53,11 @@ describe("toApiError", () => {
 });
 
 describe("messagesHorsChamps", () => {
+	it("erreur serveur sans corps (500, 502) : un message générique, jamais une liste vide", () => {
+		expect(messagesHorsChamps(toApiError(500, null), ["quantite"])).toEqual([MESSAGE_GENERIQUE]);
+		expect(messagesHorsChamps(toApiError(502, "<html>Bad Gateway</html>"), [])).toEqual([MESSAGE_GENERIQUE]);
+	});
+
 	it("remonte les erreurs des champs absents du formulaire", () => {
 		const e = toApiError(400, { date_cloture: ["Date future."], quantite: "Trop.", detail: "Refus." });
 		expect(messagesHorsChamps(e, ["quantite"])).toEqual(["Refus.", "Date future."]);

@@ -2,6 +2,33 @@
 
 Une checklist par écran et par rôle, à dérouler sur le frontend branché au backend local. Les règles attendues viennent du [guide d'intégration du backend](../../fish_farm-backend/context/GUIDE_INTEGRATION_FRONTEND.md). L'état des écrans est suivi dans [INTEGRATION.md](INTEGRATION.md).
 
+## Bilan de recette (clôture de l'intégration, 2026-11-19)
+
+Chaque section a été déroulée par l'utilisateur, rôle par rôle, puis validée avant le merge de son étape dans `release/integration-1.0.0`.
+
+| | Section | Étape | Validée le |
+|:-:|---|---|---|
+| [x] | Accès aux écrans | 1, 1b | 2026-11-18 |
+| [x] | Reproduction et pontes | 2 | 2026-11-18 |
+| [x] | Écloserie | 2, 2b | 2026-11-18 |
+| [x] | Lots | 3 | 2026-11-18 |
+| [x] | Traitement, ouverture | 4 | 2026-11-18 |
+| [x] | Traitement, clôture | 4 | 2026-11-18 |
+| [x] | Mise en stock | 5 | 2026-11-18 |
+| [x] | Journaux de terrain | 6 | 2026-11-19 |
+| [x] | Sortie vers le grossissement | 7 | 2026-11-19 |
+| [x] | Lots de grossissement : suivi, historique, fiche, pesées, clôture | 8 | 2026-11-19 |
+| [x] | Historique des clôtures et Dashboard du lot | 9 | 2026-11-19 |
+| [x] | Paramètres environnementaux | 10 | 2026-11-19 |
+| [x] | Bassins et hapas | 11 | 2026-11-19 |
+| [x] | Provenderies | 12 | 2026-11-19 |
+| [x] | Connexion et session | 13 | 2026-11-19 |
+| [x] | Comptes | 13 | 2026-11-19 |
+| [x] | Navigation (lot A) | 14 | 2026-11-19 |
+| [x] | Chargement | 14 | 2026-11-19 |
+| [x] | Cohérence (lot B) | 14 | 2026-11-19 |
+| [x] | Finitions (lot C) | 14 | 2026-11-19 |
+
 ## Préparation
 
 1. Backend lancé (voir le README du dépôt `fish_farm-backend`), migrations appliquées.
@@ -277,7 +304,7 @@ Cas limites :
 | Situation | Attendu |
 |---|---|
 | Ouvrir l'adresse de l'application (`/`) sans session | page de connexion, sans message |
-| Ouvrir `/` avec une session valide | départ direct vers l'accueil du rôle (Utilisateurs pour A et G, Production pour D et E) |
+| Ouvrir `/` avec une session valide | départ direct vers l'accueil du rôle (Utilisateurs pour A et G, liste des Lots pour D et E) |
 | Ouvrir une page (ex. `/production/lots/12`) sans être connecté | connexion avec « Veuillez vous connecter pour accéder à l'application. » ; après connexion, retour à `/production/lots/12` si le rôle y a droit, sinon accueil du rôle |
 | Session expirée pendant le travail (refresh refusé) | connexion avec « Votre session a expiré. Veuillez vous reconnecter. » ; retour à la page en cours après reconnexion |
 | « Déconnexion » | connexion avec « Vous êtes déconnecté. » |
@@ -303,9 +330,65 @@ Cas limites :
 
 ## À automatiser plus tard (Playwright)
 
-Phase suivante, rien n'est installé pour l'instant. Un parcours par rôle sur la base `seed_grossissement` :
+Phase suivante, rien n'est installé pour l'instant ; plan : `docs/superpowers/plans/2026-11-19-tests-e2e-playwright.md`. Un parcours par rôle sur la base `seed_grossissement` :
 
 - **D** : lot → traitement → clôture → mise en stock → sortie vers le grossissement → pesée → clôture → évacuation ;
 - **E** : saisie de mortalité, de perte, de distribution de provende et de pesée ; aucun bouton de décision visible ;
 - **G** : création, modification et désactivation d'un compte ; production en lecture seule ; impossible d'attribuer le rôle Administrateur ;
 - **A** : tout est accessible, y compris l'attribution du rôle Administrateur.
+
+## Navigation (étape 14, lot A)
+
+| Vérification | Attendu |
+|---|---|
+| Menu du haut | Production, Bassins, Provenderies, Utilisateurs selon le rôle ; plus de Dashboard, ni de recherche ni de notifications |
+| Page courante | l'onglet du haut et le lien du menu latéral de la page ouverte sont mis en évidence (fiche lot → « Lots », paramètres environnementaux → onglet « Production ») |
+| Menu latéral | présent sur les écrans de production et les paramètres environnementaux ; absent sur Bassins, Provenderies, Utilisateurs |
+| Petit écran (< 900 px) | le menu du haut reste visible et défile horizontalement |
+| Accueil D et E | après connexion, liste des Lots |
+
+## Chargement (étape 14)
+
+| Vérification | Attendu |
+|---|---|
+| Clic sur un lien interne, ou redirection après une saisie (création de lot, mise en stock…) | dès le clic, une icône tourne au centre de l'écran avec « Chargement de la page… », y compris pendant la compilation en dev ; elle disparaît à l'arrivée sur la page, qui montre ses squelettes tant que ses données chargent |
+| Clic sur un lien de la page ouverte, Ctrl+clic, lien vers un autre site | pas d'icône |
+| Contraste des squelettes | blocs gris-bleu nettement visibles sur le fond de page et sur les cartes blanches |
+| Menu latéral, lien de la page ouverte | fond bleu foncé, texte et icône blancs ; survol d'un autre lien : fond bleu clair, texte bleu foncé (plus de cyan) |
+| Premier chargement d'une liste (Lots, Stocks, Traitements, Bassins, Provenderies, Utilisateurs, Grossissement) | squelette de tableau (barre de filtres + lignes pulsées) au lieu de « Chargement... » |
+| Fiche lot, fiche bassin | squelette de fiche (titre, informations, onglets) |
+| Onglets des fiches (mortalité, provende, plan, environnement, historique, pesées) | squelette de section |
+| Formulaires (lot, mise en stock, sortie vers le grossissement, provende) | squelette de formulaire |
+| En-têtes des fiches traitement, stock, grossissement | valeurs en attente grisées et pulsées |
+| Après une saisie (pesée, mortalité…) | le contenu reste affiché pendant le rechargement |
+| Lecteur d'écran | « Chargement de … » annoncé ; le dessin est ignoré |
+| Réglage « réduire les animations » | animations ralenties |
+
+## Cohérence (étape 14, lot B)
+
+| Vérification | Attendu |
+|---|---|
+| Libellé au-dessus du titre | même forme partout, déduite du menu : « Production · Lots », « Production · Stocks », « Bassins », « Provenderies », « Utilisateurs »… (fiche bassin : « Bassin · catégorie ») |
+| Lien de retour | sur chaque fiche et chaque formulaire : « ← Traitement », « ← Stocks », « ← Grossissements », « ← Lots », « ← Bassins », « ← Utilisateurs »… ; aucun sur les listes ; plus de fil d'Ariane « Accueil / … » |
+| Titres | « Stocks », « Reproduction », « Écloserie » ; fiches : « Traitement du lot … », « Stock du lot … », « Lot de grossissement … » |
+| Suppression d'un lot | boîte de dialogue de l'application (plus la fenêtre du navigateur) |
+| Logo | mène à l'accueil du rôle, sans passer par « Vérification de la session... » |
+| Menu du profil | nom et rôle ; seule entrée « Déconnexion » de l'application (plus dans le menu latéral) |
+| Pied de page | « Fish Farm Anosy · Gestion de la production piscicole » |
+
+## Finitions (étape 14, lot C)
+
+| Vérification | Attendu |
+|---|---|
+| Dates dans les listes, fiches, journaux, courbes | date longue en lettres : « 19 novembre 2026 », « 1er décembre 2026 » ; partout la même forme |
+| Dates-heures (journaux de mortalité et de provende, sorties, prélèvements environnementaux, création d'un lot) | « 19 novembre 2026 à 08:07 », heure de Madagascar, quel que soit le fuseau du poste |
+| Recherche dans les listes | une date se cherche en lettres (« novembre ») |
+| Boutons et champs en attente | « Enregistrement… », « Nom, email, rôle… » (points de suspension typographiques) |
+
+## Corrections de la revue finale (étape 14)
+
+| Vérification | Attendu |
+|---|---|
+| « Déconnexion » depuis une fiche (ex. `/production/lots/12`) | adresse finale `/login?raison=deconnexion`, message « Vous êtes déconnecté. », pas de `suite` ; « Retour » du navigateur → invitation à se connecter |
+| Compte avec mot de passe temporaire : clic sur « Production », « Bassins » ou une adresse saisie à la main | retour immédiat sur `/change-password` tant que le mot de passe n'est pas changé |
+| Erreur serveur sur un formulaire (backend arrêté pendant la saisie, ou DevTools → Network → bloquer la requête) | message « Une erreur est survenue… » en tête du formulaire, jamais un échec silencieux |

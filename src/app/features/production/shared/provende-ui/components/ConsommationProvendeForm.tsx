@@ -16,6 +16,7 @@ import {
 	type Provende,
 	type ProvendeHapaMode,
 } from "@/app/features/production/shared/provende-ui/types/provende.types";
+import { formatDate } from "@/lib/formatters";
 
 const QUANTITE_MAX_KG = 999_999.99;
 
@@ -178,7 +179,7 @@ export function ConsommationProvendeForm({
 					</select>
 					{selectedProvende && (
 						<small className="helper-text">
-							Créée le {new Date(`${selectedProvende.date_creation}T00:00:00`).toLocaleDateString("fr-FR")}
+							Créée le {formatDate(selectedProvende.date_creation)}
 						</small>
 					)}
 					<FieldError messages={fieldErrors.id_provende} />
@@ -236,7 +237,7 @@ export function ConsommationProvendeForm({
 					Annuler
 				</button>
 				<button className="button button-primary" type="submit" disabled={isSubmitting}>
-					{isSubmitting ? "Enregistrement..." : mode === "correct" ? "Enregistrer la correction" : "Enregistrer"}
+					{isSubmitting ? "Enregistrement…" : mode === "correct" ? "Enregistrer la correction" : "Enregistrer"}
 				</button>
 			</div>
 		</form>

@@ -1,4 +1,4 @@
-import { Breadcrumb, PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/components/PageHeader";
 import { LotForm } from "@/app/features/production/lots/components/LotForm";
 
 export default async function EditLotPage({
@@ -10,9 +10,7 @@ export default async function EditLotPage({
 
 	return (
 		<div className="page">
-			<Breadcrumb items={["Production", "Lots", "Modifier le lot"]} />
 			<PageHeader
-				eyebrow="PRODUCTION · LOTS"
 				title="Modifier un lot"
 				description="Seuls la référence, la date de création et les observations sont modifiables."
 			/>

@@ -85,21 +85,22 @@ Côté frontend, une fois la règle corrigée : le formulaire `/production/eclos
 
 Statuts : **fait** (branché et conforme), **partiel** (branché, mais des écarts à corriger), **à faire** (maquette ou non branché), **hors périmètre** (pas d'API backend).
 
-Deux écarts concernent **tous** les écrans de production : aucun bouton n'est conditionné par le rôle (`useCan`), et les gardes « session expirée » dans les pages sont devenus redondants avec le client.
+Les deux écarts communs relevés au départ sont corrigés : chaque action est conditionnée par le rôle (`useCan`), et la session est gérée par le client API (rafraîchissement, invitation à se reconnecter).
 
 | Route | Écran | Endpoints appelés | Statut | Écarts à corriger (section du guide) |
 |---|---|---|---|---|
 | `/`, `/login` | Connexion | `auth/login/`, `auth/me/` | fait | `/` renvoie vers `/login` (entrée de l'application) ; session valide : départ direct. Non connecté, session expirée (refresh refusé), déconnexion : `/login?raison=…&suite=…` avec un message d'invitation ; après connexion, retour à `suite` si le rôle y a droit, sinon arrivée : `/utilisateurs` pour A et G, `/production` pour D et E (`connexion.ts`). |
 | tous | Accès aux écrans | `auth/me/` | fait | Contrôle par écran conforme au droit API (voir « Accès aux écrans par rôle »). |
+| tous | Cadre commun | — | fait | Étape 14 : accueil Lots pour D et E ; menu sans Dashboard ni commandes factices ; page courante en évidence ; menu latéral sur la production seulement ; rubrique et lien de retour déduits du menu ; icône de chargement dès le clic, squelettes de contenu ; dates en lettres (heure de Madagascar). |
 | `/change-password` | Mot de passe | `users/change-password/` | fait | — |
 | `/utilisateurs`, `/utilisateurs/new` | Comptes | `users/`, `users/{id}/` (PATCH), `users/{id}/reset-password/`, `roles/` (service `usersApi.ts`) | fait | Écriture : A et G ; le Directeur lit. Rôle Administrateur proposé seulement à l'Administrateur ; comptes Administrateur sans action pour la Gestionnaire (`comptes.logic.ts`, le backend refuse aussi en 403). **Corrigé** : le rôle partait en `role` et l'activation en `is_active`, champs ignorés par le backend ; ils partent en `role_id` et `statut`. Mot de passe temporaire affiché une fois (création, réinitialisation). Pas de suppression de compte : désactivation seulement. |
-| `/dashboard` | Indicateurs | aucun | à faire | Maquette. |
-| `/production` | Accueil production | aucun (`src/lib/data.ts`) | à faire | Maquette. |
+| `/dashboard` | Indicateurs | aucun | à faire | Maquette aux données fictives, retirée du menu (accessible seulement par son adresse) jusqu'à la vraie version. |
+| `/production` | Accueil production | aucun (`src/lib/data.ts`) | à faire | Maquette, plus page d'accueil : D et E arrivent sur `/production/lots`. |
 | `/production/reproduction` | Reproductions et pontes | `bassins/?categorie=REPRODUCTION`, `reproduction/reproductions/`, `reproduction/pontes/` (service `reproductionApi.ts`) | fait | Création réservée à A, D (`useCan`). Désactivation non exposée : aucun bouton à l'écran, et `pontes` n'a pas de route `desactiver` côté backend (seules les reproductions et les éclosions en ont une). |
 | `/production/ecloserie`, `/nouveau` | Éclosions | `bassins/`, `reproduction/*`, `ecloserie/`, `lots/` (service `ecloserieApi.ts`) | fait | « Enregistrer une éclosion » : A, D ; « Créer le lot » : A, D. Pas de lien « Configurer bassin / hapa » (retiré le 2026-11-18 : la configuration se fait depuis Bassins). |
 | `/production/lots`, `/new`, `/[lotId]`, `/[lotId]/modifier` | Lots | `lots/`, `effectifs/`, `ecloserie/` (service `lotApi.ts`) | fait | Bouton « Clôturer » retiré (`PATCH lots/{id}/cloturer/` répond 404, § 4.1, § 6.1). « + Nouveau lot » : `lots.create` (A, D) ; « Modifier » : `lots.partial_update` et lot non clôturé ; « Supprimer » : `lots.destroy` et lot au stade `CREEE` (`actionsLot`). Le stade s'affiche, ne se saisit pas. **Écart restant** : l'effectif est calculé côté client (`computeLotEffectif`) car le backend n'expose pas d'effectif par lot (`effectifs/solde/` est par bassin et espèce) ; à demander au backend si l'effectif par lot doit s'afficher sans calcul. |
 | `/production/traitement`, `/nouveau` | Traitements | `traitement/`, `lots/`, `bassins/`, `provende/`, `provende/types/` (service `traitementApi.ts`) | fait | « + Nouveau traitement » : `traitement.create` (A, D). Choix proposés à l'ouverture filtrés par `optionsOuverture` (lots créés à traiter sans traitement, bassins de traitement actifs, provendes de type TRAITEMENT). |
-| `/production/traitement/[traitementId]` | Fiche traitement | `traitement/{id}/`, `apercu-cloture/`, `cloturer/`, mortalités, provende | partiel | **Clôture branchée** (§ 4.2) : récapitulatif pour tous ; « Clôturer » (A, D) → date (aujourd'hui par défaut) → aperçu rechargé à chaque date, « OK » désactivé si `cloturable` est faux (`raison_refus` affichée) → `cloturer/` → « Mettre en stock maintenant ? » (Oui : `/production/stock/nouveau?lot=<id>`, prérempli à l'étape mise en stock ; Non : hapas bloqués). Restent les onglets mortalité, provende et environnement (étapes journaux et environnement). |
+| `/production/traitement/[traitementId]` | Fiche traitement | `traitement/{id}/`, `apercu-cloture/`, `cloturer/`, mortalités, provende | fait | **Clôture branchée** (§ 4.2) : récapitulatif pour tous ; « Clôturer » (A, D) → date (aujourd'hui par défaut) → aperçu rechargé à chaque date, « OK » désactivé si `cloturable` est faux (`raison_refus` affichée) → `cloturer/` → « Mettre en stock maintenant ? » (Oui : `/production/stock/nouveau?lot=<id>`, prérempli à l'étape mise en stock ; Non : hapas bloqués). Onglets mortalité / perte, provende et environnement branchés sur les journaux communs (étapes 6 et 10). |
 | `/production/stock`, `/nouveau` | Mises en stock | `stocks/`, `lots/`, `bassins/`, `traitement/` | fait | « + Mettre en stock » : A, D. Préremplissage par `?lot=` (depuis la clôture d'un traitement). Lots proposés : sans traitement (stade « Créé », parcours sans traitement) ou traitement clôturé. Référence affichée (effectif final du traitement, ou quantité initiale) ; total des hapas ≤ référence ; justification si écart ; date entre la clôture du traitement et aujourd'hui ; hapas obligatoires (§ 4.3). Pas de modification ni de suppression (§ 6.4, § 6.5). |
 | `/production/stock/[lotStockageId]` | Fiche stock | `stocks/`, `effectifs/sorties-stock/`, `lots/{id}/` | fait | Plus de formulaire de sortie, de brouillon ni de section « Clôture du stock ». Statut lu sur le stade du lot (« En stock » / « Sorti »). Historique des sorties en lecture ; « Sortir vers le grossissement » (A, D) mène à `/production/grossissement/nouveau?stock=<id>` (écran livré à l'étape grossissement) ; annulation d'une sortie (A, D) par `sorties-stock/{id}/annuler/`. |
 | `/production/grossissement/suivi`, `/historique` | Lots en cours (suivi), lots clôturés (historique) | `grossissement/lots-grossissement/?statut=ACTIF|CLOTURE&espece=&date_min=&date_max=` | fait | Une liste commune (`GrossissementLotsList`), statut imposé par la page (`filtresLots`). Suivi : poids moyen actuel, prochaine pesée et retard, « + Sortir un lot du stock » (A, D). Historique : voir la ligne « Historique des clôtures ». Filtres espèce et période de mise en place, recherche locale ; chaque ligne ouvre la fiche. |
@@ -112,6 +113,21 @@ Deux écarts concernent **tous** les écrans de production : aucun bouton n'est 
 | `/provende`, `/provende/new` | Provenderies : catalogue des provendes | `provende/` (GET, POST, PATCH, DELETE), `provende/types/` | fait | Liste (référence, type, date de création, remarques), filtre par type, recherche ; « + Nouvelle provende », « Modifier », « Supprimer » (confirmation, refus du backend affiché si la provende est utilisée) : A, D. Plus de maquette de stock : le backend ne tient pas de stock de provende. |
 | Journaux (dans les fiches) | Mortalités, pertes, provende | `effectifs/evenements-mortalite-perte/`, `causes-mortalite/`, `categories-perte/`, `provende/consommations-provende/` | fait | Saisie (« + Mortalité / perte », « + Consommation ») : `create` (A, D, E) ; « Annuler » : `annuler` (A, D) ; « Corriger » (annuler puis ressaisir) : les deux droits, donc A, D (`actionsJournal`, § 4.5, § 4.6). Refus du backend affichés tels quels (hapa bloqué, lot clôturé, effectif insuffisant, plus de 3 distributions). Journal d'un lot : `?bassin=&lot=`. Pas d'annulation de mouvement brut dans le registre (`effectifs/{id}/annuler/` non proposé). |
 
-## Données locales à retirer
+## Clôture de l'intégration (2026-11-19)
 
-- `src/lib/data.ts` : maquettes. Elles sont utilisées par `/` et `/production`.
+Tous les écrans du périmètre sont **faits** : plus aucun écran « partiel ».
+
+### Hors périmètre
+
+| Écran | Raison | Suite |
+|---|---|---|
+| Commandes (`/admin/orders`, `/admin/...`) | aucune API (module commandes pas encore développé) | maquettes supprimées ; à recréer avec l'API |
+| `/dashboard` | aucune API d'indicateurs | maquette aux données fictives, retirée du menu ; joignable seulement par son adresse |
+| `/production` | page vitrine, données fixes (`src/lib/data.ts`) | n'est plus une page d'accueil ; à refaire avec les vrais modules ou à retirer |
+
+### Écarts restants
+
+- **Effectif d'un lot calculé par le frontend** : en attente du champ côté backend (voir « Règles backend à corriger »).
+- **`src/lib/data.ts`** : maquettes, utilisées seulement par `/production`.
+- **Lint** : 2 erreurs et 1 avertissement antérieurs à l'intégration.
+- **Tests de bout en bout** : à automatiser avec Playwright (plan séparé).

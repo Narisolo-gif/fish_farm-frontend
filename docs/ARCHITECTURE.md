@@ -49,9 +49,12 @@ Composants génériques sans logique métier (coque, en-têtes, tableau, paginat
 | `apiErrors.ts` | `ApiError` et normalisation des erreurs (champ → messages, `detail`, `non_field_errors`, 403). |
 | `permissions.ts` | Copie de la matrice des droits du backend ; `can(role, ressource, action)`. |
 | `currentUser.ts` | Utilisateur courant (`/api/auth/me/`), `useCurrentUser`, `useCan`. |
-| `formatters.ts` | Décimaux reçus en chaîne, dates `AAAA-MM-JJ` (fuseau Indian/Antananarivo), listes. |
+| `formatters.ts` | Décimaux reçus en chaîne, date du jour `AAAA-MM-JJ`, listes ; affichage des dates : `formatDate` (« 19 novembre 2026 ») et `formatDateHeure` (« 19 novembre 2026 à 08:07 »), heure de Madagascar. |
 
 ## Conventions
+
+- Dates affichées : toujours `formatDate` ou `formatDateHeure` (`src/lib/formatters.ts`), date longue en lettres ; jamais `toLocaleDateString` ni de fonction locale.
+- Textes en attente : points de suspension typographiques « … » (« Enregistrement… »).
 
 - Tout appel réseau passe par `apiRequest` ; un service par domaine, dans `services/`.
 - Aucune lecture du jeton hors de `session.ts`.

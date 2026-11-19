@@ -16,15 +16,12 @@ import {
 	type JournalHapa,
 	type MouvementEffectif,
 } from "@/app/features/production/shared/mortalite-ui/types/mortalite.types";
+import { Squelette } from "@/components/Chargement";
+import { formatDate } from "@/lib/formatters";
 
 const rowsPerPage = 15;
 
 type MouvementLigne = MouvementEffectif & { effectifApres: number; estAnnule: boolean };
-
-function formatDate(value: string) {
-	const date = new Date(`${value}T00:00:00`);
-	return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("fr-FR");
-}
 
 /**
  * Suivi du registre des effectifs d'un bassin : effectif vivant par espèce et par hapa,
@@ -140,7 +137,7 @@ export function BassinMouvementsSection({
 	}
 
 	if (error) return <p className="form-error" role="alert">{error}</p>;
-	if (isLoading) return <p className="list-empty-state" role="status">Chargement des mouvements…</p>;
+	if (isLoading) return <Squelette variante="section" label="Chargement des mouvements…" />;
 
 	return (
 		<section className="bassin-mouvements" aria-label="Suivi des mouvements d'effectifs">
@@ -169,7 +166,7 @@ export function BassinMouvementsSection({
 					<ListSearch
 						value={search}
 						onChange={resetPage(setSearch)}
-						placeholder="Type, lot, hapa, date, utilisateur..."
+						placeholder="Type, lot, hapa, date, utilisateur…"
 						label="Rechercher dans les mouvements du bassin"
 					/>
 					<label className="journal-filter">

@@ -2,11 +2,8 @@ import { PageHeader } from "@/components/PageHeader";
 import { StockFeatureNav } from "@/app/features/production/stocks/components/StockFeatureNav";
 import type { StockRecord } from "@/app/features/production/stocks/services/stockApi";
 import type { StockSection } from "@/app/features/production/stocks/types/stock.types";
-
-function formatDate(date: string) {
-	const [annee, mois, jour] = date.slice(0, 10).split("-");
-	return annee && mois && jour ? `${jour}/${mois}/${annee}` : date;
-}
+import { SqueletteTexte } from "@/components/Chargement";
+import { formatDate } from "@/lib/formatters";
 
 const FINALITE_LABELS: Record<string, string> = { GROSSISSEMENT: "Grossissement", VENTE: "Vente" };
 
@@ -23,11 +20,11 @@ export function StockDetailHeader({
 	onFeatureChange: (feature: StockSection) => void;
 }) {
 	const enStock = lotStade === "EN_STOCK";
-	const chargement = "Chargement...";
+	const chargement = <SqueletteTexte />;
 
 	return (
 		<>
-			<PageHeader eyebrow="Production" title="Détail du stock" />
+			<PageHeader title={stock ? `Stock du lot ${stock.reference_lot}` : "Stock"} />
 			<dl className="stock-meta">
 				<div>
 					<dt>Date de mise en stock</dt>

@@ -19,13 +19,10 @@ import {
 	supprimerProvende,
 } from "@/app/features/production/shared/provende-ui/services/provendeApi";
 import type { Provende, TypeProvende } from "@/app/features/production/shared/provende-ui/types/provende.types";
+import { Squelette } from "@/components/Chargement";
+import { formatDate } from "@/lib/formatters";
 
 const rowsPerPage = 10;
-
-function formatDate(value: string) {
-	const [annee, mois, jour] = value.slice(0, 10).split("-");
-	return annee && mois && jour ? `${jour}/${mois}/${annee}` : value;
-}
 
 /**
  * Provenderies : catalogue des provendes (types et références). Le backend ne tient pas de stock
@@ -100,7 +97,6 @@ export default function ProvenderiesPage() {
 	return (
 		<div className="page">
 			<PageHeader
-				eyebrow="Production"
 				title="Provenderies"
 				description="Catalogue des provendes utilisées dans les distributions. Les quantités distribuées sont dans les journaux des fiches."
 				action={peutCreer ? <Button href="/provende/new">+ Nouvelle provende</Button> : undefined}
@@ -125,7 +121,7 @@ export default function ProvenderiesPage() {
 			)}
 
 			{isLoading ? (
-				<p className="list-empty-state" role="status">Chargement du catalogue…</p>
+				<Squelette variante="liste" label="Chargement du catalogue…" />
 			) : (
 				<div className="list-content">
 					<div className="list-toolbar lots-toolbar">
@@ -135,7 +131,7 @@ export default function ProvenderiesPage() {
 								setSearch(value);
 								goToPage(1);
 							}}
-							placeholder="Référence, remarques..."
+							placeholder="Référence, remarques…"
 							label="Rechercher une provende"
 						/>
 						<label className="journal-filter">
@@ -244,7 +240,7 @@ export default function ProvenderiesPage() {
 								Annuler
 							</button>
 							<button className="button button-danger" type="button" onClick={() => void confirmerSuppression()} disabled={isDeleting}>
-								{isDeleting ? "Suppression..." : "Supprimer"}
+								{isDeleting ? "Suppression…" : "Supprimer"}
 							</button>
 						</div>
 					</div>

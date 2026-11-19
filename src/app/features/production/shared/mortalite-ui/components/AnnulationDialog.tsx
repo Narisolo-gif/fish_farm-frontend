@@ -63,7 +63,7 @@ export function AnnulationDialog({
 						Fermer
 					</button>
 					<button className="button button-danger" type="submit" disabled={isSubmitting}>
-						{isSubmitting ? "Annulation..." : "Confirmer l'annulation"}
+						{isSubmitting ? "Annulation…" : "Confirmer l'annulation"}
 					</button>
 				</div>
 			</form>

@@ -21,6 +21,7 @@ import {
 	type StatutCompte,
 	type Utilisateur,
 } from "@/app/utilisateurs/usersApi";
+import { Squelette } from "@/components/Chargement";
 
 type EditForm = { first_name: string; last_name: string; email: string; role_id: string; statut: StatutCompte };
 
@@ -152,7 +153,6 @@ export default function UtilisateursPage() {
 	return (
 		<div className="page">
 			<PageHeader
-				eyebrow="Comptes"
 				title="Utilisateurs"
 				description="Comptes et rôles des membres de l'équipe."
 				action={peutCreer ? <Button href="/utilisateurs/new">+ Ajouter un utilisateur</Button> : undefined}
@@ -169,7 +169,7 @@ export default function UtilisateursPage() {
 				</div>
 			)}
 			{loading ? (
-				<p role="status">Chargement des utilisateurs...</p>
+				<Squelette variante="liste" label="Chargement des utilisateurs…" />
 			) : error && users.length === 0 ? null : (
 				<div className="list-content">
 					<div className="list-toolbar lots-toolbar">
@@ -179,7 +179,7 @@ export default function UtilisateursPage() {
 								setSearchTerm(value);
 								goToPage(1);
 							}}
-							placeholder="Nom, email, rôle..."
+							placeholder="Nom, email, rôle…"
 							label="Rechercher un utilisateur"
 						/>
 						<span className="list-result-count">
@@ -291,7 +291,7 @@ export default function UtilisateursPage() {
 							<div className="form-actions">
 								<button type="button" className="button button-ghost" onClick={() => setEditingUser(null)} disabled={saving}>Annuler</button>
 								<button type="submit" className="button button-primary" disabled={saving || attribuables.length === 0}>
-									{saving ? "Enregistrement..." : "Enregistrer"}
+									{saving ? "Enregistrement…" : "Enregistrer"}
 								</button>
 							</div>
 						</form>
@@ -311,7 +311,7 @@ export default function UtilisateursPage() {
 								Annuler
 							</button>
 							<button className="button button-primary" type="button" onClick={() => void confirmerReinitialisation()} disabled={actionUserId !== null}>
-								{actionUserId !== null ? "Réinitialisation..." : "Réinitialiser"}
+								{actionUserId !== null ? "Réinitialisation…" : "Réinitialiser"}
 							</button>
 						</div>
 					</div>

@@ -5,8 +5,7 @@ export default function EcloseriePage() {
 	return (
 		<div className="page ecloserie-page">
 			<PageHeader
-				eyebrow="PRODUCTION · ÉCLOSERIE"
-				title="Écloserie — Vue d'ensemble"
+				title="Écloserie"
 				description="Suivi des paramètres environnementaux, des pontes et de l'éclosion des œufs."
 			/>
 			<EcloserieDashboard />

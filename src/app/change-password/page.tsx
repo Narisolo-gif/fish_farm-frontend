@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouteur } from "@/lib/useRouteur";
 import { apiRequest } from "@/lib/apiClient";
 import { urlConnexion } from "@/lib/connexion";
 import { getAccessToken } from "@/lib/session";
@@ -31,7 +31,7 @@ const passwordRules = [
 ];
 
 export default function ChangePasswordPage() {
-	const router = useRouter();
+	const router = useRouteur();
 	const [showOldPassword, setShowOldPassword] = useState(false);
 	const [showNewPassword, setShowNewPassword] = useState(false);
 	const [oldPassword, setOldPassword] = useState("");
@@ -153,7 +153,7 @@ export default function ChangePasswordPage() {
 				{success && <p className="form-success" role="status">{success}</p>}
 
 				<button className="button button-primary" type="submit" disabled={loading || !passwordIsValid}>
-					{loading ? "Modification..." : "Modifier le mot de passe"}
+					{loading ? "Modification…" : "Modifier le mot de passe"}
 				</button>
 
 				<Link className="back-link" href="/login">Retour à la connexion</Link>

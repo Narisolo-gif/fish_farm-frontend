@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { formatDecimal } from "@/lib/formatters";
+import { formatDate, formatDecimal } from "@/lib/formatters";
 import {
 	echelleX,
 	etiquettesAbscisse,
@@ -21,11 +21,6 @@ const HAUT = 18;
 const BAS = 222;
 /** Écart minimal entre deux étiquettes de l'axe, pour qu'elles ne se chevauchent pas. */
 const ECART_ETIQUETTES = 34;
-
-function formatDate(value: string) {
-	const [annee, mois, jour] = value.slice(0, 10).split("-");
-	return annee && mois && jour ? `${jour}/${mois}/${annee}` : value;
-}
 
 function infobulle(point: PointCourbe, unite: string, nature: string) {
 	const valeur = point.valeur === null ? "—" : `${formatDecimal(point.valeur)}${unite ? ` ${unite}` : ""}`;

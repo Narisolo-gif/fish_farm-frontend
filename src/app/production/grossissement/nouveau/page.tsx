@@ -1,4 +1,4 @@
-import { Breadcrumb, PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/components/PageHeader";
 import { SortieGrossissementForm } from "@/app/features/production/grossissements/components/SortieGrossissementForm";
 
 export default async function SortieGrossissementPage({
@@ -11,9 +11,7 @@ export default async function SortieGrossissementPage({
 
 	return (
 		<div className="page">
-			<Breadcrumb items={["Grossissement", "Sortie du stock"]} />
 			<PageHeader
-				eyebrow="Production"
 				title="Sortir vers le grossissement"
 				description="Sortie totale du lot en stock, pesée initiale et création du lot de grossissement."
 			/>

@@ -11,6 +11,8 @@ import { Pagination } from "@/components/Pagination";
 import { usePagination } from "@/app/hooks/usePagination";
 import { useCan } from "@/lib/currentUser";
 import { getTraitements } from "@/app/features/production/traitement/services/traitementApi";
+import { Squelette } from "@/components/Chargement";
+import { formatDate } from "@/lib/formatters";
 
 type ApiTraitement = {
 	id: number;
@@ -22,15 +24,6 @@ type ApiTraitement = {
 	date_cloture: string | null;
 	statut: "EN_COURS" | "CLOTUREE" | string;
 };
-
-function formatDate(date: string | null) {
-	if (!date) {
-		return "—";
-	}
-
-	const [year, month, day] = date.split("-");
-	return year && month && day ? `${day}/${month}/${year}` : date;
-}
 
 function getStatusLabel(status: ApiTraitement["statut"]) {
 	switch (status) {
@@ -107,7 +100,6 @@ export default function TraitementsPage() {
 	return (
 		<div className="page">
 			<PageHeader
-				eyebrow="Production"
 				title="Traitements"
 				description="Suivi des lots en traitement."
 				action={peutOuvrir ? <Button href="/production/traitement/nouveau">+ Ouvrir un traitement</Button> : undefined}
@@ -115,7 +107,7 @@ export default function TraitementsPage() {
 
 			{error && <p role="alert" className="login-error">{error}</p>}
 			{loading ? (
-				<p role="status">Chargement des traitements...</p>
+				<Squelette variante="liste" label="Chargement des traitements…" />
 			) : error ? null : (
 				<div className="list-content">
 					<div className="list-toolbar">
@@ -125,7 +117,7 @@ export default function TraitementsPage() {
 								setSearch(value);
 								goToPage(1);
 							}}
-							placeholder="Lot, bassin, provende, statut..."
+							placeholder="Lot, bassin, provende, statut…"
 							label="Rechercher un traitement"
 						/>
 						<span className="list-result-count">

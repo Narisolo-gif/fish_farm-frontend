@@ -1,9 +1,9 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouteur } from "@/lib/useRouteur";
 import { ApiError } from "@/lib/apiErrors";
-import { apiRequest } from "@/lib/apiClient";
+import { apiRequest, logout } from "@/lib/apiClient";
 import { destinationApresConnexion, fermeLaSession, messageConnexion } from "@/lib/connexion";
 import { fetchCurrentUser } from "@/lib/currentUser";
 import { clearSession, getAccessToken, setTokens } from "@/lib/session";
@@ -12,7 +12,7 @@ type LoginResponse = { access: string; refresh: string };
 
 /** Formulaire de connexion : invitation selon le motif, retour à la page demandée après connexion. */
 export function ConnexionForm({ raison, suite }: { raison?: string; suite?: string }) {
-	const router = useRouter();
+	const router = useRouteur();
 	const invitation = messageConnexion(raison);
 
 	const [showPassword, setShowPassword] = useState(false);
@@ -25,8 +25,13 @@ export function ConnexionForm({ raison, suite }: { raison?: string; suite?: stri
 	// Session encore valide : pas besoin de se reconnecter, on part vers la page attendue.
 	useEffect(() => {
 		let actif = true;
-		// Mot de passe changé : la session est fermée, l'utilisateur se reconnecte avec le nouveau.
-		if (fermeLaSession(raison)) clearSession();
+		// Déconnexion ou mot de passe changé : la session est fermée (refresh révoqué côté backend).
+		if (fermeLaSession(raison)) {
+			void logout().finally(() => actif && setVerification(false));
+			return () => {
+				actif = false;
+			};
+		}
 		if (!getAccessToken()) {
 			void Promise.resolve().then(() => actif && setVerification(false));
 			return () => {
@@ -80,7 +85,7 @@ export function ConnexionForm({ raison, suite }: { raison?: string; suite?: stri
 	if (verification) {
 		return (
 			<div className="login-page">
-				<p className="login-card" role="status">Vérification de la session...</p>
+				<p className="login-card" role="status">Vérification de la session…</p>
 			</div>
 		);
 	}
@@ -135,7 +140,7 @@ export function ConnexionForm({ raison, suite }: { raison?: string; suite?: stri
 				{error && <p className="login-error" role="alert">{error}</p>}
 
 				<button className="button button-primary" type="submit" disabled={loading}>
-					{loading ? "Connexion..." : "Se connecter"}
+					{loading ? "Connexion…" : "Se connecter"}
 				</button>
 			</form>
 		</div>

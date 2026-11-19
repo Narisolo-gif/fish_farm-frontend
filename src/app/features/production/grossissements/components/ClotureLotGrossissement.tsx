@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ApiError } from "@/lib/apiErrors";
 import { useCan } from "@/lib/currentUser";
-import { formatDecimal } from "@/lib/formatters";
+import { formatDate, formatDecimal } from "@/lib/formatters";
 import {
 	cloturerLot,
 	evacuer,
@@ -13,12 +13,7 @@ import type {
 	ApercuClotureLot,
 	LotGrossissementRecord,
 } from "@/app/features/production/grossissements/types/grossissement.types";
-
-function formatDate(value: string | null) {
-	if (!value) return "—";
-	const [annee, mois, jour] = value.slice(0, 10).split("-");
-	return annee && mois && jour ? `${jour}/${mois}/${annee}` : value;
-}
+import { Squelette } from "@/components/Chargement";
 
 function nombre(valeur: number | null) {
 	return valeur === null ? "—" : valeur.toLocaleString("fr-FR");
@@ -137,7 +132,7 @@ export function ClotureLotGrossissement({
 						onClick={(event) => event.stopPropagation()}
 					>
 						<h2 id="cloture-lot-title">Clôturer le lot {lot.code}</h2>
-						{isLoading && <p role="status">Chargement de l&apos;aperçu...</p>}
+						{isLoading && <Squelette variante="section" label="Chargement de l'aperçu…" />}
 						{apercu && (
 							<>
 								<div className="closure-bilan">
@@ -187,7 +182,7 @@ export function ClotureLotGrossissement({
 								onClick={valider}
 								disabled={isSubmitting || !apercu?.cloturable}
 							>
-								{isSubmitting ? "Clôture..." : "Valider"}
+								{isSubmitting ? "Clôture…" : "Valider"}
 							</button>
 						</div>
 					</div>
@@ -214,7 +209,7 @@ export function ClotureLotGrossissement({
 								Non
 							</button>
 							<button className="button button-danger" type="button" onClick={confirmerEvacuation} disabled={isSubmitting}>
-								{isSubmitting ? "Évacuation..." : "Oui, évacuer"}
+								{isSubmitting ? "Évacuation…" : "Oui, évacuer"}
 							</button>
 						</div>
 					</div>

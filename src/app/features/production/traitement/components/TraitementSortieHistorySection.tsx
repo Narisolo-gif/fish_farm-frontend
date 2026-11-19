@@ -6,18 +6,13 @@ import { DataTable } from "@/components/DataTable";
 import { DetailIconLink } from "@/components/DetailIconLink";
 import { getMiseEnStockDuLot, type StockRecord } from "@/app/features/production/stocks/services/stockApi";
 import type { TraitementDetailData } from "@/app/features/production/traitement/types/traitement.types";
+import { Squelette } from "@/components/Chargement";
+import { formatDateHeure } from "@/lib/formatters";
 
 const FINALITE_LABELS: Record<string, string> = {
 	GROSSISSEMENT: "Grossissement",
 	VENTE: "Vente",
 };
-
-function formatDateTime(value: string) {
-	const date = new Date(value);
-	return Number.isNaN(date.getTime())
-		? value
-		: date.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
-}
 
 /**
  * Sortie d'un traitement = mise en stock du lot (règle backend : une seule par lot).
@@ -71,7 +66,7 @@ export function TraitementSortieHistorySection({
 			{loadError ? (
 				<p className="form-error" role="alert">{loadError}</p>
 			) : isLoading ? (
-				<p className="list-empty-state" role="status">Chargement de l&apos;historique…</p>
+				<Squelette variante="section" label="Chargement de l'historique…" />
 			) : !miseEnStock ? (
 				<p className="list-empty-state">
 					{isClosed
@@ -93,7 +88,7 @@ export function TraitementSortieHistorySection({
 						]}
 						rows={[
 							[
-								formatDateTime(miseEnStock.date_mise_en_stock),
+								formatDateHeure(miseEnStock.date_mise_en_stock),
 								`Stock ${miseEnStock.reference_bassin}`,
 								miseEnStock.finalite ? FINALITE_LABELS[miseEnStock.finalite] ?? miseEnStock.finalite : "—",
 								effectifSortant.toLocaleString("fr-FR"),

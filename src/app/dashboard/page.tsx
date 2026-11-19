@@ -5,7 +5,6 @@ export default function DashboardPage() {
   return (
     <div className="page">
       <PageHeader
-        eyebrow="VUE D'ENSEMBLE"
         title="Dashboard"
         description="Les indicateurs clés de votre exploitation."
         action={<Button variant="ghost">↓ Export Excel</Button>}

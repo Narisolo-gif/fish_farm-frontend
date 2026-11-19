@@ -63,3 +63,11 @@ export function peutOuvrir(role: string | null | undefined, chemin: string): boo
 	const droit = droitEcran(chemin);
 	return droit !== null && can(role, droit.ressource, droit.action);
 }
+
+/** Mot de passe temporaire : tant qu'il n'est pas changé, seule la page de changement est ouverte. */
+export function redirectionObligatoire(
+	user: { must_change_password: boolean } | null,
+	chemin: string,
+): "/change-password" | null {
+	return user?.must_change_password && chemin !== "/change-password" ? "/change-password" : null;
+}

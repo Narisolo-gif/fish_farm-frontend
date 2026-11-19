@@ -1,19 +1,14 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
-import { formatDecimal } from "@/lib/formatters";
+import { formatDate, formatDecimal } from "@/lib/formatters";
 import { GrossissementFeatureNav } from "@/app/features/production/grossissements/components/GrossissementFeatureNav";
 import type {
 	GrossissementSection,
 	LotGrossissementRecord,
 } from "@/app/features/production/grossissements/types/grossissement.types";
 import { especeLabel } from "@/app/features/production/shared/mortalite-ui/types/mortalite.types";
-
-function formatDate(value: string | null | undefined) {
-	if (!value) return "—";
-	const [annee, mois, jour] = value.slice(0, 10).split("-");
-	return annee && mois && jour ? `${jour}/${mois}/${annee}` : value;
-}
+import { SqueletteTexte } from "@/components/Chargement";
 
 /** En-tête de la fiche : valeurs calculées par le backend (guide § 4.7), affichées sans recalcul. */
 export function GrossissementDetailHeader({
@@ -30,12 +25,12 @@ export function GrossissementDetailHeader({
 	/** Actions de pilotage (clôture, évacuation), déjà filtrées par les droits. */
 	actions?: ReactNode;
 }) {
-	const pending = isLoading ? "Chargement..." : "—";
+	const pending = isLoading ? <SqueletteTexte /> : "—";
 	const isClosed = lot?.statut === "CLOTURE";
 
 	return (
 		<>
-			<PageHeader eyebrow="Production" title={lot ? `Lot de grossissement ${lot.code}` : "Suivi du grossissement"} action={actions} />
+			<PageHeader title={lot ? `Lot de grossissement ${lot.code}` : "Suivi du grossissement"} action={actions} />
 			<dl className="treatment-meta">
 				<div>
 					<dt>Lot d&apos;origine</dt>

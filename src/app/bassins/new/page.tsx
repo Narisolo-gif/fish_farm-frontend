@@ -1,9 +1,9 @@
 "use client";
 
 import { type FormEvent, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouteur } from "@/lib/useRouteur";
 import { Button } from "@/components/ui";
-import { Breadcrumb, PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/components/PageHeader";
 import { ApiError, messagesHorsChamps } from "@/lib/apiErrors";
 import { accepteHapas, corpsBassin } from "@/app/features/production/shared/bassins/bassin.logic";
 import { creerBassin } from "@/app/features/production/shared/bassins/services/bassinApi";
@@ -20,7 +20,7 @@ function FieldError({ messages }: { messages?: string[] }) {
 
 /** Création d'un bassin et de ses hapas (A, D). Hapas seulement pour stocks, traitement et reproduction. */
 export default function NewBasinPage() {
-	const router = useRouter();
+	const router = useRouteur();
 	const [reference, setReference] = useState("");
 	const [categorie, setCategorie] = useState("");
 	const [capacity, setCapacity] = useState("");
@@ -61,7 +61,6 @@ export default function NewBasinPage() {
 
 	return (
 		<div className="page">
-			<Breadcrumb items={["Bassins", "Nouveau"]} />
 			<PageHeader title="Nouveau bassin" description="Ajoutez un bassin et, selon sa catégorie, ses hapas." />
 			<form className="form-card wide" onSubmit={handleSubmit}>
 				{erreurs.map((texte) => (
@@ -154,7 +153,7 @@ export default function NewBasinPage() {
 				<div className="form-actions">
 					<Button variant="ghost" href="/bassins">Annuler</Button>
 					<button type="submit" className="button button-primary" disabled={loading}>
-						{loading ? "Enregistrement..." : "Enregistrer le bassin"}
+						{loading ? "Enregistrement…" : "Enregistrer le bassin"}
 					</button>
 				</div>
 			</form>

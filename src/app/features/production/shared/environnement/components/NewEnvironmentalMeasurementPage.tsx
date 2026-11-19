@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Breadcrumb, PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/components/PageHeader";
 import { EnvironmentalParametersSection } from "@/app/features/production/shared/environnement/components/EnvironmentalParametersSection";
 
 export function NewEnvironmentalMeasurementPage() {
@@ -9,9 +9,7 @@ export function NewEnvironmentalMeasurementPage() {
 
   return (
     <div className="page">
-      <Breadcrumb items={["Production", "Paramètres environnementaux", "Nouveau prélèvement"]} />
       <PageHeader
-        eyebrow="Production"
         title="Nouveau prélèvement environnemental"
         description="Saisissez les mesures relevées pour un bassin."
       />

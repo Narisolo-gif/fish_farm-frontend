@@ -13,11 +13,8 @@ import {
     getStockHistory,
     type StockRecord,
 } from "@/app/features/production/stocks/services/stockApi";
-
-function formatDate(value: string) {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("fr-FR");
-}
+import { Squelette } from "@/components/Chargement";
+import { formatDate } from "@/lib/formatters";
 
 export default function StocksPage() {
     const peutMettreEnStock = useCan("stocks", "create");
@@ -81,15 +78,14 @@ export default function StocksPage() {
     return (
         <div className="page">
             <PageHeader
-                eyebrow="Production"
-                title="Stockage"
+                title="Stocks"
                 description="Historiques des stocks."
                 action={peutMettreEnStock ? <Button href="/production/stock/nouveau">+ Mettre en stock</Button> : undefined}
             />
             <div className="list-content">
                 {error && <p className="form-error" role="alert">{error}</p>}
                 {isLoading ? (
-                    <p className="list-empty-state" role="status">Chargement de l&apos;historique des stocks...</p>
+                    <Squelette variante="liste" label="Chargement de l'historique des stocks…" />
                 ) : error ? null : (
                     <>
                         <div className="list-toolbar">
@@ -99,7 +95,7 @@ export default function StocksPage() {
                                     setSearch(value);
                                     goToPage(1);
                                 }}
-                                placeholder="Référence lot, bassin ou hapa..."
+                                placeholder="Référence lot, bassin ou hapa…"
                                 label="Rechercher dans l'historique des stocks"
                             />
                             <span className="list-result-count" aria-live="polite">

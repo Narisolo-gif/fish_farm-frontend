@@ -1,7 +1,7 @@
 "use client";
 
 import { type FormEvent, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouteur } from "@/lib/useRouteur";
 import { ApiError } from "@/lib/apiClient";
 import type { ApiEclosionRecord } from "@/app/features/production/ecloserie/data/ecloserieData";
 import {
@@ -17,13 +17,15 @@ import {
 	type LotParcours,
 	type LotRecord,
 } from "@/app/features/production/lots/types/lot.types";
+import { Squelette } from "@/components/Chargement";
+import { formatDate } from "@/lib/formatters";
 
 type LotFormProps =
 	| { mode: "create"; initialEclosionId?: string }
 	| { mode: "edit"; lotId: string };
 
 export function LotForm(props: LotFormProps) {
-	const router = useRouter();
+	const router = useRouteur();
 	const isEdit = props.mode === "edit";
 	const lotId = props.mode === "edit" ? props.lotId : "";
 	const initialEclosionId = props.mode === "create" ? props.initialEclosionId ?? "" : "";
@@ -121,7 +123,7 @@ export function LotForm(props: LotFormProps) {
 	}
 
 	if (isLoading) {
-		return <p className="list-empty-state" role="status">Chargement…</p>;
+		return <Squelette variante="formulaire" label="Chargement…" />;
 	}
 
 	if (loadError) {
@@ -235,7 +237,7 @@ export function LotForm(props: LotFormProps) {
 					Annuler
 				</button>
 				<button className="button button-primary" type="submit" disabled={disabled || noEclosion}>
-					{isSubmitting ? "Enregistrement..." : isEdit ? "Enregistrer les modifications" : "Créer le lot"}
+					{isSubmitting ? "Enregistrement…" : isEdit ? "Enregistrer les modifications" : "Créer le lot"}
 				</button>
 			</div>
 		</form>
@@ -245,11 +247,6 @@ export function LotForm(props: LotFormProps) {
 function FieldError({ messages }: { messages?: string[] }) {
 	if (!messages || messages.length === 0) return null;
 	return <small className="form-error">{messages.join(" ")}</small>;
-}
-
-function formatDate(value: string) {
-	const date = new Date(`${value}T00:00:00`);
-	return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("fr-FR");
 }
 
 function toLocalDateTimeValue(date: Date) {

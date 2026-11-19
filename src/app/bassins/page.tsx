@@ -16,6 +16,7 @@ import {
 	categorieLabel,
 	type BassinRecord,
 } from "@/app/features/production/shared/bassins/types/bassin.types";
+import { Squelette } from "@/components/Chargement";
 
 const rowsPerPage = 10;
 
@@ -63,14 +64,13 @@ export default function BassinsPage() {
 	return (
 		<div className="page">
 			<PageHeader
-				eyebrow="Production"
 				title="Bassins et hapas"
 				description="Bassins de la ferme et leurs hapas."
 				action={peutCreer ? <Button href="/bassins/new">+ Nouveau bassin</Button> : undefined}
 			/>
 			{error && <p role="alert" className="form-error">{error}</p>}
 			{loading ? (
-				<p role="status">Chargement des bassins...</p>
+				<Squelette variante="liste" label="Chargement des bassins…" />
 			) : error ? null : (
 				<div className="list-content">
 					<div className="list-toolbar lots-toolbar">
@@ -80,7 +80,7 @@ export default function BassinsPage() {
 								setSearch(value);
 								goToPage(1);
 							}}
-							placeholder="Référence, hapa..."
+							placeholder="Référence, hapa…"
 							label="Rechercher un bassin"
 						/>
 						<label className="journal-filter">

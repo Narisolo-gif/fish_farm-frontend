@@ -11,7 +11,6 @@ export function HistoriqueEnvironnementPage() {
 	return (
 		<div className="page">
 			<PageHeader
-				eyebrow="Production"
 				title="Paramètres environnementaux"
 				description="Historique des prélèvements de tous les bassins. La saisie se fait depuis la fiche du lot, pour son bassin."
 			/>

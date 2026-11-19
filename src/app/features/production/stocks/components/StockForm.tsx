@@ -1,10 +1,10 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouteur } from "@/lib/useRouteur";
 import { Button } from "@/components/ui";
 import { ApiError, messagesHorsChamps } from "@/lib/apiErrors";
-import { todayIso } from "@/lib/formatters";
+import { formatDate, todayIso } from "@/lib/formatters";
 import {
 	createStock,
 	getStockFormOptions,
@@ -18,17 +18,13 @@ import {
 	justificationRequise,
 	referenceEffectif,
 } from "@/app/features/production/stocks/stock.logic";
+import { Squelette } from "@/components/Chargement";
 
 const CHAMPS_AFFICHES = ["id_lot", "id_bassin", "finalite", "date_mise_en_stock", "hapas", "justification_ecart", "observation"];
 
 function FieldError({ messages }: { messages?: string[] }) {
 	if (!messages || messages.length === 0) return null;
 	return <small className="form-error">{messages.join(" ")}</small>;
-}
-
-function formatDate(date: string) {
-	const [annee, mois, jour] = date.slice(0, 10).split("-");
-	return annee && mois && jour ? `${jour}/${mois}/${annee}` : date;
 }
 
 /** Traitement clôturé du lot, s'il existe. */
@@ -41,7 +37,7 @@ function traitementCloture(lot: StockLot, treatments: StockTreatment[]) {
  * Pas de modification ni de suppression ensuite.
  */
 export function StockForm({ initialLotId }: { initialLotId?: string } = {}) {
-	const router = useRouter();
+	const router = useRouteur();
 	const [lots, setLots] = useState<StockLot[]>([]);
 	const [basins, setBasins] = useState<StockBassin[]>([]);
 	const [treatments, setTreatments] = useState<StockTreatment[]>([]);
@@ -160,7 +156,7 @@ export function StockForm({ initialLotId }: { initialLotId?: string } = {}) {
 				<p key={texte} className="form-error" role="alert">{texte}</p>
 			))}
 			{isLoading ? (
-				<p role="status">Chargement des lots et bassins disponibles...</p>
+				<Squelette variante="formulaire" label="Chargement des lots et bassins disponibles…" />
 			) : (
 				<>
 					{lotDemandeIndisponible && (
@@ -307,7 +303,7 @@ export function StockForm({ initialLotId }: { initialLotId?: string } = {}) {
 					type="submit"
 					disabled={isLoading || isSubmitting || !selectedLot || activeHapas.length === 0 || depasse}
 				>
-					{isSubmitting ? "Enregistrement..." : "Mettre en stock"}
+					{isSubmitting ? "Enregistrement…" : "Mettre en stock"}
 				</button>
 			</div>
 		</form>

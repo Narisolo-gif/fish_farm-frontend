@@ -32,6 +32,8 @@ import {
 	type TotalJournalier,
 	type TypeProvendeCode,
 } from "@/app/features/production/shared/provende-ui/types/provende.types";
+import { Squelette } from "@/components/Chargement";
+import { formatDate, formatDateHeure } from "@/lib/formatters";
 
 const rowsPerPage = 10;
 /** Limite backend de `jours-manquants`. */
@@ -57,13 +59,6 @@ export type ConsommationProvendeJournalProps = {
 	typesAutorises?: TypeProvendeCode[];
 	title?: string;
 };
-
-function formatDateTime(value: string) {
-	const date = new Date(value);
-	return Number.isNaN(date.getTime())
-		? value
-		: date.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
-}
 
 function addDays(day: string, days: number) {
 	const date = new Date(`${day}T00:00:00Z`);
@@ -227,7 +222,7 @@ export function ConsommationProvendeJournal({
 					toKg(consommation.quantite_kg),
 					consommation.observation,
 					consommation.motif_annulation,
-					formatDateTime(consommation.date_distribution),
+					formatDateHeure(consommation.date_distribution),
 				],
 				search,
 			),
@@ -252,7 +247,7 @@ export function ConsommationProvendeJournal({
 		return <p className="list-empty-state">Aucun bassin associé : le journal n&apos;est pas disponible.</p>;
 	}
 
-	const periodeLabel = `depuis le ${new Date(`${periodeMin}T00:00:00`).toLocaleDateString("fr-FR")}`;
+	const periodeLabel = `depuis le ${formatDate(periodeMin)}`;
 	const showHapa = hapas.length > 0 || scopedConsommations.some((item) => item.nom_hapa);
 	const headers = [
 		"Date",
@@ -321,7 +316,7 @@ export function ConsommationProvendeJournal({
 			{loadError ? (
 				<p className="form-error" role="alert">{loadError}</p>
 			) : isLoading ? (
-				<p className="list-empty-state" role="status">Chargement du journal…</p>
+				<Squelette variante="section" label="Chargement du journal…" />
 			) : (
 				<div className="list-content">
 					<div className="list-toolbar">
@@ -331,7 +326,7 @@ export function ConsommationProvendeJournal({
 								setSearch(value);
 								goToPage(1);
 							}}
-							placeholder="Provende, hapa, observation..."
+							placeholder="Provende, hapa, observation…"
 							label="Rechercher dans le journal de consommation de provende"
 						/>
 						{hapas.length > 0 && (
@@ -376,7 +371,7 @@ export function ConsommationProvendeJournal({
 							rows={visible.map((consommation) => {
 								const isValide = consommation.statut === "VALIDE";
 								return [
-									formatDateTime(consommation.date_distribution),
+									formatDateHeure(consommation.date_distribution),
 									...(showHapa ? [consommation.nom_hapa ?? "Bassin entier"] : []),
 									consommation.reference_provende,
 									consommation.type_provende,
@@ -400,7 +395,7 @@ export function ConsommationProvendeJournal({
 													type="button"
 													className="button button-ghost icon-button"
 													onClick={() => openForm(consommation)}
-													aria-label={`Corriger la distribution du ${formatDateTime(consommation.date_distribution)}`}
+													aria-label={`Corriger la distribution du ${formatDateHeure(consommation.date_distribution)}`}
 													title="Corriger"
 												>
 													<ActionIcon name="edit" />
@@ -414,7 +409,7 @@ export function ConsommationProvendeJournal({
 														setMessage("");
 														setAnnulation(consommation);
 													}}
-													aria-label={`Annuler la distribution du ${formatDateTime(consommation.date_distribution)}`}
+													aria-label={`Annuler la distribution du ${formatDateHeure(consommation.date_distribution)}`}
 													title="Annuler"
 												>
 													<ActionIcon name="cancel" />
@@ -448,7 +443,7 @@ export function ConsommationProvendeJournal({
 			{annulation && (
 				<AnnulationDialog
 					title="Annuler la distribution"
-					description={`${formatKg(annulation.quantite_kg)} de ${annulation.reference_provende} du ${formatDateTime(annulation.date_distribution)}${annulation.nom_hapa ? ` (${annulation.nom_hapa})` : ""}. La distribution restera visible avec le statut « Annulée ».`}
+					description={`${formatKg(annulation.quantite_kg)} de ${annulation.reference_provende} du ${formatDateHeure(annulation.date_distribution)}${annulation.nom_hapa ? ` (${annulation.nom_hapa})` : ""}. La distribution restera visible avec le statut « Annulée ».`}
 					onClose={() => setAnnulation(null)}
 					onConfirm={async (motif) => {
 						await annulerConsommation(annulation.id, motif);

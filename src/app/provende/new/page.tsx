@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { Breadcrumb, PageHeader } from "@/components/PageHeader";
+import { useRouteur } from "@/lib/useRouteur";
+import { PageHeader } from "@/components/PageHeader";
 import { ProvendeForm } from "@/app/features/production/shared/provende-ui/components/ProvendeForm";
 import { creerProvende, getTypesProvende } from "@/app/features/production/shared/provende-ui/services/provendeApi";
 import type { TypeProvende } from "@/app/features/production/shared/provende-ui/types/provende.types";
+import { Squelette } from "@/components/Chargement";
 
 /** Nouvelle provende du catalogue (A, D) : type, référence unique, date de création (aujourd'hui par défaut), remarques. */
 export default function NouvelleProvendePage() {
-	const router = useRouter();
+	const router = useRouteur();
 	const [types, setTypes] = useState<TypeProvende[]>([]);
 	const [error, setError] = useState("");
 	const [isLoading, setIsLoading] = useState(true);
@@ -33,11 +34,10 @@ export default function NouvelleProvendePage() {
 
 	return (
 		<div className="page">
-			<Breadcrumb items={["Provenderies", "Nouvelle provende"]} />
 			<PageHeader title="Nouvelle provende" description="Ajoutez une provende au catalogue." />
 			{error && <p className="form-error" role="alert">{error}</p>}
 			{isLoading ? (
-				<p role="status">Chargement des types de provende...</p>
+				<Squelette variante="formulaire" label="Chargement des types de provende…" />
 			) : (
 				<ProvendeForm
 					types={types}

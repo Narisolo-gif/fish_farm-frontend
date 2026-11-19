@@ -11,6 +11,7 @@ import { creerHapa, getBassin, modifierBassin, modifierHapa } from "@/app/featur
 import { categorieLabel, type BassinRecord, type HapaRecord } from "@/app/features/production/shared/bassins/types/bassin.types";
 import { BassinMouvementsSection } from "@/app/features/production/shared/mortalite-ui/components/BassinMouvementsSection";
 import { MortalitePerteJournal } from "@/app/features/production/shared/mortalite-ui/components/MortalitePerteJournal";
+import { Squelette } from "@/components/Chargement";
 
 type Onglet = "hapas" | "mouvements" | "mortalite";
 
@@ -75,7 +76,7 @@ export function BassinDetail({ bassinId }: { bassinId: string }) {
 	}
 
 	if (isLoading) {
-		return <div className="page"><p className="list-empty-state" role="status">Chargement du bassin…</p></div>;
+		return <div className="page"><Squelette variante="fiche" label="Chargement du bassin…" /></div>;
 	}
 	if (error || !bassin) {
 		return (
@@ -123,7 +124,6 @@ export function BassinDetail({ bassinId }: { bassinId: string }) {
 
 	return (
 		<div className="page">
-			<Link className="lot-back-link" href="/bassins">← Bassins</Link>
 			<PageHeader
 				eyebrow={`Bassin · ${categorieLabel(bassin.categorie)}`}
 				title={bassin.reference}
@@ -182,7 +182,7 @@ export function BassinDetail({ bassinId }: { bassinId: string }) {
 							Annuler
 						</button>
 						<button className="button button-primary" type="submit" disabled={isSubmitting}>
-							{isSubmitting ? "Enregistrement..." : "Enregistrer"}
+							{isSubmitting ? "Enregistrement…" : "Enregistrer"}
 						</button>
 					</div>
 				</form>
@@ -241,7 +241,7 @@ export function BassinDetail({ bassinId }: { bassinId: string }) {
 							</label>
 							{/* Toujours actif : le champ obligatoire signale un nom manquant. */}
 							<button className="button button-primary" type="submit" disabled={isSubmitting}>
-								{isSubmitting ? "Ajout..." : "+ Ajouter le hapa"}
+								{isSubmitting ? "Ajout…" : "+ Ajouter le hapa"}
 							</button>
 						</form>
 					)}
@@ -318,7 +318,7 @@ export function BassinDetail({ bassinId }: { bassinId: string }) {
 									setConfirmationStatut(false);
 								}}
 							>
-								{isSubmitting ? "Enregistrement..." : isInactive ? "Réactiver" : "Désactiver"}
+								{isSubmitting ? "Enregistrement…" : isInactive ? "Réactiver" : "Désactiver"}
 							</button>
 						</div>
 					</div>

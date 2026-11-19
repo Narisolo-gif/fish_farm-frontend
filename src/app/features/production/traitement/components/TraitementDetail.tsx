@@ -8,13 +8,14 @@ import type {
 	TraitementSection,
 } from "@/app/features/production/traitement/types/traitement.types";
 import { getTraitement } from "@/app/features/production/traitement/services/traitementApi";
+import { Squelette } from "@/components/Chargement";
 
 const MortalitePerteJournal = dynamic(
 	() =>
 		import("@/app/features/production/shared/mortalite-ui/components/MortalitePerteJournal").then(
 			(module) => module.MortalitePerteJournal,
 		),
-	{ loading: () => <p className="treatment-section-loading" role="status">Chargement de la mortalité...</p> },
+	{ loading: () => <Squelette variante="section" label="Chargement de la mortalité…" /> },
 );
 
 const ConsommationProvendeJournal = dynamic(
@@ -22,17 +23,17 @@ const ConsommationProvendeJournal = dynamic(
 		import("@/app/features/production/shared/provende-ui/components/ConsommationProvendeJournal").then(
 			(module) => module.ConsommationProvendeJournal,
 		),
-	{ loading: () => <p className="treatment-section-loading" role="status">Chargement de la provende...</p> },
+	{ loading: () => <Squelette variante="section" label="Chargement de la provende…" /> },
 );
 
 const ParamEnvSection = dynamic(
 	() => import("@/app/features/production/traitement/components/ParamEnvSection").then((module) => module.ParamEnvSection),
-	{ loading: () => <p className="treatment-section-loading" role="status">Chargement des paramètres environnementaux...</p> },
+	{ loading: () => <Squelette variante="section" label="Chargement des paramètres environnementaux…" /> },
 );
 
 const ClotureSection = dynamic(
 	() => import("@/app/features/production/traitement/components/ClotureSection").then((module) => module.ClotureSection),
-	{ loading: () => <p className="treatment-section-loading" role="status">Chargement du récapitulatif...</p> },
+	{ loading: () => <Squelette variante="section" label="Chargement du récapitulatif…" /> },
 );
 
 const PlanHapasSection = dynamic(
@@ -40,7 +41,7 @@ const PlanHapasSection = dynamic(
 		import("@/app/features/production/shared/plan-ui/components/PlanHapasSection").then(
 			(module) => module.PlanHapasSection,
 		),
-	{ loading: () => <p className="treatment-section-loading" role="status">Chargement du plan...</p> },
+	{ loading: () => <Squelette variante="section" label="Chargement du plan…" /> },
 );
 
 const TraitementSortieHistorySection = dynamic(
@@ -48,7 +49,7 @@ const TraitementSortieHistorySection = dynamic(
 		import("@/app/features/production/traitement/components/TraitementSortieHistorySection").then(
 			(module) => module.TraitementSortieHistorySection,
 		),
-	{ loading: () => <p className="treatment-section-loading" role="status">Chargement de l&apos;historique de sortie...</p> },
+	{ loading: () => <Squelette variante="section" label="Chargement de l'historique de sortie…" /> },
 );
 
 export function TraitementDetail({ traitementId }: { traitementId: string }) {
@@ -125,7 +126,7 @@ export function TraitementDetail({ traitementId }: { traitementId: string }) {
 							readOnlyReason="Traitement clôturé : les hapas sont bloqués, les écarts se justifient à la mise en stock."
 						/>
 					) : isLoadingDetail ? (
-						<p className="treatment-section-loading" role="status">Chargement de la mortalité...</p>
+						<Squelette variante="section" label="Chargement de la mortalité…" />
 					) : null}
 				</div>
 			)}
@@ -141,7 +142,7 @@ export function TraitementDetail({ traitementId }: { traitementId: string }) {
 							typesAutorises={["TRAITEMENT"]}
 						/>
 					) : isLoadingDetail ? (
-						<p className="treatment-section-loading" role="status">Chargement de la provende...</p>
+						<Squelette variante="section" label="Chargement de la provende…" />
 					) : null}
 				</div>
 			)}
@@ -154,7 +155,7 @@ export function TraitementDetail({ traitementId }: { traitementId: string }) {
 							hapas={traitementDetail.hapas.map((hapa) => ({ id: hapa.id_hapa, nom: hapa.nom_hapa }))}
 						/>
 					) : isLoadingDetail ? (
-						<p className="treatment-section-loading" role="status">Chargement du plan...</p>
+						<Squelette variante="section" label="Chargement du plan…" />
 					) : null}
 				</div>
 			)}
@@ -171,7 +172,7 @@ export function TraitementDetail({ traitementId }: { traitementId: string }) {
 							onCloture={() => setReloadVersion((version) => version + 1)}
 						/>
 					) : isLoadingDetail ? (
-						<p className="treatment-section-loading" role="status">Chargement du récapitulatif...</p>
+						<Squelette variante="section" label="Chargement du récapitulatif…" />
 					) : null}
 				</div>
 			)}
@@ -180,7 +181,7 @@ export function TraitementDetail({ traitementId }: { traitementId: string }) {
 					{traitementDetail ? (
 						<TraitementSortieHistorySection traitement={traitementDetail} isClosed={isClosed} />
 					) : isLoadingDetail ? (
-						<p className="treatment-section-loading" role="status">Chargement de l&apos;historique de sortie...</p>
+						<Squelette variante="section" label="Chargement de l'historique de sortie…" />
 					) : null}
 				</div>
 			)}

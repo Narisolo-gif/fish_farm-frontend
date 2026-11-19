@@ -3,6 +3,7 @@
 import { useId } from "react";
 import type { EnvironmentalBasin } from "@/app/features/production/shared/environnement/types/environment.types";
 import type { ReproductionRecord } from "@/app/features/production/reproduction/types/reproduction.types";
+import { SqueletteTexte } from "@/components/Chargement";
 
 /**
  * En-tête commun aux pages reproduction et écloserie :
@@ -36,7 +37,7 @@ export function ReproductionBasinHeader({
 						disabled={isLoading || basins.length === 0}
 					>
 						{basins.length === 0 && (
-							<option value="">{isLoading ? "Chargement des bassins..." : "Aucun bassin de reproduction"}</option>
+							<option value="">{isLoading ? "Chargement des bassins…" : "Aucun bassin de reproduction"}</option>
 						)}
 						{basins.map((basin) => (
 							<option value={basin.id} key={basin.id}>
@@ -48,7 +49,7 @@ export function ReproductionBasinHeader({
 			</div>
 			<div>
 				<dt>Lot en cours</dt>
-				<dd aria-live="polite">{currentLot?.reference ?? (isLoading ? "Chargement..." : "Aucun")}</dd>
+				<dd aria-live="polite">{currentLot?.reference ?? (isLoading ? <SqueletteTexte /> : "Aucun")}</dd>
 			</div>
 			<div>
 				<dt>Statut</dt>

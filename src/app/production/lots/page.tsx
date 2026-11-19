@@ -19,11 +19,8 @@ import {
 	getStadeLabel,
 	type LotRecord,
 } from "@/app/features/production/lots/types/lot.types";
-
-function formatDate(value: string) {
-	const date = new Date(value);
-	return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("fr-FR");
-}
+import { Squelette } from "@/components/Chargement";
+import { formatDate } from "@/lib/formatters";
 
 export default function LotsPage() {
 	const peutCreerLot = useCan("lots", "create");
@@ -81,7 +78,6 @@ export default function LotsPage() {
 	return (
 		<div className="page">
 			<PageHeader
-				eyebrow="Production"
 				title="Lots"
 				description="Historique des lots issus des éclosions et suivi de leur stade."
 				action={peutCreerLot ? <Button href="/production/lots/new">+ Nouveau lot</Button> : undefined}
@@ -89,7 +85,7 @@ export default function LotsPage() {
 			<div className="list-content">
 				{error && <p className="form-error" role="alert">{error}</p>}
 				{isLoading ? (
-					<p className="list-empty-state" role="status">Chargement de l&apos;historique des lots...</p>
+					<Squelette variante="liste" label="Chargement de l'historique des lots…" />
 				) : error ? null : (
 					<>
 						<div className="list-toolbar">
@@ -99,7 +95,7 @@ export default function LotsPage() {
 									setSearch(value);
 									goToPage(1);
 								}}
-								placeholder="Référence, éclosion, espèce, stade..."
+								placeholder="Référence, éclosion, espèce, stade…"
 								label="Rechercher dans l'historique des lots"
 							/>
 							<span className="list-result-count" aria-live="polite">

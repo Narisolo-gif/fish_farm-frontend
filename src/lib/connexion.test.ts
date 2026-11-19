@@ -33,9 +33,9 @@ describe("destinationApresConnexion", () => {
 	});
 
 	it("page interdite au rôle, lien externe ou absent : page d'accueil du rôle", () => {
-		expect(destinationApresConnexion({ suite: "/utilisateurs", role: "Employé", mustChangePassword: false })).toBe("/production");
-		expect(destinationApresConnexion({ suite: "//exemple.com", role: "Directeur", mustChangePassword: false })).toBe("/production");
-		expect(destinationApresConnexion({ suite: "https://exemple.com", role: "Directeur", mustChangePassword: false })).toBe("/production");
+		expect(destinationApresConnexion({ suite: "/utilisateurs", role: "Employé", mustChangePassword: false })).toBe("/production/lots");
+		expect(destinationApresConnexion({ suite: "//exemple.com", role: "Directeur", mustChangePassword: false })).toBe("/production/lots");
+		expect(destinationApresConnexion({ suite: "https://exemple.com", role: "Directeur", mustChangePassword: false })).toBe("/production/lots");
 		expect(destinationApresConnexion({ suite: undefined, role: "Gestionnaire", mustChangePassword: false })).toBe("/utilisateurs");
 	});
 
@@ -47,6 +47,7 @@ describe("destinationApresConnexion", () => {
 describe("fermeLaSession", () => {
 	it("après un changement de mot de passe, la connexion ferme la session au lieu de la reprendre", () => {
 		expect(fermeLaSession("mot-de-passe-change")).toBe(true);
+		expect(fermeLaSession("deconnexion")).toBe(true);
 		expect(fermeLaSession("session-expiree")).toBe(false);
 		expect(fermeLaSession("non-connecte")).toBe(false);
 		expect(fermeLaSession(undefined)).toBe(false);

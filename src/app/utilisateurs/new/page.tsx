@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { Button } from "@/components/ui";
-import { Breadcrumb, PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/components/PageHeader";
 import { ApiError, MESSAGE_403, messagesHorsChamps } from "@/lib/apiErrors";
 import { useCurrentUser } from "@/lib/currentUser";
 import { rolesAttribuables } from "@/app/utilisateurs/comptes.logic";
@@ -80,7 +80,6 @@ export default function NewUserPage() {
 	if (cree) {
 		return (
 			<div className="page">
-				<Breadcrumb items={["Utilisateurs", "Nouveau"]} />
 				<PageHeader title="Compte créé" description={`Le compte ${cree.username} est prêt.`} />
 				<div className="mot-de-passe-temporaire" role="status">
 					<p>
@@ -95,7 +94,6 @@ export default function NewUserPage() {
 
 	return (
 		<div className="page">
-			<Breadcrumb items={["Utilisateurs", "Nouveau"]} />
 			<PageHeader title="Nouvel utilisateur" description="Créez un accès pour un membre de l'équipe ; un mot de passe temporaire est généré." />
 			<form className="form-card" onSubmit={handleSubmit}>
 				{erreurs.map((texte) => (
@@ -124,7 +122,7 @@ export default function NewUserPage() {
 				<label>
 					Rôle
 					<select value={roleId} onChange={(event) => setRoleId(event.target.value)} required disabled={rolesLoading || attribuables.length === 0}>
-						<option value="" disabled>{rolesLoading ? "Chargement des rôles..." : "Sélectionner un rôle"}</option>
+						<option value="" disabled>{rolesLoading ? "Chargement des rôles…" : "Sélectionner un rôle"}</option>
 						{attribuables.map((role) => (
 							<option key={role.id} value={role.id}>{role.libelle}</option>
 						))}
@@ -141,7 +139,7 @@ export default function NewUserPage() {
 				<div className="form-actions">
 					<Button variant="ghost" href="/utilisateurs">Annuler</Button>
 					<button type="submit" className="button button-primary" disabled={loading || rolesLoading || attribuables.length === 0}>
-						{loading ? "Enregistrement..." : "Créer le compte"}
+						{loading ? "Enregistrement…" : "Créer le compte"}
 					</button>
 				</div>
 			</form>

@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouteur } from "@/lib/useRouteur";
 import { Button } from "@/components/ui";
 import { ApiError, messagesHorsChamps } from "@/lib/apiErrors";
 import { dernierAppelSeul } from "@/lib/dernierAppel";
@@ -23,6 +23,7 @@ import {
 	type BassinGrossissement,
 } from "@/app/features/production/grossissements/services/sortieGrossissementApi";
 import type { StockRecord } from "@/app/features/production/stocks/services/stockApi";
+import { Squelette } from "@/components/Chargement";
 
 const ETAPES: { numero: EtapeSortie; libelle: string; champs: string[] }[] = [
 	{ numero: 1, libelle: "Sortie du stock", champs: ["id_lot", "id_bassin_destination"] },
@@ -70,7 +71,7 @@ function Ligne({ libelle, valeur, style }: { libelle: string; valeur: string; st
  * Le pourcentage d'échantillon n'est pas saisi : le pourcentage réel est affiché, le backend garde sa cible.
  */
 export function SortieGrossissementForm({ initialStockId }: { initialStockId?: string } = {}) {
-	const router = useRouter();
+	const router = useRouteur();
 	const [stocks, setStocks] = useState<StockRecord[]>([]);
 	const [bassins, setBassins] = useState<BassinGrossissement[]>([]);
 	const [isLoading, setIsLoading] = useState(true);
@@ -194,7 +195,7 @@ export function SortieGrossissementForm({ initialStockId }: { initialStockId?: s
 		}
 	}
 
-	if (isLoading) return <p role="status">Chargement des stocks et bassins de grossissement...</p>;
+	if (isLoading) return <Squelette variante="formulaire" label="Chargement des stocks et bassins de grossissement…" />;
 	if (loadError) return <p className="form-error" role="alert">{loadError}</p>;
 
 	return (
@@ -477,7 +478,7 @@ export function SortieGrossissementForm({ initialStockId }: { initialStockId?: s
 					</button>
 				) : (
 					<button className="button button-primary" type="submit" disabled={isSubmitting || !cle}>
-						{isSubmitting ? "Validation..." : "Valider"}
+						{isSubmitting ? "Validation…" : "Valider"}
 					</button>
 				)}
 			</div>
@@ -503,7 +504,7 @@ export function SortieGrossissementForm({ initialStockId }: { initialStockId?: s
 								Revenir au formulaire
 							</button>
 							<button className="button button-primary" type="button" onClick={() => creer(true)} disabled={isSubmitting}>
-								{isSubmitting ? "Validation..." : "Confirmer et créer le lot"}
+								{isSubmitting ? "Validation…" : "Confirmer et créer le lot"}
 							</button>
 						</div>
 					</div>

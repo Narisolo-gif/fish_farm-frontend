@@ -9,7 +9,7 @@ import { Pagination } from "@/components/Pagination";
 import { useDebouncedValue } from "@/app/hooks/useDebouncedValue";
 import { usePagination } from "@/app/hooks/usePagination";
 import { useCan } from "@/lib/currentUser";
-import { formatDecimal } from "@/lib/formatters";
+import { formatDate, formatDecimal } from "@/lib/formatters";
 import { matchesSearch } from "@/lib/search";
 import { FiltresLotsBarre } from "@/app/features/production/grossissements/components/FiltresLotsBarre";
 import {
@@ -19,14 +19,9 @@ import {
 } from "@/app/features/production/grossissements/services/grossissementApi";
 import type { LotGrossissementRecord } from "@/app/features/production/grossissements/types/grossissement.types";
 import { especeLabel } from "@/app/features/production/shared/mortalite-ui/types/mortalite.types";
+import { Squelette } from "@/components/Chargement";
 
 const rowsPerPage = 10;
-
-function formatDate(value: string | null | undefined) {
-	if (!value) return "—";
-	const [annee, mois, jour] = value.slice(0, 10).split("-");
-	return annee && mois && jour ? `${jour}/${mois}/${annee}` : value;
-}
 
 /** Suivi : lots en cours de grossissement ; chaque ligne ouvre la fiche (onglet Dashboard pour les courbes). */
 export function GrossissementLotsList() {
@@ -67,7 +62,6 @@ export function GrossissementLotsList() {
 	return (
 		<div className="page">
 			<PageHeader
-				eyebrow="Production · Grossissement"
 				title="Suivi des lots en cours"
 				description="Lots en grossissement : poids moyen actuel et prochaine pesée. Les courbes sont dans l'onglet Dashboard de chaque fiche."
 				action={peutSortir ? <Button href="/production/grossissement/nouveau">+ Sortir un lot du stock</Button> : undefined}
@@ -90,13 +84,13 @@ export function GrossissementLotsList() {
 					}}
 					libelleDates="Mise en place"
 					labelRecherche="Rechercher dans les lots en cours"
-					placeholder="Code, lot d'origine, bassin..."
+					placeholder="Code, lot d'origine, bassin…"
 					total={filteredLots.length}
 				/>
 
 				<section className="ecloserie-section" aria-label="Lots en cours">
 					{isLoading ? (
-						<p className="list-empty-state" role="status">Chargement des lots de grossissement…</p>
+						<Squelette variante="liste" label="Chargement des lots de grossissement…" />
 					) : visibleLots.length > 0 ? (
 						<DataTable
 							className="ecloserie-table table-with-actions"

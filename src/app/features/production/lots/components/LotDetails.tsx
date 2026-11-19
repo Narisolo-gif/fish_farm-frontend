@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouteur } from "@/lib/useRouteur";
 import { useEffect, useState } from "react";
 import { LotActions } from "@/app/features/production/lots/components/LotActions";
 import { StatCard } from "@/components/ui";
@@ -15,13 +15,8 @@ import {
 	getStadeLabel,
 	type LotRecord,
 } from "@/app/features/production/lots/types/lot.types";
-
-function formatDateTime(value: string) {
-	const date = new Date(value);
-	return Number.isNaN(date.getTime())
-		? value
-		: date.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
-}
+import { Squelette } from "@/components/Chargement";
+import { formatDateHeure } from "@/lib/formatters";
 
 function formatNumber(value: number) {
 	return value.toLocaleString("fr-FR");
@@ -37,7 +32,7 @@ function formatPart(value: number, total: number) {
 }
 
 export function LotDetails({ lotId }: { lotId: string }) {
-	const router = useRouter();
+	const router = useRouteur();
 	const [lot, setLot] = useState<LotRecord | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState("");
@@ -83,7 +78,7 @@ export function LotDetails({ lotId }: { lotId: string }) {
 	}, [lotId]);
 
 	if (isLoading) {
-		return <div className="page"><p className="list-empty-state" role="status">Chargement du lot…</p></div>;
+		return <div className="page"><Squelette variante="fiche" label="Chargement du lot…" /></div>;
 	}
 
 	if (error || !lot) {
@@ -192,7 +187,7 @@ export function LotDetails({ lotId }: { lotId: string }) {
 				</article>
 				<article className="lot-info-panel">
 					<h2>Date de création</h2>
-					<p>{formatDateTime(lot.date_creation)}</p>
+					<p>{formatDateHeure(lot.date_creation)}</p>
 				</article>
 				<article className="lot-info-panel">
 					<h2>Observations</h2>
@@ -200,7 +195,7 @@ export function LotDetails({ lotId }: { lotId: string }) {
 				</article>
 				<article className="lot-info-panel">
 					<h2>Enregistrement</h2>
-					<p>Créé le {formatDateTime(lot.created_at)}<br />Modifié le {formatDateTime(lot.updated_at)}</p>
+					<p>Créé le {formatDateHeure(lot.created_at)}<br />Modifié le {formatDateHeure(lot.updated_at)}</p>
 				</article>
 			</section>
 		</div>

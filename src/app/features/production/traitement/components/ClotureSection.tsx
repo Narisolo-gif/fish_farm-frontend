@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouteur } from "@/lib/useRouteur";
 import { DataTable } from "@/components/DataTable";
 import { ApiError, messagesHorsChamps } from "@/lib/apiErrors";
 import { useCan } from "@/lib/currentUser";
 import { dernierAppelSeul } from "@/lib/dernierAppel";
-import { formatDecimal, todayIso } from "@/lib/formatters";
+import { formatDate, formatDecimal, todayIso } from "@/lib/formatters";
 import {
 	cloturerTraitement,
 	getApercuCloture,
@@ -15,11 +15,7 @@ import type {
 	ApercuClotureTraitement,
 	TraitementDetailData,
 } from "@/app/features/production/traitement/types/traitement.types";
-
-function formatDate(date: string) {
-	const [annee, mois, jour] = date.slice(0, 10).split("-");
-	return annee && mois && jour ? `${jour}/${mois}/${annee}` : date;
-}
+import { Squelette } from "@/components/Chargement";
 
 function nombre(valeur: number) {
 	return valeur.toLocaleString("fr-FR");
@@ -122,7 +118,7 @@ export function ClotureSection({
 	traitement: TraitementDetailData;
 	onCloture: () => void;
 }) {
-	const router = useRouter();
+	const router = useRouteur();
 	const peutCloturer = useCan("traitement", "cloturer");
 	const estCloture = traitement.statut === "CLOTUREE";
 
@@ -228,7 +224,7 @@ export function ClotureSection({
 		<section className="treatment-closure" aria-labelledby="treatment-closure-title">
 			<h2 id="treatment-closure-title">Récapitulatif du traitement</h2>
 			{erreurRecap && <p className="form-error" role="alert">{erreurRecap}</p>}
-			{recap ? <ApercuTable apercu={recap} /> : !erreurRecap && <p className="helper-text" role="status">Chargement du récapitulatif...</p>}
+			{recap ? <ApercuTable apercu={recap} /> : !erreurRecap && <Squelette variante="section" label="Chargement du récapitulatif…" />}
 			{estCloture ? (
 				<p className="helper-text">
 					<span className="badge badge-amber">Clôturé</span> Les hapas restent bloqués jusqu&apos;à la mise en stock.
@@ -271,7 +267,7 @@ export function ClotureSection({
 						{erreurDate.map((texte) => (
 							<p key={texte} className="form-error" role="alert">{texte}</p>
 						))}
-						{chargementApercu && !apercu && <p className="helper-text" role="status">Calcul de l&apos;aperçu...</p>}
+						{chargementApercu && !apercu && <p className="helper-text" role="status">Calcul de l&apos;aperçu…</p>}
 						{apercu && <ApercuBilan apercu={apercu} />}
 						{apercu && !apercu.cloturable && apercu.raison_refus && (
 							<p className="form-error" role="alert">{apercu.raison_refus}</p>
@@ -284,7 +280,7 @@ export function ClotureSection({
 								Annuler
 							</button>
 							<button className="button button-primary" type="button" onClick={() => void valider()} disabled={okDesactive}>
-								{envoi ? "Clôture..." : "OK"}
+								{envoi ? "Clôture…" : "OK"}
 							</button>
 						</div>
 					</section>
