@@ -2,6 +2,33 @@
 
 Une checklist par écran et par rôle, à dérouler sur le frontend branché au backend local. Les règles attendues viennent du [guide d'intégration du backend](../../fish_farm-backend/context/GUIDE_INTEGRATION_FRONTEND.md). L'état des écrans est suivi dans [INTEGRATION.md](INTEGRATION.md).
 
+## Bilan de recette (clôture de l'intégration, 2026-11-19)
+
+Chaque section a été déroulée par l'utilisateur, rôle par rôle, puis validée avant le merge de son étape dans `release/integration-1.0.0`.
+
+| | Section | Étape | Validée le |
+|:-:|---|---|---|
+| [x] | Accès aux écrans | 1, 1b | 2026-11-18 |
+| [x] | Reproduction et pontes | 2 | 2026-11-18 |
+| [x] | Écloserie | 2, 2b | 2026-11-18 |
+| [x] | Lots | 3 | 2026-11-18 |
+| [x] | Traitement, ouverture | 4 | 2026-11-18 |
+| [x] | Traitement, clôture | 4 | 2026-11-18 |
+| [x] | Mise en stock | 5 | 2026-11-18 |
+| [x] | Journaux de terrain | 6 | 2026-11-19 |
+| [x] | Sortie vers le grossissement | 7 | 2026-11-19 |
+| [x] | Lots de grossissement : suivi, historique, fiche, pesées, clôture | 8 | 2026-11-19 |
+| [x] | Historique des clôtures et Dashboard du lot | 9 | 2026-11-19 |
+| [x] | Paramètres environnementaux | 10 | 2026-11-19 |
+| [x] | Bassins et hapas | 11 | 2026-11-19 |
+| [x] | Provenderies | 12 | 2026-11-19 |
+| [x] | Connexion et session | 13 | 2026-11-19 |
+| [x] | Comptes | 13 | 2026-11-19 |
+| [x] | Navigation (lot A) | 14 | 2026-11-19 |
+| [x] | Chargement | 14 | 2026-11-19 |
+| [x] | Cohérence (lot B) | 14 | 2026-11-19 |
+| [x] | Finitions (lot C) | 14 | 2026-11-19 |
+
 ## Préparation
 
 1. Backend lancé (voir le README du dépôt `fish_farm-backend`), migrations appliquées.
