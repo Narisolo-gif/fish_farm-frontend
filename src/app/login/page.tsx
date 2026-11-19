@@ -1,148 +1,19 @@
-"use client";
+import { ConnexionForm } from "@/app/login/ConnexionForm";
 
-import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
-import { pageAccueil } from "@/lib/accueil";
-import { apiRequest } from "@/lib/apiClient";
-import { clearSession, setTokens } from "@/lib/session";
-
-type LoginResponse = {
-	access: string;
-	refresh: string;
-};
-
-export default function LoginPage() {
-	const router = useRouter();
-
-	const [showPassword, setShowPassword] = useState(false);
-	const [username, setUsername] = useState("");
-	const [password, setPassword] = useState("");
-	const [error, setError] = useState("");
-	const [loading, setLoading] = useState(false);
-
-	async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-
-		setError("");
-		setLoading(true);
-
-		try {
-			const data = await apiRequest<LoginResponse>(
-				"/api/auth/login/",
-				{
-					method: "POST",
-					auth: false,
-					body: JSON.stringify({
-						username,
-						password,
-					}),
-				},
-			);
-
-			clearSession();
-			setTokens(data.access, data.refresh);
-
-			const user = await apiRequest<{
-				id: number;
-				username: string;
-				role: {
-					id: number;
-					libelle: string;
-				};
-				must_change_password: boolean;
-			}>("/api/auth/me/");
-
-			router.push(pageAccueil(user.role?.libelle ?? null, user.must_change_password));
-		} catch (err) {
-			setError(
-				err instanceof Error
-					? err.message
-					: "Identifiants incorrects.",
-			);
-		} finally {
-			setLoading(false);
-		}
-	}
-
+/**
+ * Connexion. `?raison=` affiche l'invitation à se (re)connecter (session expirée, non connecté,
+ * déconnexion) ; `?suite=` est la page à retrouver après connexion, si le rôle y a droit.
+ */
+export default async function LoginPage({
+	searchParams,
+}: {
+	searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+	const { raison, suite } = await searchParams;
 	return (
-		<div className="login-page">
-			<form className="login-card" onSubmit={handleSubmit}>
-				<div className="logo-box">Fish Farm Anosy</div>
-
-				<h1>Bonjour !</h1>
-
-				<p>
-					Connectez-vous à votre espace de pilotage.
-				</p>
-
-				<label>
-					Username
-					<input
-						type="text"
-						placeholder="Votre nom d'utilisateur"
-						value={username}
-						onChange={(event) =>
-							setUsername(event.target.value)
-						}
-						required
-					/>
-				</label>
-
-				<label>
-					Mot de passe
-
-					<span className="password-field">
-						<input
-							type={
-								showPassword
-									? "text"
-									: "password"
-							}
-							placeholder="••••••••"
-							value={password}
-							onChange={(event) =>
-								setPassword(event.target.value)
-							}
-							required
-						/>
-
-						<button
-							type="button"
-							className="password-toggle"
-							aria-label={
-								showPassword
-									? "Masquer le mot de passe"
-									: "Afficher le mot de passe"
-							}
-							onClick={() =>
-								setShowPassword(
-									(visible) => !visible,
-								)
-							}
-						>
-							{showPassword
-								? "Masquer"
-								: "Afficher"}
-						</button>
-					</span>
-				</label>
-
-				{error && (
-					<p className="login-error">
-						{error}
-					</p>
-				)}
-
-				<button
-					className="button button-primary"
-					type="submit"
-					disabled={loading}
-				>
-					{loading
-						? "Connexion..."
-						: "Se connecter"}
-				</button>
-			</form>
-		</div>
+		<ConnexionForm
+			raison={typeof raison === "string" ? raison : undefined}
+			suite={typeof suite === "string" ? suite : undefined}
+		/>
 	);
 }

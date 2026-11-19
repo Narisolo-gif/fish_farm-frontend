@@ -1,5 +1,6 @@
 import { toApiError } from "./apiErrors";
 import { clearSession, getAccessToken, getRefreshToken, setTokens } from "./session";
+import { urlConnexion } from "./connexion";
 
 export { ApiError, type ApiFieldErrors } from "./apiErrors";
 
@@ -82,8 +83,7 @@ function finDeSession(): void {
 	clearSession();
 	if (typeof window !== "undefined") {
 		// Hors composant React (pas de routeur) ; un rechargement complet vide aussi l'état en mémoire.
-		// eslint-disable-next-line @next/next/no-location-assign-relative-destination
-		window.location.assign("/login");
+		window.location.assign(urlConnexion("session-expiree", window.location.pathname));
 	}
 }
 

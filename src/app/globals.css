@@ -2939,3 +2939,37 @@ tr:last-child td {
     padding-bottom: 18px;
     border-bottom: 1px solid var(--line)
 }
+
+/* Page de connexion : invitation à se (re)connecter. */
+.login-invitation {
+    margin: 0;
+    padding: 10px 12px;
+    border-left: 4px solid var(--amber);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 13px
+}
+
+/* Mot de passe temporaire, affiché une seule fois. */
+.mot-de-passe-temporaire {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--teal);
+    background: var(--surface)
+}
+
+.mot-de-passe-temporaire p {
+    margin: 0
+}
+
+.mot-de-passe-temporaire code {
+    padding: 2px 8px;
+    border: 1px dashed var(--teal);
+    background: var(--paper);
+    font-size: 15px;
+    user-select: all
+}
