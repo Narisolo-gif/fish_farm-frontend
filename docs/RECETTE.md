@@ -272,6 +272,34 @@ Cas limites :
 - filtre par type et recherche (référence, remarques) ;
 - date de création dans le futur : bloquée par le champ.
 
+## Connexion et session (`/`, `/login`)
+
+| Situation | Attendu |
+|---|---|
+| Ouvrir l'adresse de l'application (`/`) sans session | page de connexion, sans message |
+| Ouvrir `/` avec une session valide | départ direct vers l'accueil du rôle (Utilisateurs pour A et G, Production pour D et E) |
+| Ouvrir une page (ex. `/production/lots/12`) sans être connecté | connexion avec « Veuillez vous connecter pour accéder à l'application. » ; après connexion, retour à `/production/lots/12` si le rôle y a droit, sinon accueil du rôle |
+| Session expirée pendant le travail (refresh refusé) | connexion avec « Votre session a expiré. Veuillez vous reconnecter. » ; retour à la page en cours après reconnexion |
+| « Déconnexion » | connexion avec « Vous êtes déconnecté. » |
+| Mauvais identifiants | « Nom d'utilisateur ou mot de passe incorrect. » |
+| Mot de passe à changer | après connexion, toujours `/change-password` |
+
+Pour simuler une session expirée : supprimer `access_token` et `refresh_token` du stockage local du navigateur (outils de développement), puis agir sur la page.
+
+## Comptes (`/utilisateurs`, `/utilisateurs/new`)
+
+| Rôle | Visible | Masqué | Parcours nominal | Refus attendus |
+|---|---|---|---|---|
+| A | « + Ajouter un utilisateur », « Modifier », « Désactiver / Activer », « Réinitialiser le mot de passe » sur tous les comptes ; rôle Administrateur proposé | — | Créer un compte → mot de passe temporaire affiché une fois ; changer le rôle d'un compte ; réinitialiser → nouveau mot de passe affiché | — |
+| G | mêmes actions sur les comptes non Administrateur | actions sur les comptes Administrateur (« — »), rôle Administrateur dans les listes | Créer un Employé ; passer un Employé en Directeur ; désactiver un compte | 403 si forcé (rôle Administrateur ou compte Administrateur) |
+| D | liste des comptes | toutes les actions, « + Ajouter » | Lecture seule | `/utilisateurs/new` tapé à la main : refus |
+| E | — | lien, écran | — | `/utilisateurs` tapé à la main : refus |
+
+Cas limites :
+- son propre compte : « Désactiver » grisé, statut figé dans « Modifier » ;
+- nom d'utilisateur déjà pris : message sous « Nom d'utilisateur » ;
+- après un changement de rôle, la colonne Rôle se met à jour (avant, le rôle n'était pas envoyé au bon champ et restait inchangé).
+
 ## À automatiser plus tard (Playwright)
 
 Phase suivante, rien n'est installé pour l'instant. Un parcours par rôle sur la base `seed_grossissement` :
