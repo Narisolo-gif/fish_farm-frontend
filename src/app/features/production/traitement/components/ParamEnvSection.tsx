@@ -1,14 +1,8 @@
 "use client";
 
 import { EnvironmentalParametersSection } from "@/app/features/production/shared/environnement/components/EnvironmentalParametersSection";
-import type { EnvironmentalBasin } from "@/app/features/production/shared/environnement/types/environment.types";
 
-export function ParamEnvSection({
-	basinCategory = "TRAITEMENT",
-}: {
-	basinCategory?: EnvironmentalBasin["categorie"];
-}) {
-	return (
-		<EnvironmentalParametersSection basinCategory={basinCategory} />
-	);
+/** Paramètres environnementaux d'une fiche : seulement le bassin de l'opération (`null` tant qu'il n'est pas chargé). */
+export function ParamEnvSection({ basinId }: { basinId: number | null }) {
+	return <EnvironmentalParametersSection basinId={basinId} />;
 }

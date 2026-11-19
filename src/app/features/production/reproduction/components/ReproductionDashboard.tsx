@@ -270,7 +270,6 @@ export function ReproductionDashboard() {
 
 					<EnvironmentalParametersSection
 						className="reproduction-section"
-						basinCategory="REPRODUCTION"
 						basinId={selectedBasinId}
 					/>
 

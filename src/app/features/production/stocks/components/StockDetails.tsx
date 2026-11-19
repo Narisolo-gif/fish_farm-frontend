@@ -145,7 +145,7 @@ export function StockDetail({ lotStockageId }: { lotStockageId: string }) {
             )}
             {visitedSections.includes("environnement") && (
                 <div hidden={activeSection !== "environnement"}>
-                    <ParamEnvSection basinCategory="STOCKS" />
+                    <ParamEnvSection basinId={stock?.id_bassin ?? null} />
                 </div>
             )}
             {visitedSections.includes("historique-sortie") && (

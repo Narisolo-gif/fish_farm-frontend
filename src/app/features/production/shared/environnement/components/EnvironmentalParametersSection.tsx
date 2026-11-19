@@ -6,12 +6,13 @@ import { Pagination } from "@/components/Pagination";
 import { usePagination } from "@/app/hooks/usePagination";
 import { ApiError } from "@/lib/apiErrors";
 import { useCan } from "@/lib/currentUser";
+import { todayIso } from "@/lib/formatters";
 import { EnvironnementParametersForm } from "@/app/features/production/shared/environnement/components/EnvironnementParametersForm";
 import { EnvironmentalParametersTable } from "@/app/features/production/shared/environnement/components/EnvironmentalParametersTable";
+import { historiqueMesures } from "@/app/features/production/shared/environnement/environnement.logic";
 import {
 	creerMesure,
 	getBassinsEnvironnement,
-	getDernieresMesures,
 	getMesures,
 	modifierMesure,
 	supprimerMesure,
@@ -22,7 +23,7 @@ import type {
 	EnvironmentalMeasurementInput,
 } from "@/app/features/production/shared/environnement/types/environment.types";
 
-const measurementsPerPage = 5;
+const measurementsPerPage = 10;
 
 function messageErreur(error: unknown, defaut: string) {
 	if (error instanceof ApiError) {
@@ -33,31 +34,33 @@ function messageErreur(error: unknown, defaut: string) {
 }
 
 /**
- * Section des paramètres environnementaux.
+ * Paramètres environnementaux, en deux modes :
  *
- * - Sans `basinId` : filtre interne par bassin (comportement historique).
- * - Avec `basinId` : le bassin est imposé par la page parente (`null` = aucun bassin),
- *   le filtre par bassin est remplacé par un filtre par date de prélèvement.
+ * - **Bassin imposé** (`basinId` fourni, fiches de lot et reproduction) : seulement les mesures
+ *   du bassin de l'opération (`null` = aucun bassin), filtre par date.
+ * - **Historique global** (`basinId` absent, page `/environnement`) : toutes les mesures,
+ *   filtres par bassin et par date.
  *
- * Droits (matrice `environnement`) : lecture pour tous ; saisie A, D, E ;
+ * Droits (matrice `environnement`) : lecture pour tous ; saisie A, D, E (si `saisie`) ;
  * modification et suppression A, D.
  */
 export function EnvironmentalParametersSection({
 	className = "ecloserie-section",
-	basinCategory,
 	basinId,
+	saisie = true,
 	initialFormOpen = false,
 	onCancel,
 }: {
 	className?: string;
-	basinCategory?: EnvironmentalBasin["categorie"];
 	basinId?: number | null;
+	/** Bouton de saisie proposé (masqué sur l'historique global). */
+	saisie?: boolean;
 	initialFormOpen?: boolean;
 	onCancel?: () => void;
 }) {
 	const isBasinControlled = basinId !== undefined;
 	const dateFilterId = useId();
-	const peutSaisir = useCan("environnement", "create");
+	const peutSaisir = useCan("environnement", "create") && saisie;
 	const peutModifier = useCan("environnement", "partial_update");
 	const peutSupprimer = useCan("environnement", "destroy");
 
@@ -86,13 +89,16 @@ export function EnvironmentalParametersSection({
 		setEdition(null);
 	}
 
-	const activeBasins = useMemo(
-		() => basins.filter((basin) => basin.statut === "ACTIF" && (!basinCategory || basin.categorie === basinCategory)),
-		[basinCategory, basins],
-	);
+	// Saisie : seulement sur un bassin actif ; le bassin de l'opération quand il est imposé.
 	const formBasins = useMemo(
-		() => (isBasinControlled ? activeBasins.filter((basin) => basin.id === basinId) : activeBasins),
-		[activeBasins, basinId, isBasinControlled],
+		() =>
+			basins.filter(
+				(basin) =>
+					basin.statut === "ACTIF" &&
+					(!isBasinControlled || basin.id === basinId) &&
+					(isBasinControlled || selectedBasinId === "all" || String(basin.id) === selectedBasinId),
+			),
+		[basinId, basins, isBasinControlled, selectedBasinId],
 	);
 
 	useEffect(() => {
@@ -109,6 +115,8 @@ export function EnvironmentalParametersSection({
 		};
 	}, []);
 
+	const bassinAffiche = isBasinControlled ? basinId : selectedBasinId === "all" ? undefined : Number(selectedBasinId);
+
 	useEffect(() => {
 		let isActive = true;
 
@@ -119,30 +127,11 @@ export function EnvironmentalParametersSection({
 				setIsLoadingMeasurements(false);
 				return;
 			}
-
 			setIsLoadingMeasurements(true);
 			setMeasurementsError("");
-
 			try {
-				const results = isBasinControlled
-					? await getMesures({ bassin: basinId })
-					: selectedBasinId === "all"
-						? await getDernieresMesures()
-						: await getMesures({ bassin: Number(selectedBasinId) });
-
-				if (!isActive) return;
-
-				if (isBasinControlled) {
-					setMeasurements(
-						[...results].sort((first, second) => second.date_heure_prelevement.localeCompare(first.date_heure_prelevement)),
-					);
-					return;
-				}
-
-				const filteredResults = basinCategory
-					? results.filter((measurement) => activeBasins.some((basin) => basin.id === measurement.bassin))
-					: results;
-				setMeasurements(selectedBasinId === "all" ? filteredResults : filteredResults.slice(0, 1));
+				const results = await getMesures({ bassin: bassinAffiche });
+				if (isActive) setMeasurements(results);
 			} catch (loadError) {
 				if (isActive) {
 					setMeasurements([]);
@@ -154,16 +143,12 @@ export function EnvironmentalParametersSection({
 		}
 
 		void Promise.resolve().then(loadMeasurements);
-
 		return () => {
 			isActive = false;
 		};
-	}, [activeBasins, basinCategory, basinId, isBasinControlled, reloadVersion, selectedBasinId]);
+	}, [bassinAffiche, basinId, isBasinControlled, reloadVersion]);
 
-	const displayedMeasurements =
-		isBasinControlled && selectedDate
-			? measurements.filter((measurement) => getLocalDate(measurement.date_heure_prelevement) === selectedDate)
-			: measurements;
+	const displayedMeasurements = historiqueMesures(measurements, selectedDate);
 	const { items: visibleMeasurements, currentPage, totalPages, goToPage, startItem, endItem } = usePagination(
 		displayedMeasurements,
 		measurementsPerPage,
@@ -178,13 +163,11 @@ export function EnvironmentalParametersSection({
 		setIsSubmitting(true);
 		setSubmitError("");
 		setSuccessMessage("");
-
 		try {
 			if (edition) {
 				await modifierMesure(edition.id, measurement);
 			} else {
 				await creerMesure(measurement);
-				if (!isBasinControlled) setSelectedBasinId(String(measurement.bassin));
 			}
 			fermerFormulaire();
 			setReloadVersion((version) => version + 1);
@@ -202,24 +185,24 @@ export function EnvironmentalParametersSection({
 		setSubmitError("");
 		try {
 			await supprimerMesure(suppression.id);
-			setSuppression(null);
 			setReloadVersion((version) => version + 1);
 			setSuccessMessage("Le prélèvement a été supprimé.");
 		} catch (deleteError) {
 			setSubmitError(messageErreur(deleteError, "Impossible de supprimer le prélèvement."));
-			setSuppression(null);
 		} finally {
+			setSuppression(null);
 			setIsSubmitting(false);
 		}
 	}
 
 	const canAddMeasurement = formBasins.length > 0;
 	const formulaireOuvert = isFormOpen || edition !== null;
+	const nombre = displayedMeasurements.length;
 
 	return (
 		<section id="environment" className={className} aria-label="Paramètres environnementaux">
 			<SectionHeading
-				title="Paramètres environnementaux"
+				title={isBasinControlled ? "Paramètres environnementaux du bassin" : "Paramètres environnementaux"}
 				action={
 					peutSaisir ? (
 						<button
@@ -234,7 +217,7 @@ export function EnvironmentalParametersSection({
 								else setIsFormOpen(true);
 							}}
 						>
-							{formulaireOuvert ? "Annuler" : "Mise à jour paramètre"}
+							{formulaireOuvert ? "Annuler" : "+ Nouveau prélèvement"}
 						</button>
 					) : undefined
 				}
@@ -246,44 +229,50 @@ export function EnvironmentalParametersSection({
 			{successMessage && <p className="form-success" role="status">{successMessage}</p>}
 
 			<div className="list-content">
-				{isBasinControlled ? (
-					<div className="list-toolbar">
-						<div className="date-filter">
-							<label htmlFor={dateFilterId}>Date du prélèvement</label>
-							<input
-								id={dateFilterId}
-								type="date"
-								value={selectedDate}
-								max={getLocalDate(new Date().toISOString())}
-								onChange={(event) => setSelectedDate(event.target.value)}
-								disabled={basinId === null}
-							/>
-							{selectedDate && (
-								<button className="filter-clear" type="button" onClick={() => setSelectedDate("")} aria-label="Effacer le filtre de date">
-									Effacer
-								</button>
-							)}
-						</div>
-						<span className="list-result-count" aria-live="polite">
-							{displayedMeasurements.length} relevé{displayedMeasurements.length > 1 ? "s" : ""}
-							{selectedDate ? ` le ${new Date(`${selectedDate}T00:00:00`).toLocaleDateString("fr-FR")}` : ""}
-						</span>
-					</div>
-				) : (
-					<label className="reproduction-control environment-basin-filter">
-						<span>Filtrer par bassin</span>
-						<select
-							value={selectedBasinId}
-							onChange={(event) => setSelectedBasinId(event.target.value)}
-							disabled={activeBasins.length === 0}
-						>
-							<option value="all">Tous les bassins</option>
-							{activeBasins.map((basin) => (
-								<option key={basin.id} value={basin.id}>{basin.reference}</option>
-							))}
-						</select>
+				<div className="list-toolbar lots-toolbar">
+					{!isBasinControlled && (
+						<label className="journal-filter">
+							<span>Bassin</span>
+							<select
+								value={selectedBasinId}
+								onChange={(event) => {
+									setSelectedBasinId(event.target.value);
+									goToPage(1);
+								}}
+							>
+								<option value="all">Tous les bassins</option>
+								{basins.map((basin) => (
+									<option key={basin.id} value={basin.id}>
+										{basin.reference}
+										{basin.statut !== "ACTIF" ? " (inactif)" : ""}
+									</option>
+								))}
+							</select>
+						</label>
+					)}
+					<label className="journal-filter" htmlFor={dateFilterId}>
+						<span>Date du prélèvement</span>
+						<input
+							id={dateFilterId}
+							type="date"
+							value={selectedDate}
+							max={todayIso()}
+							onChange={(event) => {
+								setSelectedDate(event.target.value);
+								goToPage(1);
+							}}
+							disabled={isBasinControlled && basinId === null}
+						/>
 					</label>
-				)}
+					{selectedDate && (
+						<button className="filter-clear" type="button" onClick={() => setSelectedDate("")} aria-label="Effacer le filtre de date">
+							Effacer
+						</button>
+					)}
+					<span className="list-result-count" aria-live="polite">
+						{nombre} relevé{nombre > 1 ? "s" : ""}
+					</span>
+				</div>
 
 				{formulaireOuvert && (
 					<EnvironnementParametersForm
@@ -303,10 +292,10 @@ export function EnvironmentalParametersSection({
 
 				{isLoadingMeasurements ? (
 					<p className="list-empty-state" role="status">Chargement des relevés environnementaux...</p>
-				) : displayedMeasurements.length > 0 ? (
+				) : nombre > 0 ? (
 					<>
 						<EnvironmentalParametersTable
-							measurements={isBasinControlled ? visibleMeasurements : displayedMeasurements}
+							measurements={visibleMeasurements}
 							basins={basins}
 							onEdit={
 								peutModifier
@@ -320,22 +309,22 @@ export function EnvironmentalParametersSection({
 							}
 							onDelete={peutSupprimer ? (measurement) => setSuppression(measurement) : undefined}
 						/>
-						{isBasinControlled && (
-							<Pagination
-								currentPage={currentPage}
-								totalPages={totalPages}
-								totalItems={displayedMeasurements.length}
-								startItem={startItem}
-								endItem={endItem}
-								onPageChange={goToPage}
-							/>
-						)}
+						<Pagination
+							currentPage={currentPage}
+							totalPages={totalPages}
+							totalItems={nombre}
+							startItem={startItem}
+							endItem={endItem}
+							onPageChange={goToPage}
+						/>
 					</>
 				) : !measurementsError ? (
 					<p className="list-empty-state">
-						{isBasinControlled && selectedDate
-							? "Aucun prélèvement environnemental à cette date pour ce bassin."
-							: "Aucun prélèvement environnemental enregistré pour ce filtre."}
+						{isBasinControlled && basinId === null
+							? "Aucun bassin sélectionné."
+							: selectedDate
+								? "Aucun prélèvement à cette date."
+								: "Aucun prélèvement environnemental enregistré."}
 					</p>
 				) : null}
 			</div>
@@ -373,13 +362,4 @@ export function EnvironmentalParametersSection({
 			)}
 		</section>
 	);
-}
-
-function getLocalDate(isoDateTime: string) {
-	return new Intl.DateTimeFormat("en-CA", {
-		timeZone: "Indian/Antananarivo",
-		year: "numeric",
-		month: "2-digit",
-		day: "2-digit",
-	}).format(new Date(isoDateTime));
 }

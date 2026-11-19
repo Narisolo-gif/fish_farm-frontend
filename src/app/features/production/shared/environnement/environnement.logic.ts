@@ -30,3 +30,18 @@ export function optionsAvecValeur(options: number[], valeur: number | null): num
 	if (valeur === null || options.includes(valeur)) return options;
 	return [...options, valeur].sort((a, b) => a - b);
 }
+
+/** Jour `AAAA-MM-JJ` d'une date-heure, à l'heure de la ferme. */
+export function jourFerme(iso: string): string {
+	return versDateTimeLocale(iso).slice(0, 10);
+}
+
+/** Historique : du plus récent au plus ancien, limité au jour choisi (heure de la ferme) s'il y en a un. */
+export function historiqueMesures<M extends { id: number; date_heure_prelevement: string }>(mesures: M[], jour: string): M[] {
+	return mesures
+		.filter((mesure) => !jour || jourFerme(mesure.date_heure_prelevement) === jour)
+		.sort(
+			(a, b) =>
+				new Date(b.date_heure_prelevement).getTime() - new Date(a.date_heure_prelevement).getTime() || b.id - a.id,
+		);
+}
