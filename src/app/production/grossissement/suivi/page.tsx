@@ -1,5 +1,6 @@
-import { GrossissementDetail } from "@/app/features/production/grossissements/components/GrossissementDetail";
+import { GrossissementLotsList } from "@/app/features/production/grossissements/components/GrossissementLotsList";
 
-export default function GrossissementTrackingPage() {
-  return <GrossissementDetail />;
+/** Suivi : lots en cours de grossissement ; chaque ligne ouvre la fiche du lot. */
+export default function GrossissementSuiviPage() {
+	return <GrossissementLotsList statut="ACTIF" />;
 }

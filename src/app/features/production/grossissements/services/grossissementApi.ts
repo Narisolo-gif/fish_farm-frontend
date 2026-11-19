@@ -54,3 +54,8 @@ export function evacuer(id: number) {
 		body: JSON.stringify({}),
 	});
 }
+
+/** Suivi : lots en cours ; historique : lots clôturés. La page impose le statut, l'utilisateur filtre le reste. */
+export function filtresLots(statut: "ACTIF" | "CLOTURE", saisie: FiltresLots): FiltresLots {
+	return { ...saisie, statut };
+}
