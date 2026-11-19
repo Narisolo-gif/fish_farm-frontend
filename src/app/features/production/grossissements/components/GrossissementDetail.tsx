@@ -158,7 +158,11 @@ export function GrossissementDetail({ grossissementId }: { grossissementId?: str
       )}
       {visitedSections.includes("dashboard") && (
         <div hidden={activeSection !== "dashboard"}>
-          <GrossissementDashboard />
+          {lot ? (
+            <GrossissementDashboard lot={lot} />
+          ) : isLoadingLot ? (
+            <p className="treatment-section-loading" role="status">Chargement du dashboard...</p>
+          ) : null}
         </div>
       )}
     </div>

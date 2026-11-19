@@ -2693,3 +2693,84 @@ tr:last-child td {
         margin-left: 0
     }
 }
+
+/* Onglet Dashboard du grossissement : suivi de cycle (CONTEXTE_PHASE4_PAGE_SUIVI.md § 6). */
+.suivi-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0
+}
+
+.suivi-charts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px
+}
+
+.suivi-chart {
+    height: 160px
+}
+
+.suivi-chart-title {
+    margin: 0 0 10px;
+    font-size: 14px
+}
+
+.suivi-chart-title small {
+    color: var(--muted);
+    font-weight: 400
+}
+
+.suivi-chart-point {
+    fill: var(--surface);
+    stroke: var(--teal);
+    stroke-width: 2
+}
+
+.suivi-chart-point.is-last {
+    fill: var(--teal)
+}
+
+.suivi-chart-seuil {
+    stroke: var(--amber);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4
+}
+
+.suivi-chart-legend {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 11px
+}
+
+.suivi-legend-line {
+    display: inline-block;
+    width: 14px;
+    height: 3px;
+    background: var(--teal);
+    vertical-align: middle
+}
+
+.suivi-bandeau {
+    padding: 10px 14px;
+    border-left: 4px solid var(--amber);
+    background: var(--surface)
+}
+
+@media (max-width: 1200px) {
+    .suivi-charts,
+    .suivi-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+}
+
+@media (max-width: 620px) {
+    .suivi-charts,
+    .suivi-stats {
+        grid-template-columns: minmax(0, 1fr)
+    }
+}
+
+.suivi-chart-legend .grossissement-legend-swatch {
+    display: inline-block;
+    vertical-align: middle
+}

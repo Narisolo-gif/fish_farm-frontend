@@ -85,3 +85,87 @@ export type ApercuClotureLot = {
 	cloturable: boolean;
 	raison_refus: string | null;
 };
+
+/** Ligne de `historique-clotures/` : durée, taux de survie et écart de poids calculés par le backend. */
+export type HistoriqueCloture = {
+	id: number;
+	code: string;
+	espece: string;
+	id_bassin: number;
+	reference_bassin: string;
+	date_entree: string;
+	date_cloture: string;
+	duree_cycle_jours: number;
+	effectif_initial: number;
+	effectif_final: number | null;
+	taux_survie: string | null;
+	poids_moyen_initial: string | null;
+	poids_moyen_final: string | null;
+	ecart_poids_pourcentage: string | null;
+	evacue: boolean;
+	evacue_le: string | null;
+};
+
+/** Point de `series` du suivi : une pesée valide. */
+export type PointSuivi = {
+	pesee_id: number;
+	date: string;
+	jour_de_cycle: number;
+	poids_moyen: number | null;
+	effectif_vivant: number | null;
+	gmq_periode: number | null;
+	gmq_cumule: number | null;
+	ic_periode: number | null;
+	ic_cumule: number | null;
+	biomasse_kg: number | null;
+	provende_periode_kg: number | null;
+};
+
+export type AlerteSuivi = { code: string; niveau: "attention" | "info" | string; message: string };
+
+/** Contrat de `lots-grossissement/{id}/suivi/` (CONTEXTE_PHASE4_PAGE_SUIVI.md § 4) : toutes les clés présentes. */
+export type SuiviLot = {
+	lot: {
+		id: number;
+		code: string;
+		espece: string;
+		reference_bassin: string;
+		statut: string;
+		date_entree: string;
+		jour_de_cycle: number | null;
+		effectif_initial: number;
+		poids_moyen_initial: number | null;
+		effectif_vivant_actuel: number | null;
+		evacuation_requise: boolean;
+	};
+	nombre_pesees: number;
+	dernieres_valeurs: {
+		date_pesee: string;
+		jour_de_cycle: number;
+		effectif_vivant: number | null;
+		poids_moyen: number | null;
+		biomasse_kg: number | null;
+		gmq_periode: number | null;
+		gmq_cumule: number | null;
+		ic_periode: number | null;
+		ic_cumule: number | null;
+		provende_periode_kg: number | null;
+	} | null;
+	point_initial: { date: string; jour_de_cycle: number; poids_moyen: number | null; biomasse_kg: number | null };
+	series: PointSuivi[];
+	calendrier: {
+		prochaine_pesee: {
+			numero: number;
+			jour_cible: number;
+			date_prevue: string;
+			jours_restants: number;
+			en_retard: boolean;
+			jours_de_retard: number;
+		} | null;
+		pesees_prevues: { numero: number; jour_cible: number; date_prevue: string }[];
+	};
+	seuil: { poids_vente_g: number | null; atteint: boolean; fin_cycle_possible: boolean; date_premiere_pesee_au_seuil: string | null };
+	alertes: AlerteSuivi[];
+	parametres_environnementaux: Record<string, number | string | null> | null;
+	autres_lots_du_bassin: { id: number; code: string; espece: string }[];
+};

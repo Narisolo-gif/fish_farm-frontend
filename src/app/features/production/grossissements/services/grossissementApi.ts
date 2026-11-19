@@ -2,7 +2,9 @@ import { apiRequest } from "@/lib/apiClient";
 import { listResults } from "@/lib/formatters";
 import type {
 	ApercuClotureLot,
+	HistoriqueCloture,
 	LotGrossissementRecord,
+	SuiviLot,
 } from "@/app/features/production/grossissements/types/grossissement.types";
 
 type ApiListResponse<T> = T[] | { results: T[] };
@@ -58,4 +60,16 @@ export function evacuer(id: number) {
 /** Suivi : lots en cours ; historique : lots clôturés. La page impose le statut, l'utilisateur filtre le reste. */
 export function filtresLots(statut: "ACTIF" | "CLOTURE", saisie: FiltresLots): FiltresLots {
 	return { ...saisie, statut };
+}
+
+/** Lots clôturés, du plus récent au plus ancien ; `date_min` et `date_max` portent sur la date de clôture. */
+export async function getHistoriqueClotures(filtres: Omit<FiltresLots, "statut"> = {}) {
+	return listResults(
+		await apiRequest<ApiListResponse<HistoriqueCloture>>(`${LOTS_GROSSISSEMENT}historique-clotures/${query(filtres)}`),
+	);
+}
+
+/** Suivi de cycle d'un lot (onglet Dashboard) : lu tel quel, aucun indicateur recalculé. */
+export function getSuivi(id: number) {
+	return apiRequest<SuiviLot>(`${LOTS_GROSSISSEMENT}${id}/suivi/`);
 }

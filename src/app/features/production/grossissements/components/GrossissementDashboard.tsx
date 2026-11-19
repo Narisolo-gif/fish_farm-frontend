@@ -1,111 +1,204 @@
 "use client";
 
-import { SectionHeading, StatCard } from "@/components/ui";
-import { DiscussionWidget } from "@/app/features/production/shared/dashboard-ui/components/DiscussionWidget";
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { StatCard } from "@/components/ui";
+import { formatDecimal } from "@/lib/formatters";
+import { CourbeSuivi } from "@/app/features/production/grossissements/components/CourbeSuivi";
+import { getSuivi } from "@/app/features/production/grossissements/services/grossissementApi";
+import { cartesSuivi, pointsCourbe } from "@/app/features/production/grossissements/suivi.logic";
+import type { LotGrossissementRecord, SuiviLot } from "@/app/features/production/grossissements/types/grossissement.types";
 
-export function GrossissementDashboard() {
-  return (
-    <section className="grossissement-dashboard" aria-label="Dashboard du grossissement">
-      <div className="grossissement-dashboard-overview">
-        <div className="stats-grid grossissement-dashboard-stats">
-          <StatCard label="GMQ moyen" value="— g/j" detail="Gain moyen quotidien" />
-          <StatCard label="Biomasse" value="— kg" detail="— individus" />
-          <StatCard label="ICA" value="—" detail="Indice de conversion alimentaire" />
-        </div>
-        <button
-          className="button button-ghost"
-          type="button"
-          disabled
-          title="L'export sera disponible avec les données du grossissement."
-        >
-          ↓ Exporter les données
-        </button>
-      </div>
+function formatDate(value: string | null | undefined) {
+	if (!value) return "—";
+	const [annee, mois, jour] = value.slice(0, 10).split("-");
+	return annee && mois && jour ? `${jour}/${mois}/${annee}` : value;
+}
 
-      <div className="grossissement-dashboard-chart-grid">
-        <section className="panel grossissement-chart-panel">
-          <SectionHeading title="GMQ" />
-          <svg className="grossissement-chart" viewBox="0 0 320 142" role="img" aria-label="Courbe statique du GMQ">
-            <g className="grossissement-chart-gridlines">
-              <line x1="28" x2="308" y1="25" y2="25" />
-              <line x1="28" x2="308" y1="66" y2="66" />
-              <line x1="28" x2="308" y1="107" y2="107" />
-            </g>
-            <polyline className="grossissement-chart-line" points="30,102 76,83 122,88 168,60 214,67 260,42 306,34" />
-            <text x="28" y="130">Début</text>
-            <text x="267" y="130">Aujourd'hui</text>
-          </svg>
-        </section>
+const MESURES_ENV: { cle: string; libelle: string; unite: string }[] = [
+	{ cle: "temperature_eau", libelle: "Température de l'eau", unite: "°C" },
+	{ cle: "temperature_air", libelle: "Température de l'air", unite: "°C" },
+	{ cle: "oxygene", libelle: "Oxygène", unite: "mg/L" },
+	{ cle: "ph", libelle: "pH", unite: "" },
+	{ cle: "nitrite", libelle: "Nitrite", unite: "mg/L" },
+	{ cle: "nitrate", libelle: "Nitrate", unite: "mg/L" },
+	{ cle: "ammoniac", libelle: "Ammoniac", unite: "mg/L" },
+];
 
-        <section className="panel grossissement-chart-panel">
-          <SectionHeading title="Biomasse par étape" />
-          <svg className="grossissement-chart" viewBox="0 0 320 142" role="img" aria-label="Histogramme statique de biomasse">
-            <g className="grossissement-chart-gridlines">
-              <line x1="22" x2="308" y1="107" y2="107" />
-              <line x1="22" x2="308" y1="66" y2="66" />
-              <line x1="22" x2="308" y1="25" y2="25" />
-            </g>
-            <rect className="grossissement-chart-bar" x="48" y="72" width="34" height="35" />
-            <rect className="grossissement-chart-bar is-secondary" x="112" y="55" width="34" height="52" />
-            <rect className="grossissement-chart-bar" x="176" y="39" width="34" height="68" />
-            <rect className="grossissement-chart-bar is-secondary" x="240" y="28" width="34" height="79" />
-            <text x="47" y="130">Étape 1</text>
-            <text x="237" y="130">Étape 4</text>
-          </svg>
-        </section>
+/**
+ * Onglet Dashboard : suivi de cycle du lot (`lots-grossissement/{id}/suivi/`,
+ * CONTEXTE_PHASE4_PAGE_SUIVI.md). Lecture seule, aucune valeur recalculée.
+ * Rechargé quand le lot change (pesée, correction, annulation, clôture, évacuation).
+ */
+export function GrossissementDashboard({ lot }: { lot: LotGrossissementRecord }) {
+	const [suivi, setSuivi] = useState<SuiviLot | null>(null);
+	const [isLoading, setIsLoading] = useState(true);
+	const [error, setError] = useState("");
 
-        <section className="panel grossissement-chart-panel">
-          <SectionHeading title="ICA" />
-          <svg className="grossissement-chart" viewBox="0 0 320 142" role="img" aria-label="Courbe statique de l'ICA">
-            <g className="grossissement-chart-gridlines">
-              <line x1="28" x2="308" y1="25" y2="25" />
-              <line x1="28" x2="308" y1="66" y2="66" />
-              <line x1="28" x2="308" y1="107" y2="107" />
-            </g>
-            <polyline className="grossissement-chart-line is-secondary" points="30,100 76,86 122,77 168,74 214,56 260,45 306,30" />
-            <text x="28" y="130">Début</text>
-            <text x="267" y="130">Aujourd'hui</text>
-          </svg>
-        </section>
-      </div>
+	// Clé de rechargement : ce qui change après une action sur le lot.
+	const version = `${lot.id}|${lot.date_derniere_pesee ?? ""}|${lot.poids_moyen_actuel ?? ""}|${lot.statut}|${lot.evacue_le ?? ""}`;
 
-      <div className="grossissement-dashboard-distribution">
-        <section className="panel grossissement-chart-panel">
-          <SectionHeading title="Distribution des poids" />
-          <svg className="grossissement-distribution-chart" viewBox="0 0 720 190" role="img" aria-label="Courbe statique de distribution des poids">
-            <g className="grossissement-chart-gridlines">
-              <line x1="24" x2="696" y1="150" y2="150" />
-              <line x1="24" x2="696" y1="105" y2="105" />
-              <line x1="24" x2="696" y1="60" y2="60" />
-            </g>
-            <path className="grossissement-distribution-line" d="M 30 148 C 180 148, 190 30, 358 28 C 526 30, 540 148, 690 148" />
-            <text x="25" y="178">Poids faible</text>
-            <text x="620" y="178">Poids élevé</text>
-          </svg>
-        </section>
+	const charger = useCallback(() => {
+		setIsLoading(true);
+		setError("");
+		getSuivi(lot.id)
+			.then(setSuivi)
+			.catch((loadError: unknown) => setError(loadError instanceof Error ? loadError.message : "Impossible de charger le suivi du lot."))
+			.finally(() => setIsLoading(false));
+	}, [lot.id]);
 
-        <section className="panel grossissement-chart-panel">
-          <SectionHeading title="Sexage" />
-          <div className="grossissement-sexage">
-            <svg viewBox="0 0 140 140" role="img" aria-label="Répartition du sexage non renseignée">
-              <circle className="grossissement-sexage-ring" cx="70" cy="70" r="48" />
-              <text x="70" y="74" textAnchor="middle">—</text>
-            </svg>
-            <ul className="grossissement-sexage-legend">
-              <li><span className="grossissement-legend-swatch" /> Mâle : —%</li>
-              <li><span className="grossissement-legend-swatch is-secondary" /> Femelle : —%</li>
-            </ul>
-          </div>
-        </section>
-      </div>
+	useEffect(() => {
+		void Promise.resolve().then(charger);
+	}, [charger, version]);
 
-      <p className="grossissement-dashboard-note">Courbes schématiques ; les mesures réelles ne sont pas encore renseignées.</p>
+	if (error) {
+		return (
+			<section className="grossissement-dashboard" aria-label="Dashboard du grossissement">
+				<p className="form-error" role="alert">{error}</p>
+				<button className="button button-ghost" type="button" onClick={charger}>Réessayer</button>
+			</section>
+		);
+	}
+	if (isLoading && !suivi) {
+		return <p className="treatment-section-loading" role="status">Chargement du suivi du lot...</p>;
+	}
+	if (!suivi) return null;
 
-      <DiscussionWidget
-        title="Discussion sur les poids moyens"
-        description="Posez vos questions sur une anomalie de poids ou l'évolution du lot."
-        placeholder="Écrire un message..."
-      />
-    </section>
-  );
+	const cloture = suivi.lot.statut === "CLOTURE";
+	const prochaine = suivi.calendrier.prochaine_pesee;
+	const env = suivi.parametres_environnementaux;
+
+	return (
+		<section className="grossissement-dashboard" aria-label="Dashboard du grossissement">
+			{cloture && (
+				<p className="helper-text suivi-bandeau" role="status">
+					Cycle clôturé : les valeurs restent consultables.
+					{suivi.lot.evacuation_requise && " Bassin non évacué : l'action « Évacuer le bassin » est en haut de la fiche."}
+				</p>
+			)}
+			{suivi.alertes.map((alerte) => (
+				<p key={alerte.code} className={alerte.niveau === "attention" ? "form-error" : "form-success"} role="status">
+					{alerte.niveau === "attention" ? "⚠ " : "ℹ "}
+					{alerte.message}
+				</p>
+			))}
+
+			<div className="stats-grid suivi-stats">
+				{cartesSuivi(suivi).map((carte) => (
+					<StatCard
+						key={carte.cle}
+						label={carte.libelle}
+						value={carte.valeur === null ? "—" : `${formatDecimal(carte.valeur)}${carte.unite ? ` ${carte.unite}` : ""}`}
+						detail={
+							carte.secondaire === null
+								? carte.nature
+								: carte.cle === "biomasse"
+									? `${carte.secondaire.toLocaleString("fr-FR")} ${carte.libelleSecondaire} · ${carte.nature}`
+									: carte.cle === "poids_moyen"
+										? `jour ${carte.secondaire} · ${carte.nature}`
+										: `${formatDecimal(carte.secondaire)} ${carte.libelleSecondaire}`
+						}
+					/>
+				))}
+			</div>
+
+			<dl className="treatment-meta">
+				<div>
+					<dt>Jour de cycle</dt>
+					<dd>{suivi.lot.jour_de_cycle ?? "—"}</dd>
+				</div>
+				<div>
+					<dt>Effectif vivant</dt>
+					<dd>{suivi.lot.effectif_vivant_actuel?.toLocaleString("fr-FR") ?? "—"}</dd>
+				</div>
+				{!cloture && (
+					<div>
+						<dt>Prochaine pesée</dt>
+						<dd>
+							{prochaine ? `n° ${prochaine.numero}, le ${formatDate(prochaine.date_prevue)} (J${prochaine.jour_cible})` : "—"}{" "}
+							{prochaine?.en_retard && <span className="badge badge-amber">{prochaine.jours_de_retard} j de retard</span>}
+						</dd>
+					</div>
+				)}
+				<div>
+					<dt>Seuil de vente</dt>
+					<dd>
+						{suivi.seuil.poids_vente_g === null ? "—" : `${formatDecimal(suivi.seuil.poids_vente_g, 0)} g`}{" "}
+						{suivi.seuil.fin_cycle_possible && <span className="badge badge-green">Fin de cycle possible</span>}
+					</dd>
+				</div>
+			</dl>
+
+			{suivi.nombre_pesees === 0 && (
+				<p className="list-empty-state">
+					Aucune pesée enregistrée.{prochaine ? ` Première pesée prévue le ${formatDate(prochaine.date_prevue)}.` : ""}
+				</p>
+			)}
+
+			<div className="suivi-charts">
+				<CourbeSuivi
+					titre="Poids moyen"
+					unite="g"
+					nature="mesuré sur échantillon"
+					ligne={pointsCourbe(suivi, "poids_moyen", { avecInitial: true })}
+					seuil={suivi.seuil.poids_vente_g}
+				/>
+				<CourbeSuivi
+					titre="Biomasse"
+					unite="kg"
+					nature="estimée"
+					ligne={pointsCourbe(suivi, "biomasse_kg", { avecInitial: true })}
+				/>
+				<CourbeSuivi
+					titre="GMQ"
+					unite="g/j"
+					nature="calculé"
+					barres={pointsCourbe(suivi, "gmq_periode", { avecInitial: false })}
+					ligne={pointsCourbe(suivi, "gmq_cumule", { avecInitial: false })}
+				/>
+				<CourbeSuivi
+					titre="ICA"
+					unite=""
+					nature="calculé"
+					barres={pointsCourbe(suivi, "ic_periode", { avecInitial: false })}
+					ligne={pointsCourbe(suivi, "ic_cumule", { avecInitial: false })}
+				/>
+			</div>
+
+			<section className="panel grossissement-chart-panel" aria-label="Derniers paramètres environnementaux">
+				<h3 className="suivi-chart-title">
+					Derniers paramètres environnementaux{" "}
+					{env?.date_heure_prelevement && <small>({formatDate(String(env.date_heure_prelevement))})</small>}
+				</h3>
+				{env ? (
+					<dl className="treatment-meta">
+						{MESURES_ENV.map(({ cle, libelle, unite }) => (
+							<div key={cle}>
+								<dt>{libelle}</dt>
+								<dd>{env[cle] === null || env[cle] === undefined ? "—" : `${formatDecimal(env[cle] as number)}${unite ? ` ${unite}` : ""}`}</dd>
+							</div>
+						))}
+					</dl>
+				) : (
+					<p className="list-empty-state">Aucun prélèvement pour ce bassin.</p>
+				)}
+			</section>
+
+			{suivi.autres_lots_du_bassin.length > 0 && (
+				<p className="helper-text">
+					Autre(s) lot(s) en cours dans ce bassin :{" "}
+					{suivi.autres_lots_du_bassin.map((autre, index) => (
+						<span key={autre.id}>
+							{index > 0 && ", "}
+							<Link href={`/production/grossissement/${autre.id}`}>{autre.code}</Link>
+						</span>
+					))}
+				</p>
+			)}
+
+			<p className="grossissement-dashboard-note">
+				À venir : homogénéité des poids (courbe de Gauss), sexage et échanges avec l&apos;assistant IA.
+			</p>
+		</section>
+	);
 }
