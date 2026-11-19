@@ -243,6 +243,21 @@ Cas limites :
 - « Annuler » dans la boîte de suppression : rien n'est supprimé ;
 - double clic sur « Enregistrer » ou « Supprimer » : bouton désactivé pendant l'envoi.
 
+## Bassins et hapas (`/bassins`, `/bassins/new`, `/bassins/[id]`, guide § 3)
+
+| Rôle | Visible | Masqué | Parcours nominal | Refus attendus |
+|---|---|---|---|---|
+| A | « + Nouveau bassin », « Modifier », « Désactiver / Réactiver le bassin », ajout et (dés)activation des hapas | — | Comme D | — |
+| D | idem A | — | Créer un bassin Stocks avec deux hapas → fiche du bassin ; onglet Hapas : ajouter un hapa, en désactiver un ; « Modifier » la capacité ; « Désactiver le bassin » → confirmation → bassin et hapas inactifs | 400 sous le champ : référence déjà utilisée, nom de hapa en double dans le bassin |
+| G | liste (filtres catégorie, statut), fiches, onglets | toutes les actions d'écriture | Lecture seule | `/bassins/new` tapé à la main : refus |
+| E | idem G | idem G | Lecture seule | idem G |
+
+Cas limites :
+- catégorie Écloserie ou Grossissement : pas de section hapas dans le formulaire, pas d'onglet Hapas sur la fiche ;
+- capacité d'un hapa laissée vide : hapa créé sans capacité ;
+- bassin inactif : pas d'ajout de hapa, pas de réactivation de hapa avant d'avoir réactivé le bassin ; journal de mortalité en lecture seule ;
+- double clic sur « Enregistrer le bassin » : bouton désactivé pendant l'envoi.
+
 ## À automatiser plus tard (Playwright)
 
 Phase suivante, rien n'est installé pour l'instant. Un parcours par rôle sur la base `seed_grossissement` :
