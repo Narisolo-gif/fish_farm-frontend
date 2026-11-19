@@ -3,8 +3,18 @@
 import { type FormEvent, useState } from "react";
 import type {
   EnvironmentalBasin,
+  EnvironmentalMeasurement,
   EnvironmentalMeasurementInput,
 } from "@/app/features/production/shared/environnement/types/environment.types";
+import {
+  depuisDateTimeLocale,
+  optionsAvecValeur,
+  versDateTimeLocale,
+} from "@/app/features/production/shared/environnement/environnement.logic";
+
+function nombreOuNull(valeur: number | string | undefined) {
+  return valeur === undefined || valeur === "" ? null : Number(valeur);
+}
 
 const phOptions = [6.2, 6.8, 7.2, 7.6, 7.8, 8.1];
 const nitrateOptions = [0, 10, 20, 25, 50, 100, 250];
@@ -14,25 +24,28 @@ const ammoniaOptions = [0, 0.5, 1, 3, 5, 10];
 export function EnvironnementParametersForm({
   basins,
   initialBasinId,
+  mesure,
   isSubmitting,
   onCancel,
   onSubmit,
 }: {
   basins: EnvironmentalBasin[];
   initialBasinId: string;
+  /** Mesure à modifier (A, D) : formulaire prérempli, bassin figé. */
+  mesure?: EnvironmentalMeasurement | null;
   isSubmitting: boolean;
   onCancel: () => void;
   onSubmit: (measurement: EnvironmentalMeasurementInput) => void;
 }) {
-  const [sampledAt, setSampledAt] = useState("");
-  const [basin, setBasin] = useState(initialBasinId === "all" ? "" : initialBasinId);
-  const [oxygenRate, setOxygenRate] = useState("");
-  const [airTemperature, setAirTemperature] = useState("");
-  const [waterTemperature, setWaterTemperature] = useState("");
-  const [ph, setPh] = useState<number | null>(null);
-  const [nitrate, setNitrate] = useState<number | null>(null);
-  const [nitrite, setNitrite] = useState<number | null>(null);
-  const [ammonia, setAmmonia] = useState<number | null>(null);
+  const [sampledAt, setSampledAt] = useState(mesure ? versDateTimeLocale(mesure.date_heure_prelevement) : "");
+  const [basin, setBasin] = useState(mesure ? String(mesure.bassin) : initialBasinId === "all" ? "" : initialBasinId);
+  const [oxygenRate, setOxygenRate] = useState(mesure ? String(Number(mesure.oxygene)) : "");
+  const [airTemperature, setAirTemperature] = useState(mesure ? String(Number(mesure.temperature_air)) : "");
+  const [waterTemperature, setWaterTemperature] = useState(mesure ? String(Number(mesure.temperature_eau)) : "");
+  const [ph, setPh] = useState<number | null>(nombreOuNull(mesure?.ph));
+  const [nitrate, setNitrate] = useState<number | null>(nombreOuNull(mesure?.nitrate));
+  const [nitrite, setNitrite] = useState<number | null>(nombreOuNull(mesure?.nitrite));
+  const [ammonia, setAmmonia] = useState<number | null>(nombreOuNull(mesure?.ammoniac));
   const [measurementError, setMeasurementError] = useState("");
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -45,7 +58,7 @@ export function EnvironnementParametersForm({
     setMeasurementError("");
     onSubmit({
       bassin: Number(basin),
-      date_heure_prelevement: new Date(sampledAt).toISOString(),
+      date_heure_prelevement: depuisDateTimeLocale(sampledAt),
       oxygene: Number(oxygenRate),
       temperature_air: Number(airTemperature),
       temperature_eau: Number(waterTemperature),
@@ -74,7 +87,7 @@ export function EnvironnementParametersForm({
             value={basin}
             onChange={(event) => setBasin(event.target.value)}
             required
-            disabled={basins.length === 0}
+            disabled={basins.length === 0 || Boolean(mesure)}
           >
             <option value="" disabled>Sélectionner un bassin</option>
             {basins.map((item) => (
@@ -118,10 +131,10 @@ export function EnvironnementParametersForm({
       </div>
 
       <div className="environment-measurement-groups">
-        <MeasurementCheckboxGroup label="pH" options={phOptions} selected={ph} onChange={setPh} />
-        <MeasurementCheckboxGroup label="Taux de nitrate (mg/L)" options={nitrateOptions} selected={nitrate} onChange={setNitrate} />
-        <MeasurementCheckboxGroup label="Taux de nitrite (mg/L)" options={nitriteOptions} selected={nitrite} onChange={setNitrite} />
-        <MeasurementCheckboxGroup label="Ammoniac (mg/L)" options={ammoniaOptions} selected={ammonia} onChange={setAmmonia} />
+        <MeasurementCheckboxGroup label="pH" options={optionsAvecValeur(phOptions, ph)} selected={ph} onChange={setPh} />
+        <MeasurementCheckboxGroup label="Taux de nitrate (mg/L)" options={optionsAvecValeur(nitrateOptions, nitrate)} selected={nitrate} onChange={setNitrate} />
+        <MeasurementCheckboxGroup label="Taux de nitrite (mg/L)" options={optionsAvecValeur(nitriteOptions, nitrite)} selected={nitrite} onChange={setNitrite} />
+        <MeasurementCheckboxGroup label="Ammoniac (mg/L)" options={optionsAvecValeur(ammoniaOptions, ammonia)} selected={ammonia} onChange={setAmmonia} />
       </div>
 
       {measurementError && <p className="form-error" role="alert">{measurementError}</p>}
@@ -131,7 +144,7 @@ export function EnvironnementParametersForm({
           Annuler
         </button>
         <button className="button button-primary" type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Enregistrement..." : "Enregistrer le prélèvement"}
+          {isSubmitting ? "Enregistrement..." : mesure ? "Enregistrer les modifications" : "Enregistrer le prélèvement"}
         </button>
       </div>
     </form>
