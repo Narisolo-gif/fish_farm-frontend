@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockApi } from "@/test/apiMock";
-import { cloturerLot, evacuer, getApercuClotureLot, getLotsGrossissement } from "./grossissementApi";
+import { cloturerLot, evacuer, filtresLots, getApercuClotureLot, getLotsGrossissement } from "./grossissementApi";
 
 afterEach(() => {
 	vi.unstubAllGlobals();
@@ -47,5 +47,16 @@ describe("grossissementApi", () => {
 		await evacuer(4);
 		expect(appels[0].url).toMatch(/\/lots-grossissement\/4\/evacuer\/$/);
 		expect(appels[0].method).toBe("POST");
+	});
+});
+
+describe("filtresLots", () => {
+	it("la page impose son statut (suivi : en cours, historique : clôturés), les autres filtres passent", () => {
+		expect(filtresLots("CLOTURE", { espece: "TILAPIA", date_min: "2026-01-01", statut: "ACTIF" })).toEqual({
+			espece: "TILAPIA",
+			date_min: "2026-01-01",
+			statut: "CLOTURE",
+		});
+		expect(filtresLots("ACTIF", {})).toEqual({ statut: "ACTIF" });
 	});
 });

@@ -96,14 +96,14 @@ export function GrossissementHistory() {
             placeholder="Code, lot d'origine, bassin, espèce..."
             label="Rechercher dans l'historique des grossissements"
           />
-          <label className="journal-filter">
+          {/* <label className="journal-filter">
             <span>Statut</span>
             <select value={filtres.statut} onChange={(event) => changerFiltre("statut", event.target.value)}>
               <option value="">Tous</option>
               <option value="ACTIF">Actifs</option>
               <option value="CLOTURE">Clôturés</option>
             </select>
-          </label>
+          </label> */}
           <label className="journal-filter">
             <span>Espèce</span>
             <select value={filtres.espece} onChange={(event) => changerFiltre("espece", event.target.value)}>
