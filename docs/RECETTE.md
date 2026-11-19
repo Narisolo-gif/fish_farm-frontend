@@ -191,6 +191,23 @@ Cas limites :
 - double clic sur « Valider » : bouton désactivé pendant l'envoi ;
 - annulation de la sortie depuis la fiche stock (A, D) : le lot revient en stock, refusée si le lot de grossissement a une pesée.
 
+## Lots de grossissement : liste, fiche, pesées, clôture (`/production/grossissement/historique`, `/[grossissementId]`, guide § 4.7)
+
+| Rôle | Visible | Masqué | Parcours nominal | Refus attendus |
+|---|---|---|---|---|
+| A | « + Sortir un lot du stock », « + Nouvelle pesée », « Corriger » et « Annuler » sur la dernière pesée, « Clôturer le lot », « Évacuer le bassin » | — | Comme D | — |
+| D | idem A | — | Liste : filtres statut, espèce, période de mise en place. Fiche : poids moyen actuel (avec date de pesée), prochaine pesée (badge « En retard »), lien vers le lot d'origine. Pesée : date, poissons pesés, poids total → aperçu (effectif vivant, pourcentage de l'effectif, échantillon recommandé, poids moyen) → « Enregistrer » → ligne ajoutée, poids actuel à jour. Corriger puis annuler la dernière pesée. « Clôturer le lot » → bilan (effectifs, poids initial et final, seuil de vente, écart) → « Valider » → message → « Évacuer le bassin ? » Oui → « Évacué le … » | 400 sous le champ (date antérieure à la dernière pesée, date future, poissons pesés > effectif vivant) |
+| G | liste, fiche, pesées | toutes les actions d'écriture | Lecture seule | — |
+| E | « + Nouvelle pesée » | « Corriger », « Annuler », « Clôturer le lot », « Évacuer le bassin », « + Sortir un lot du stock » | Enregistrer une pesée | idem D |
+
+Cas limites :
+- poissons pesés sous la cible → « Enregistrer » → « Échantillon sous la taille recommandée » → « Confirmer la pesée » ;
+- « Clôturer le lot » sans pesée, ou dernière pesée sous le seuil de vente : bilan affiché, `raison_refus` en rouge, « Valider » désactivé ;
+- clôture puis « Non » à l'évacuation : badge « Évacuation à faire » et bouton « Évacuer le bassin » sur la fiche ;
+- lot clôturé : pesées, mortalités et provende en lecture seule, plus de « Clôturer le lot » ;
+- correction : date figée, seuls le nombre, le poids et l'observation changent ;
+- double clic sur « Enregistrer », « Valider », « Oui, évacuer » : bouton désactivé pendant l'envoi.
+
 ## À automatiser plus tard (Playwright)
 
 Phase suivante, rien n'est installé pour l'instant. Un parcours par rôle sur la base `seed_grossissement` :
