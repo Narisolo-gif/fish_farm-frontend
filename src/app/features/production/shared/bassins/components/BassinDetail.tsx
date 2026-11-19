@@ -227,7 +227,7 @@ export function BassinDetail({ bassinId }: { bassinId: string }) {
 			{ongletActif === "hapas" ? (
 				<section className="ecloserie-section" aria-label="Hapas du bassin">
 					{peutAjouterHapa && !isInactive && (
-						<form className="list-toolbar lots-toolbar" onSubmit={ajouterHapa}>
+						<form className="list-toolbar lots-toolbar hapa-ajout" onSubmit={ajouterHapa}>
 							<label className="journal-filter">
 								<span>Nouveau hapa</span>
 								<input
@@ -235,11 +235,13 @@ export function BassinDetail({ bassinId }: { bassinId: string }) {
 									value={nouveauHapa}
 									onChange={(event) => setNouveauHapa(event.target.value)}
 									placeholder="Nom du hapa"
+									aria-label="Nom du nouveau hapa"
 									required
 								/>
 							</label>
-							<button className="button button-primary" type="submit" disabled={isSubmitting || !nouveauHapa.trim()}>
-								+ Ajouter
+							{/* Toujours actif : le champ obligatoire signale un nom manquant. */}
+							<button className="button button-primary" type="submit" disabled={isSubmitting}>
+								{isSubmitting ? "Ajout..." : "+ Ajouter le hapa"}
 							</button>
 						</form>
 					)}
