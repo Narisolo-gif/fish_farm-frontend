@@ -330,7 +330,7 @@ Cas limites :
 
 ## À automatiser plus tard (Playwright)
 
-Phase suivante, rien n'est installé pour l'instant. Un parcours par rôle sur la base `seed_grossissement` :
+Phase suivante, rien n'est installé pour l'instant ; plan : `docs/superpowers/plans/2026-11-19-tests-e2e-playwright.md`. Un parcours par rôle sur la base `seed_grossissement` :
 
 - **D** : lot → traitement → clôture → mise en stock → sortie vers le grossissement → pesée → clôture → évacuation ;
 - **E** : saisie de mortalité, de perte, de distribution de provende et de pesée ; aucun bouton de décision visible ;
