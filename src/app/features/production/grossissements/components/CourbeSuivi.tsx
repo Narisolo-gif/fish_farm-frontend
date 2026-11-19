@@ -1,10 +1,17 @@
+"use client";
+
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { formatDecimal } from "@/lib/formatters";
 import {
 	echelleX,
 	etiquettesAbscisse,
+	resumePoint,
 	segments,
 	type PointCourbe,
 } from "@/app/features/production/grossissements/suivi.logic";
+
+/** Point sélectionné : sa position dans le SVG et le résumé affiché dans la fenêtre. */
+type Selection = { cle: string; cx: number; cy: number; resume: ReturnType<typeof resumePoint> };
 
 const LARGEUR = 560;
 const HAUTEUR = 280;
@@ -71,6 +78,56 @@ export function CourbeSuivi({
 		[],
 	);
 
+	// Fenêtre de résumé ouverte au clic (ou Entrée) sur un point ; fermée par Échap, la croix ou un clic ailleurs.
+	const [selection, setSelection] = useState<Selection | null>(null);
+	const zone = useRef<HTMLDivElement>(null);
+	const etapes = new Map(
+		[...etiquettesAbscisse(ligne, { avecInitial }), ...etiquettesAbscisse(barres, { avecInitial: false })].map((e) => [
+			e.jour,
+			e.etape,
+		]),
+	);
+
+	useEffect(() => {
+		if (!selection) return;
+		function fermerSiDehors(event: MouseEvent) {
+			if (zone.current && !zone.current.contains(event.target as Node)) setSelection(null);
+		}
+		function fermerSurEchap(event: globalThis.KeyboardEvent) {
+			if (event.key === "Escape") setSelection(null);
+		}
+		document.addEventListener("mousedown", fermerSiDehors);
+		document.addEventListener("keydown", fermerSurEchap);
+		return () => {
+			document.removeEventListener("mousedown", fermerSiDehors);
+			document.removeEventListener("keydown", fermerSurEchap);
+		};
+	}, [selection]);
+
+	function basculer(cle: string, point: PointCourbe, serie: string, cx: number, cy: number) {
+		setSelection((courante) =>
+			courante?.cle === cle
+				? null
+				: { cle, cx, cy, resume: resumePoint(point, { serie, etape: etapes.get(point.jour) ?? "—", unite, nature }) },
+		);
+	}
+
+	function interactif(cle: string, point: PointCourbe, serie: string, cx: number, cy: number) {
+		return {
+			tabIndex: 0,
+			role: "button",
+			"aria-label": `${serie}, ${etapes.get(point.jour) ?? ""} jour ${point.jour} : afficher le résumé`,
+			"aria-expanded": selection?.cle === cle,
+			onClick: () => basculer(cle, point, serie, cx, cy),
+			onKeyDown: (event: KeyboardEvent<SVGElement>) => {
+				if (event.key === "Enter" || event.key === " ") {
+					event.preventDefault();
+					basculer(cle, point, serie, cx, cy);
+				}
+			},
+		};
+	}
+
 	const description = valeurs.length
 		? `${titre} : ${ligne.filter((p) => p.valeur !== null).length} point(s), dernière valeur ${derniere ? infobulle(derniere, unite, nature) : "—"}.`
 		: `${titre} : aucune valeur.`;
@@ -80,7 +137,8 @@ export function CourbeSuivi({
 			<h3 className="suivi-chart-title">
 				{titre} {unite && <small>({unite})</small>}
 			</h3>
-			<svg className="suivi-chart" viewBox={`0 0 ${LARGEUR} ${HAUTEUR}`} role="img" aria-label={description}>
+			<div className="suivi-chart-zone" ref={zone}>
+			<svg className="suivi-chart" viewBox={`0 0 ${LARGEUR} ${HAUTEUR}`} role="group" aria-label={description}>
 				<g className="grossissement-chart-gridlines">
 					{graduations.map((valeur) => (
 						<line key={valeur} x1={GAUCHE} x2={LARGEUR - DROITE} y1={y(valeur)} y2={y(valeur)} />
@@ -100,11 +158,12 @@ export function CourbeSuivi({
 					point.valeur === null ? null : (
 						<rect
 							key={`b-${point.jour}`}
-							className="grossissement-chart-bar is-secondary"
+							className={`grossissement-chart-bar is-secondary suivi-chart-cible${selection?.cle === `b-${point.jour}` ? " is-selected" : ""}`}
 							x={x(point.jour) - 9}
 							y={y(point.valeur)}
 							width={18}
 							height={BAS - y(point.valeur)}
+							{...interactif(`b-${point.jour}`, point, libelleBarres, x(point.jour), y(point.valeur))}
 						>
 							<title>{`${libelleBarres} : ${infobulle(point, unite, nature)}`}</title>
 						</rect>
@@ -122,10 +181,11 @@ export function CourbeSuivi({
 					point.valeur === null ? null : (
 						<circle
 							key={`p-${point.jour}`}
-							className={`suivi-chart-point${point === derniere ? " is-last" : ""}`}
+							className={`suivi-chart-point suivi-chart-cible${point === derniere ? " is-last" : ""}${selection?.cle === `p-${point.jour}` ? " is-selected" : ""}`}
 							cx={x(point.jour)}
 							cy={y(point.valeur)}
 							r={point === derniere ? 6 : 4}
+							{...interactif(`p-${point.jour}`, point, libelleLigne, x(point.jour), y(point.valeur))}
 						>
 							<title>{`${libelleLigne} : ${infobulle(point, unite, nature)}`}</title>
 						</circle>
@@ -146,6 +206,36 @@ export function CourbeSuivi({
 				))}
 				<text x={LARGEUR - DROITE} y={HAUTEUR - 4} textAnchor="end">jour de cycle</text>
 			</svg>
+
+			{selection && (
+				<div
+					className={`suivi-point-popup${selection.cy < HAUTEUR * 0.45 ? " is-below" : ""}${
+						selection.cx < LARGEUR * 0.25 ? " is-start" : selection.cx > LARGEUR * 0.75 ? " is-end" : ""
+					}`}
+					role="dialog"
+					aria-label={`Résumé : ${selection.resume.titre}`}
+					style={{
+						left: `${(selection.cx / LARGEUR) * 100}%`,
+						top: `${(selection.cy / HAUTEUR) * 100}%`,
+					}}
+				>
+					<div className="suivi-point-popup-header">
+						<strong>{selection.resume.titre}</strong>
+						<button type="button" className="suivi-point-popup-close" onClick={() => setSelection(null)} aria-label="Fermer le résumé">
+							×
+						</button>
+					</div>
+					<dl>
+						{selection.resume.lignes.map(([libelle, valeur]) => (
+							<div key={libelle}>
+								<dt>{libelle}</dt>
+								<dd>{valeur}</dd>
+							</div>
+						))}
+					</dl>
+				</div>
+			)}
+			</div>
 
 			<ul className="suivi-chart-legend" aria-label={`Légende : ${titre}`}>
 				<li>

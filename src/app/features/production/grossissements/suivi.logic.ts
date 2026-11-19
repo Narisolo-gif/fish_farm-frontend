@@ -1,3 +1,4 @@
+import { formatDecimal } from "@/lib/formatters";
 import type { PointSuivi, SuiviLot } from "@/app/features/production/grossissements/types/grossissement.types";
 
 /**
@@ -71,4 +72,27 @@ export function etiquettesAbscisse(points: PointCourbe[], { avecInitial }: { ave
 		etape: `P${avecInitial ? index : index + 1}`,
 		detail: `J${point.jour}`,
 	}));
+}
+
+function formatDate(value: string) {
+	const [annee, mois, jour] = value.slice(0, 10).split("-");
+	return annee && mois && jour ? `${jour}/${mois}/${annee}` : value;
+}
+
+/** Résumé d'un point, affiché dans la fenêtre ouverte au clic (mêmes informations que l'infobulle). */
+export function resumePoint(
+	point: PointCourbe,
+	{ serie, etape, unite, nature }: { serie: string; etape: string; unite: string; nature: string },
+): { titre: string; lignes: [string, string][] } {
+	const valeur = point.valeur === null ? "—" : `${formatDecimal(point.valeur)}${unite ? ` ${unite}` : ""}`;
+	return {
+		titre: serie,
+		lignes: [
+			["Étape", etape],
+			["Date", formatDate(point.date)],
+			["Jour de cycle", `J${point.jour}`],
+			["Valeur", valeur],
+			["Nature", nature],
+		],
+	};
 }

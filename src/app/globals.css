@@ -2824,3 +2824,111 @@ tr:last-child td {
     display: inline-block;
     vertical-align: middle
 }
+
+/* Résumé d'un point de courbe, ouvert au clic : carte carrée aux couleurs de la plateforme. */
+.suivi-chart-zone {
+    position: relative
+}
+
+.suivi-chart-cible {
+    cursor: pointer;
+    outline: none
+}
+
+.suivi-chart-cible:focus-visible,
+.suivi-chart-cible.is-selected {
+    stroke: var(--teal-dark);
+    stroke-width: 3
+}
+
+.suivi-chart-point.is-selected {
+    fill: var(--teal-dark)
+}
+
+.suivi-point-popup {
+    --decalage-x: -50%;
+    position: absolute;
+    z-index: 5;
+    width: 230px;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--teal);
+    border-radius: 0;
+    background: var(--surface);
+    box-shadow: 0 10px 28px rgb(16 35 63 / 18%);
+    color: var(--ink);
+    font: 13px 'DM Sans', sans-serif;
+    transform: translate(var(--decalage-x), calc(-100% - 14px))
+}
+
+.suivi-point-popup.is-below {
+    transform: translate(var(--decalage-x), 14px)
+}
+
+.suivi-point-popup.is-start {
+    --decalage-x: -12px
+}
+
+.suivi-point-popup.is-end {
+    --decalage-x: calc(-100% + 12px)
+}
+
+.suivi-point-popup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+    font: 600 13px 'Space Grotesk', sans-serif
+}
+
+.suivi-point-popup-close {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer
+}
+
+.suivi-point-popup-close:hover,
+.suivi-point-popup-close:focus-visible {
+    border-color: var(--teal);
+    color: var(--teal-dark)
+}
+
+.suivi-point-popup dl {
+    display: grid;
+    margin: 0;
+    padding: 6px 12px 10px
+}
+
+.suivi-point-popup dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    border-bottom: 1px dashed var(--line)
+}
+
+.suivi-point-popup dl div:last-child {
+    border-bottom: 0
+}
+
+.suivi-point-popup dt {
+    color: var(--muted)
+}
+
+.suivi-point-popup dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right
+}

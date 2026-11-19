@@ -220,6 +220,7 @@ Lecture pour les quatre rôles (A, D, G, E) ; aucune action d'écriture sur ces 
 | Dashboard, lot avec pesées | quatre cartes (poids moyen, GMQ cumulé, biomasse « estimée », ICA cumulé) ; jour de cycle, effectif vivant, prochaine pesée (retard), seuil de vente et « Fin de cycle possible » ; quatre courbes en grille 2 × 2 (poids avec ligne de seuil, biomasse, GMQ et ICA en barres de période + ligne cumulée) ; sous chaque point, l'étape (P0 = mise en place, P1, P2… = pesées) et le jour de cycle, sans chevauchement ; légende sous chaque courbe (séries, seuil de vente) ; infobulle au survol d'un point : date, jour, valeur, nature |
 | Dashboard, lot sans pesée | cartes à « — », courbes réduites au point initial, message « Aucune pesée enregistrée. Première pesée prévue le … » |
 | Dashboard, lot clôturé | bandeau « Cycle clôturé », pas de prochaine pesée ni d'alerte ; rappel d'évacuation si le bassin n'est pas évacué |
+| Clic sur un point ou une barre | fenêtre carrée (liseré bleu en haut) : série, étape, date, jour de cycle, valeur avec unité, nature ; un second clic sur le même point, la croix, Échap ou un clic ailleurs la ferme ; au clavier : Tab jusqu'au point puis Entrée ; près d'un bord, la fenêtre reste dans la courbe (alignée à gauche, à droite ou sous le point) |
 | Après une pesée, une correction, une annulation, une clôture | le Dashboard se recharge |
 | Alertes | « ⚠ » (attention, en rouge) pour une pesée en retard, « ℹ » (info) pour le poids de vente atteint |
 | Erreur réseau | message et bouton « Réessayer » |
