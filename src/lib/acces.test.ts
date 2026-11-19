@@ -12,6 +12,7 @@ describe("accès aux écrans (conforme à l'accès API)", () => {
 		expect(droitEcran("/utilisateurs")).toEqual({ ressource: "utilisateurs", action: "list" });
 		expect(droitEcran("/production/lots/12/modifier")).toEqual({ ressource: "lots", action: "partial_update" });
 		expect(droitEcran("/production/grossissement/nouveau")).toEqual({ ressource: "lots_grossissement", action: "create" });
+		expect(droitEcran("/environnement")).toEqual({ ressource: "environnement", action: "list" });
 	});
 
 	it.each([
@@ -48,6 +49,8 @@ describe("accès aux écrans (conforme à l'accès API)", () => {
 		["Gestionnaire", "/production/lots/new", false],
 		["Directeur", "/production/lots/12/modifier", true],
 		["Employé", "/environnement/new", true],
+		["Gestionnaire", "/environnement", true],
+		["Employé", "/environnement", true],
 		["Gestionnaire", "/environnement/new", false],
 		["Employé", "/production/grossissement/nouveau", false],
 		["Employé", "/production/lots/12", true],
