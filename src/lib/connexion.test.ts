@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { destinationApresConnexion, messageConnexion, urlConnexion } from "./connexion";
+import { destinationApresConnexion, fermeLaSession, messageConnexion, urlConnexion } from "./connexion";
 
 describe("urlConnexion", () => {
 	it("session expirée : motif et page à retrouver après reconnexion", () => {
@@ -20,6 +20,8 @@ describe("messageConnexion", () => {
 		expect(messageConnexion("session-expiree")).toBe("Votre session a expiré. Veuillez vous reconnecter.");
 		expect(messageConnexion("non-connecte")).toBe("Veuillez vous connecter pour accéder à l'application.");
 		expect(messageConnexion("deconnexion")).toBe("Vous êtes déconnecté.");
+		expect(messageConnexion("mot-de-passe-change")).toBe("Votre mot de passe a été modifié. Veuillez vous reconnecter.");
+		expect(urlConnexion("mot-de-passe-change", "/change-password")).toBe("/login?raison=mot-de-passe-change");
 		expect(messageConnexion(undefined)).toBeNull();
 		expect(messageConnexion("autre")).toBeNull();
 	});
@@ -39,5 +41,14 @@ describe("destinationApresConnexion", () => {
 
 	it("mot de passe à changer : toujours /change-password", () => {
 		expect(destinationApresConnexion({ suite: "/production", role: "Directeur", mustChangePassword: true })).toBe("/change-password");
+	});
+});
+
+describe("fermeLaSession", () => {
+	it("après un changement de mot de passe, la connexion ferme la session au lieu de la reprendre", () => {
+		expect(fermeLaSession("mot-de-passe-change")).toBe(true);
+		expect(fermeLaSession("session-expiree")).toBe(false);
+		expect(fermeLaSession("non-connecte")).toBe(false);
+		expect(fermeLaSession(undefined)).toBe(false);
 	});
 });

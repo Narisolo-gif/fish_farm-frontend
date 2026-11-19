@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError } from "@/lib/apiErrors";
 import { apiRequest } from "@/lib/apiClient";
-import { destinationApresConnexion, messageConnexion } from "@/lib/connexion";
+import { destinationApresConnexion, fermeLaSession, messageConnexion } from "@/lib/connexion";
 import { fetchCurrentUser } from "@/lib/currentUser";
 import { clearSession, getAccessToken, setTokens } from "@/lib/session";
 
@@ -25,6 +25,8 @@ export function ConnexionForm({ raison, suite }: { raison?: string; suite?: stri
 	// Session encore valide : pas besoin de se reconnecter, on part vers la page attendue.
 	useEffect(() => {
 		let actif = true;
+		// Mot de passe changé : la session est fermée, l'utilisateur se reconnecte avec le nouveau.
+		if (fermeLaSession(raison)) clearSession();
 		if (!getAccessToken()) {
 			void Promise.resolve().then(() => actif && setVerification(false));
 			return () => {
@@ -45,7 +47,7 @@ export function ConnexionForm({ raison, suite }: { raison?: string; suite?: stri
 		return () => {
 			actif = false;
 		};
-	}, [router, suite]);
+	}, [raison, router, suite]);
 
 	async function handleSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
@@ -91,7 +93,7 @@ export function ConnexionForm({ raison, suite }: { raison?: string; suite?: stri
 				<p>Connectez-vous à votre espace de pilotage.</p>
 
 				{invitation && (
-					<p className={raison === "deconnexion" ? "form-success" : "login-invitation"} role="status">
+					<p className={raison === "deconnexion" || raison === "mot-de-passe-change" ? "form-success" : "login-invitation"} role="status">
 						{invitation}
 					</p>
 				)}

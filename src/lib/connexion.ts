@@ -5,17 +5,18 @@
 import { peutOuvrir } from "./acces";
 import { pageAccueil } from "./accueil";
 
-export type RaisonConnexion = "session-expiree" | "non-connecte" | "deconnexion";
+export type RaisonConnexion = "session-expiree" | "non-connecte" | "deconnexion" | "mot-de-passe-change";
 
 const MESSAGES: Record<RaisonConnexion, string> = {
 	"session-expiree": "Votre session a expiré. Veuillez vous reconnecter.",
 	"non-connecte": "Veuillez vous connecter pour accéder à l'application.",
 	deconnexion: "Vous êtes déconnecté.",
+	"mot-de-passe-change": "Votre mot de passe a été modifié. Veuillez vous reconnecter.",
 };
 
-/** Chemin interne utile à retrouver : commence par un seul « / », ni la racine ni la connexion. */
+/** Chemin interne utile à retrouver : commence par un seul « / », ni la racine, ni la connexion, ni le changement de mot de passe. */
 function cheminInterne(chemin: string | undefined | null): chemin is string {
-	return Boolean(chemin) && chemin!.startsWith("/") && !chemin!.startsWith("//") && chemin !== "/" && !chemin!.startsWith("/login");
+	return Boolean(chemin) && chemin!.startsWith("/") && !chemin!.startsWith("//") && chemin !== "/" && !chemin!.startsWith("/login") && chemin !== "/change-password";
 }
 
 export function urlConnexion(raison: RaisonConnexion, chemin?: string | null): string {
@@ -41,4 +42,9 @@ export function destinationApresConnexion({
 	if (mustChangePassword) return pageAccueil(role, true);
 	if (cheminInterne(suite) && peutOuvrir(role, suite)) return suite;
 	return pageAccueil(role, false);
+}
+
+/** Motifs où l'ancienne session ne doit pas être reprise : la page de connexion la ferme. */
+export function fermeLaSession(raison: string | undefined | null): boolean {
+	return raison === "mot-de-passe-change";
 }
