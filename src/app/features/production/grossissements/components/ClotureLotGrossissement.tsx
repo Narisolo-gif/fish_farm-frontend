@@ -13,6 +13,7 @@ import type {
 	ApercuClotureLot,
 	LotGrossissementRecord,
 } from "@/app/features/production/grossissements/types/grossissement.types";
+import { Squelette } from "@/components/Chargement";
 
 function formatDate(value: string | null) {
 	if (!value) return "—";
@@ -137,7 +138,7 @@ export function ClotureLotGrossissement({
 						onClick={(event) => event.stopPropagation()}
 					>
 						<h2 id="cloture-lot-title">Clôturer le lot {lot.code}</h2>
-						{isLoading && <p role="status">Chargement de l&apos;aperçu...</p>}
+						{isLoading && <Squelette variante="section" label="Chargement de l'aperçu…" />}
 						{apercu && (
 							<>
 								<div className="closure-bilan">

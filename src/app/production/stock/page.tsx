@@ -13,6 +13,7 @@ import {
     getStockHistory,
     type StockRecord,
 } from "@/app/features/production/stocks/services/stockApi";
+import { Squelette } from "@/components/Chargement";
 
 function formatDate(value: string) {
     const date = new Date(value);
@@ -89,7 +90,7 @@ export default function StocksPage() {
             <div className="list-content">
                 {error && <p className="form-error" role="alert">{error}</p>}
                 {isLoading ? (
-                    <p className="list-empty-state" role="status">Chargement de l&apos;historique des stocks...</p>
+                    <Squelette variante="liste" label="Chargement de l'historique des stocks…" />
                 ) : error ? null : (
                     <>
                         <div className="list-toolbar">

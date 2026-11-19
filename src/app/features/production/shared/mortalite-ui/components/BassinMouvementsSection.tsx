@@ -16,6 +16,7 @@ import {
 	type JournalHapa,
 	type MouvementEffectif,
 } from "@/app/features/production/shared/mortalite-ui/types/mortalite.types";
+import { Squelette } from "@/components/Chargement";
 
 const rowsPerPage = 15;
 
@@ -140,7 +141,7 @@ export function BassinMouvementsSection({
 	}
 
 	if (error) return <p className="form-error" role="alert">{error}</p>;
-	if (isLoading) return <p className="list-empty-state" role="status">Chargement des mouvements…</p>;
+	if (isLoading) return <Squelette variante="section" label="Chargement des mouvements…" />;
 
 	return (
 		<section className="bassin-mouvements" aria-label="Suivi des mouvements d'effectifs">

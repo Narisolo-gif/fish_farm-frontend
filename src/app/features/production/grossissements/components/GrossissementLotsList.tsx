@@ -19,6 +19,7 @@ import {
 } from "@/app/features/production/grossissements/services/grossissementApi";
 import type { LotGrossissementRecord } from "@/app/features/production/grossissements/types/grossissement.types";
 import { especeLabel } from "@/app/features/production/shared/mortalite-ui/types/mortalite.types";
+import { Squelette } from "@/components/Chargement";
 
 const rowsPerPage = 10;
 
@@ -96,7 +97,7 @@ export function GrossissementLotsList() {
 
 				<section className="ecloserie-section" aria-label="Lots en cours">
 					{isLoading ? (
-						<p className="list-empty-state" role="status">Chargement des lots de grossissement…</p>
+						<Squelette variante="liste" label="Chargement des lots de grossissement…" />
 					) : visibleLots.length > 0 ? (
 						<DataTable
 							className="ecloserie-table table-with-actions"

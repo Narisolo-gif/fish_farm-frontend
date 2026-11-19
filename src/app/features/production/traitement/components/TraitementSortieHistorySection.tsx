@@ -6,6 +6,7 @@ import { DataTable } from "@/components/DataTable";
 import { DetailIconLink } from "@/components/DetailIconLink";
 import { getMiseEnStockDuLot, type StockRecord } from "@/app/features/production/stocks/services/stockApi";
 import type { TraitementDetailData } from "@/app/features/production/traitement/types/traitement.types";
+import { Squelette } from "@/components/Chargement";
 
 const FINALITE_LABELS: Record<string, string> = {
 	GROSSISSEMENT: "Grossissement",
@@ -71,7 +72,7 @@ export function TraitementSortieHistorySection({
 			{loadError ? (
 				<p className="form-error" role="alert">{loadError}</p>
 			) : isLoading ? (
-				<p className="list-empty-state" role="status">Chargement de l&apos;historique…</p>
+				<Squelette variante="section" label="Chargement de l'historique…" />
 			) : !miseEnStock ? (
 				<p className="list-empty-state">
 					{isClosed

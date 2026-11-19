@@ -16,6 +16,7 @@ import {
 } from "@/app/features/production/grossissements/services/grossissementApi";
 import type { HistoriqueCloture } from "@/app/features/production/grossissements/types/grossissement.types";
 import { especeLabel } from "@/app/features/production/shared/mortalite-ui/types/mortalite.types";
+import { Squelette } from "@/components/Chargement";
 
 const rowsPerPage = 10;
 
@@ -95,7 +96,7 @@ export function HistoriqueClotures() {
 
 				<section className="ecloserie-section" aria-label="Lots clôturés">
 					{isLoading ? (
-						<p className="list-empty-state" role="status">Chargement de l&apos;historique…</p>
+						<Squelette variante="liste" label="Chargement de l'historique…" />
 					) : visibleLots.length > 0 ? (
 						<DataTable
 							className="ecloserie-table table-with-actions"

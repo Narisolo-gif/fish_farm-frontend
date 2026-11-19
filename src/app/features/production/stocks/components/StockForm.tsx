@@ -18,6 +18,7 @@ import {
 	justificationRequise,
 	referenceEffectif,
 } from "@/app/features/production/stocks/stock.logic";
+import { Squelette } from "@/components/Chargement";
 
 const CHAMPS_AFFICHES = ["id_lot", "id_bassin", "finalite", "date_mise_en_stock", "hapas", "justification_ecart", "observation"];
 
@@ -160,7 +161,7 @@ export function StockForm({ initialLotId }: { initialLotId?: string } = {}) {
 				<p key={texte} className="form-error" role="alert">{texte}</p>
 			))}
 			{isLoading ? (
-				<p role="status">Chargement des lots et bassins disponibles...</p>
+				<Squelette variante="formulaire" label="Chargement des lots et bassins disponibles…" />
 			) : (
 				<>
 					{lotDemandeIndisponible && (

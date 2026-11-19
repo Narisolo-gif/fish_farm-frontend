@@ -21,6 +21,7 @@ import {
 	type StatutCompte,
 	type Utilisateur,
 } from "@/app/utilisateurs/usersApi";
+import { Squelette } from "@/components/Chargement";
 
 type EditForm = { first_name: string; last_name: string; email: string; role_id: string; statut: StatutCompte };
 
@@ -169,7 +170,7 @@ export default function UtilisateursPage() {
 				</div>
 			)}
 			{loading ? (
-				<p role="status">Chargement des utilisateurs...</p>
+				<Squelette variante="liste" label="Chargement des utilisateurs…" />
 			) : error && users.length === 0 ? null : (
 				<div className="list-content">
 					<div className="list-toolbar lots-toolbar">

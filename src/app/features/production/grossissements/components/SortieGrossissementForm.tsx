@@ -23,6 +23,7 @@ import {
 	type BassinGrossissement,
 } from "@/app/features/production/grossissements/services/sortieGrossissementApi";
 import type { StockRecord } from "@/app/features/production/stocks/services/stockApi";
+import { Squelette } from "@/components/Chargement";
 
 const ETAPES: { numero: EtapeSortie; libelle: string; champs: string[] }[] = [
 	{ numero: 1, libelle: "Sortie du stock", champs: ["id_lot", "id_bassin_destination"] },
@@ -194,7 +195,7 @@ export function SortieGrossissementForm({ initialStockId }: { initialStockId?: s
 		}
 	}
 
-	if (isLoading) return <p role="status">Chargement des stocks et bassins de grossissement...</p>;
+	if (isLoading) return <Squelette variante="formulaire" label="Chargement des stocks et bassins de grossissement…" />;
 	if (loadError) return <p className="form-error" role="alert">{loadError}</p>;
 
 	return (

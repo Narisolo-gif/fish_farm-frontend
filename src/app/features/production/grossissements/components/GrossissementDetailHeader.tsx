@@ -8,6 +8,7 @@ import type {
 	LotGrossissementRecord,
 } from "@/app/features/production/grossissements/types/grossissement.types";
 import { especeLabel } from "@/app/features/production/shared/mortalite-ui/types/mortalite.types";
+import { SqueletteTexte } from "@/components/Chargement";
 
 function formatDate(value: string | null | undefined) {
 	if (!value) return "—";
@@ -30,7 +31,7 @@ export function GrossissementDetailHeader({
 	/** Actions de pilotage (clôture, évacuation), déjà filtrées par les droits. */
 	actions?: ReactNode;
 }) {
-	const pending = isLoading ? "Chargement..." : "—";
+	const pending = isLoading ? <SqueletteTexte /> : "—";
 	const isClosed = lot?.statut === "CLOTURE";
 
 	return (

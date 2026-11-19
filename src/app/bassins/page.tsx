@@ -16,6 +16,7 @@ import {
 	categorieLabel,
 	type BassinRecord,
 } from "@/app/features/production/shared/bassins/types/bassin.types";
+import { Squelette } from "@/components/Chargement";
 
 const rowsPerPage = 10;
 
@@ -70,7 +71,7 @@ export default function BassinsPage() {
 			/>
 			{error && <p role="alert" className="form-error">{error}</p>}
 			{loading ? (
-				<p role="status">Chargement des bassins...</p>
+				<Squelette variante="liste" label="Chargement des bassins…" />
 			) : error ? null : (
 				<div className="list-content">
 					<div className="list-toolbar lots-toolbar">

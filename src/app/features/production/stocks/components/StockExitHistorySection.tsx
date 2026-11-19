@@ -17,6 +17,7 @@ import {
 	type SortieStock,
 	type StatutSortieStock,
 } from "@/app/features/production/stocks/types/sortieStock.types";
+import { Squelette } from "@/components/Chargement";
 
 const rowsPerPage = 5;
 
@@ -129,7 +130,7 @@ export function StockExitHistorySection({
 			{loadError ? (
 				<p className="form-error" role="alert">{loadError}</p>
 			) : isLoading ? (
-				<p className="list-empty-state" role="status">Chargement de l&apos;historique…</p>
+				<Squelette variante="section" label="Chargement de l'historique…" />
 			) : (
 				<div className="list-content">
 					<div className="list-toolbar">

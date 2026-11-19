@@ -11,6 +11,7 @@ import { creerHapa, getBassin, modifierBassin, modifierHapa } from "@/app/featur
 import { categorieLabel, type BassinRecord, type HapaRecord } from "@/app/features/production/shared/bassins/types/bassin.types";
 import { BassinMouvementsSection } from "@/app/features/production/shared/mortalite-ui/components/BassinMouvementsSection";
 import { MortalitePerteJournal } from "@/app/features/production/shared/mortalite-ui/components/MortalitePerteJournal";
+import { Squelette } from "@/components/Chargement";
 
 type Onglet = "hapas" | "mouvements" | "mortalite";
 
@@ -75,7 +76,7 @@ export function BassinDetail({ bassinId }: { bassinId: string }) {
 	}
 
 	if (isLoading) {
-		return <div className="page"><p className="list-empty-state" role="status">Chargement du bassin…</p></div>;
+		return <div className="page"><Squelette variante="fiche" label="Chargement du bassin…" /></div>;
 	}
 	if (error || !bassin) {
 		return (

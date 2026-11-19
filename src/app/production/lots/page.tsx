@@ -19,6 +19,7 @@ import {
 	getStadeLabel,
 	type LotRecord,
 } from "@/app/features/production/lots/types/lot.types";
+import { Squelette } from "@/components/Chargement";
 
 function formatDate(value: string) {
 	const date = new Date(value);
@@ -89,7 +90,7 @@ export default function LotsPage() {
 			<div className="list-content">
 				{error && <p className="form-error" role="alert">{error}</p>}
 				{isLoading ? (
-					<p className="list-empty-state" role="status">Chargement de l&apos;historique des lots...</p>
+					<Squelette variante="liste" label="Chargement de l'historique des lots…" />
 				) : error ? null : (
 					<>
 						<div className="list-toolbar">

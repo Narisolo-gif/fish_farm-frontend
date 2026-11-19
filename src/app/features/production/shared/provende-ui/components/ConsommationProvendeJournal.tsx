@@ -32,6 +32,7 @@ import {
 	type TotalJournalier,
 	type TypeProvendeCode,
 } from "@/app/features/production/shared/provende-ui/types/provende.types";
+import { Squelette } from "@/components/Chargement";
 
 const rowsPerPage = 10;
 /** Limite backend de `jours-manquants`. */
@@ -321,7 +322,7 @@ export function ConsommationProvendeJournal({
 			{loadError ? (
 				<p className="form-error" role="alert">{loadError}</p>
 			) : isLoading ? (
-				<p className="list-empty-state" role="status">Chargement du journal…</p>
+				<Squelette variante="section" label="Chargement du journal…" />
 			) : (
 				<div className="list-content">
 					<div className="list-toolbar">

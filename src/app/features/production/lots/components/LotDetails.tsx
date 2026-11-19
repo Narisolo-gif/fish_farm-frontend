@@ -15,6 +15,7 @@ import {
 	getStadeLabel,
 	type LotRecord,
 } from "@/app/features/production/lots/types/lot.types";
+import { Squelette } from "@/components/Chargement";
 
 function formatDateTime(value: string) {
 	const date = new Date(value);
@@ -83,7 +84,7 @@ export function LotDetails({ lotId }: { lotId: string }) {
 	}, [lotId]);
 
 	if (isLoading) {
-		return <div className="page"><p className="list-empty-state" role="status">Chargement du lot…</p></div>;
+		return <div className="page"><Squelette variante="fiche" label="Chargement du lot…" /></div>;
 	}
 
 	if (error || !lot) {

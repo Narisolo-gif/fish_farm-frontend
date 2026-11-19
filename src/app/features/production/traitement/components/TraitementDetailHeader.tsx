@@ -1,6 +1,7 @@
 import { PageHeader } from "@/components/PageHeader";
 import { TraitementFeatureNav } from "@/app/features/production/traitement/components/TraitementFeatureNav";
 import type { TraitementSection } from "@/app/features/production/traitement/types/traitement.types";
+import { SqueletteTexte } from "@/components/Chargement";
 
 function formatDate(date: string) {
 	const [annee, mois, jour] = date.slice(0, 10).split("-");
@@ -30,16 +31,16 @@ export function TraitementDetailHeader({
 			<dl className="treatment-meta">
 				<div>
 					<dt>Date d&apos;ouverture</dt>
-					<dd>{isLoading ? "Chargement..." : dateOuverture ? formatDate(dateOuverture) : "—"}</dd>
+					<dd>{isLoading ? <SqueletteTexte /> : dateOuverture ? formatDate(dateOuverture) : "—"}</dd>
 				</div>
 				<div>
 					<dt>Lot</dt>
-					<dd>{isLoading ? "Chargement..." : referenceLot ?? "—"}</dd>
+					<dd>{isLoading ? <SqueletteTexte /> : referenceLot ?? "—"}</dd>
 				</div>
 				<div>
 					<dt>Statut</dt>
 					<dd>
-						{isLoading ? "Chargement..." : statut ? (
+						{isLoading ? <SqueletteTexte /> : statut ? (
 							<span className={`badge${isClosed ? " badge-amber" : " badge-green"}`}>
 								{isClosed ? "Clôturé" : "En cours"}
 							</span>

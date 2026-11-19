@@ -8,6 +8,7 @@ import {
 	type JournalHapa,
 	type MouvementEffectif,
 } from "@/app/features/production/shared/mortalite-ui/types/mortalite.types";
+import { Squelette } from "@/components/Chargement";
 
 type HapaPlan = { hapa: JournalHapa; effectif: number };
 
@@ -52,7 +53,7 @@ export function PlanHapasSection({
 	);
 
 	if (loadError) return <p className="form-error" role="alert">{loadError}</p>;
-	if (isLoading) return <p className="list-empty-state" role="status">Chargement des effectifs…</p>;
+	if (isLoading) return <Squelette variante="section" label="Chargement des effectifs…" />;
 	if (hapas.length === 0) return <p className="list-empty-state">Aucun hapa associé à ce lot.</p>;
 
 	return (

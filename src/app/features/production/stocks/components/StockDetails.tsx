@@ -6,13 +6,14 @@ import { StockDetailHeader } from "@/app/features/production/stocks/components/S
 import { getStockDetail, type StockRecord } from "@/app/features/production/stocks/services/stockApi";
 import { getLot } from "@/app/features/production/lots/services/lotApi";
 import type { StockSection } from "@/app/features/production/stocks/types/stock.types";
+import { Squelette } from "@/components/Chargement";
 
 const MortalitePerteJournal = dynamic(
     () =>
         import("@/app/features/production/shared/mortalite-ui/components/MortalitePerteJournal").then(
             (module) => module.MortalitePerteJournal,
         ),
-    { loading: () => <p className="treatment-section-loading" role="status">Chargement de la mortalité...</p> },
+    { loading: () => <Squelette variante="section" label="Chargement de la mortalité…" /> },
 );
 
 const ConsommationProvendeJournal = dynamic(
@@ -20,7 +21,7 @@ const ConsommationProvendeJournal = dynamic(
         import("@/app/features/production/shared/provende-ui/components/ConsommationProvendeJournal").then(
             (module) => module.ConsommationProvendeJournal,
         ),
-    { loading: () => <p className="treatment-section-loading" role="status">Chargement de la provende...</p> },
+    { loading: () => <Squelette variante="section" label="Chargement de la provende…" /> },
 );
 
 const PlanHapasSection = dynamic(
@@ -28,17 +29,17 @@ const PlanHapasSection = dynamic(
         import("@/app/features/production/shared/plan-ui/components/PlanHapasSection").then(
             (module) => module.PlanHapasSection,
         ),
-    { loading: () => <p className="treatment-section-loading" role="status">Chargement du plan...</p> },
+    { loading: () => <Squelette variante="section" label="Chargement du plan…" /> },
 );
 
 const ParamEnvSection = dynamic(
     () => import("@/app/features/production/traitement/components/ParamEnvSection").then((module) => module.ParamEnvSection),
-    { loading: () => <p className="treatment-section-loading" role="status">Chargement des paramètres environnementaux...</p> },
+    { loading: () => <Squelette variante="section" label="Chargement des paramètres environnementaux…" /> },
 );
 
 const StockExitHistorySection = dynamic(
     () => import("@/app/features/production/stocks/components/StockExitHistorySection").then((module) => module.StockExitHistorySection),
-    { loading: () => <p className="treatment-section-loading" role="status">Chargement de l&apos;historique de sortie...</p> },
+    { loading: () => <Squelette variante="section" label="Chargement de l'historique de sortie…" /> },
 );
 
 export function StockDetail({ lotStockageId }: { lotStockageId: string }) {
@@ -107,7 +108,7 @@ export function StockDetail({ lotStockageId }: { lotStockageId: string }) {
                             readOnlyReason="Le lot n'est plus en stock : le journal est en lecture seule."
                         />
                     ) : (
-                        <p className="treatment-section-loading" role="status">Chargement de la mortalité...</p>
+                        <Squelette variante="section" label="Chargement de la mortalité…" />
                     )}
                 </div>
             )}
@@ -124,7 +125,7 @@ export function StockDetail({ lotStockageId }: { lotStockageId: string }) {
                             dateMin={stock.date_mise_en_stock.slice(0, 10)}
                         />
                     ) : (
-                        <p className="treatment-section-loading" role="status">Chargement de la provende...</p>
+                        <Squelette variante="section" label="Chargement de la provende…" />
                     )}
                 </div>
             )}
@@ -139,7 +140,7 @@ export function StockDetail({ lotStockageId }: { lotStockageId: string }) {
                             hapas={stock.hapas.map((hapa) => ({ id: hapa.id_hapa, nom: hapa.nom_hapa }))}
                         />
                     ) : (
-                        <p className="treatment-section-loading" role="status">Chargement du plan...</p>
+                        <Squelette variante="section" label="Chargement du plan…" />
                     )}
                 </div>
             )}
@@ -161,7 +162,7 @@ export function StockDetail({ lotStockageId }: { lotStockageId: string }) {
                             onLotChanged={() => setReloadKey((key) => key + 1)}
                         />
                     ) : (
-                        <p className="treatment-section-loading" role="status">Chargement de l&apos;historique de sortie...</p>
+                        <Squelette variante="section" label="Chargement de l'historique de sortie…" />
                     )}
                 </div>
             )}

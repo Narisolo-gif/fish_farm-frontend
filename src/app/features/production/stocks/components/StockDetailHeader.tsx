@@ -2,6 +2,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { StockFeatureNav } from "@/app/features/production/stocks/components/StockFeatureNav";
 import type { StockRecord } from "@/app/features/production/stocks/services/stockApi";
 import type { StockSection } from "@/app/features/production/stocks/types/stock.types";
+import { SqueletteTexte } from "@/components/Chargement";
 
 function formatDate(date: string) {
 	const [annee, mois, jour] = date.slice(0, 10).split("-");
@@ -23,7 +24,7 @@ export function StockDetailHeader({
 	onFeatureChange: (feature: StockSection) => void;
 }) {
 	const enStock = lotStade === "EN_STOCK";
-	const chargement = "Chargement...";
+	const chargement = <SqueletteTexte />;
 
 	return (
 		<>

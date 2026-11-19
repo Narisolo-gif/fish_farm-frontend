@@ -29,6 +29,7 @@ import {
 } from "@/app/features/production/reproduction/services/reproductionApi";
 import { matchesSearch } from "@/lib/search";
 import Link from "next/link";
+import { Squelette } from "@/components/Chargement";
 
 const rowsPerPage = 10;
 
@@ -163,7 +164,7 @@ export function EcloserieDashboard() {
 					{historyError ? (
 						<p className="form-error" role="alert">{historyError}</p>
 					) : isLoadingHistory ? (
-						<p className="list-empty-state" role="status">Chargement de l&apos;historique…</p>
+						<Squelette variante="liste" label="Chargement de l'historique…" />
 					) : visibleEclosions.length > 0 ? (
 						<DataTable
 							className="ecloserie-table"

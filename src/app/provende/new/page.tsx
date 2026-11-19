@@ -6,6 +6,7 @@ import { Breadcrumb, PageHeader } from "@/components/PageHeader";
 import { ProvendeForm } from "@/app/features/production/shared/provende-ui/components/ProvendeForm";
 import { creerProvende, getTypesProvende } from "@/app/features/production/shared/provende-ui/services/provendeApi";
 import type { TypeProvende } from "@/app/features/production/shared/provende-ui/types/provende.types";
+import { Squelette } from "@/components/Chargement";
 
 /** Nouvelle provende du catalogue (A, D) : type, référence unique, date de création (aujourd'hui par défaut), remarques. */
 export default function NouvelleProvendePage() {
@@ -37,7 +38,7 @@ export default function NouvelleProvendePage() {
 			<PageHeader title="Nouvelle provende" description="Ajoutez une provende au catalogue." />
 			{error && <p className="form-error" role="alert">{error}</p>}
 			{isLoading ? (
-				<p role="status">Chargement des types de provende...</p>
+				<Squelette variante="formulaire" label="Chargement des types de provende…" />
 			) : (
 				<ProvendeForm
 					types={types}

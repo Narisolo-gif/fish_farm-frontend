@@ -10,13 +10,14 @@ import type {
   GrossissementSection,
   LotGrossissementRecord,
 } from "@/app/features/production/grossissements/types/grossissement.types";
+import { Squelette } from "@/components/Chargement";
 
 const MortalitePerteJournal = dynamic(
   () =>
     import("@/app/features/production/shared/mortalite-ui/components/MortalitePerteJournal").then(
       (module) => module.MortalitePerteJournal,
     ),
-  { loading: () => <p className="treatment-section-loading" role="status">Chargement de la mortalité...</p> },
+  { loading: () => <Squelette variante="section" label="Chargement de la mortalité…" /> },
 );
 
 const ConsommationProvendeJournal = dynamic(
@@ -24,22 +25,22 @@ const ConsommationProvendeJournal = dynamic(
     import("@/app/features/production/shared/provende-ui/components/ConsommationProvendeJournal").then(
       (module) => module.ConsommationProvendeJournal,
     ),
-  { loading: () => <p className="treatment-section-loading" role="status">Chargement de la provende...</p> },
+  { loading: () => <Squelette variante="section" label="Chargement de la provende…" /> },
 );
 
 const ParamEnvSection = dynamic(
   () => import("@/app/features/production/traitement/components/ParamEnvSection").then((module) => module.ParamEnvSection),
-  { loading: () => <p className="treatment-section-loading" role="status">Chargement des paramètres environnementaux...</p> },
+  { loading: () => <Squelette variante="section" label="Chargement des paramètres environnementaux…" /> },
 );
 
 const GrossissementDashboard = dynamic(
   () => import("@/app/features/production/grossissements/components/GrossissementDashboard").then((module) => module.GrossissementDashboard),
-  { loading: () => <p className="treatment-section-loading" role="status">Chargement du dashboard...</p> },
+  { loading: () => <Squelette variante="section" label="Chargement du dashboard…" /> },
 );
 
 const PeseesSection = dynamic(
   () => import("@/app/features/production/grossissements/components/PeseesSection").then((module) => module.PeseesSection),
-  { loading: () => <p className="treatment-section-loading" role="status">Chargement des pesées...</p> },
+  { loading: () => <Squelette variante="section" label="Chargement des pesées…" /> },
 );
 
 export function GrossissementDetail({ grossissementId }: { grossissementId?: string }) {
@@ -114,7 +115,7 @@ export function GrossissementDetail({ grossissementId }: { grossissementId?: str
               readOnlyReason="Lot de grossissement clôturé : le journal est en lecture seule."
             />
           ) : isLoadingLot ? (
-            <p className="treatment-section-loading" role="status">Chargement de la mortalité...</p>
+            <Squelette variante="section" label="Chargement de la mortalité…" />
           ) : !grossissementId ? (
             <p className="list-empty-state">
               Ouvrez un lot depuis l&apos;<Link href="/production/grossissement/historique">historique des grossissements</Link>{" "}
@@ -128,7 +129,7 @@ export function GrossissementDetail({ grossissementId }: { grossissementId?: str
           {lot ? (
             <PeseesSection lot={lot} onPeseeChanged={rechargerLot} />
           ) : isLoadingLot ? (
-            <p className="treatment-section-loading" role="status">Chargement des pesées...</p>
+            <Squelette variante="section" label="Chargement des pesées…" />
           ) : null}
         </div>
       )}
@@ -142,7 +143,7 @@ export function GrossissementDetail({ grossissementId }: { grossissementId?: str
               typesAutorises={["DEMARRAGE", "CROISSANCE", "FINITION"]}
             />
           ) : isLoadingLot ? (
-            <p className="treatment-section-loading" role="status">Chargement de la provende...</p>
+            <Squelette variante="section" label="Chargement de la provende…" />
           ) : !grossissementId ? (
             <p className="list-empty-state">
               Ouvrez un lot depuis l&apos;<Link href="/production/grossissement/historique">historique des grossissements</Link>{" "}
@@ -161,7 +162,7 @@ export function GrossissementDetail({ grossissementId }: { grossissementId?: str
           {lot ? (
             <GrossissementDashboard lot={lot} />
           ) : isLoadingLot ? (
-            <p className="treatment-section-loading" role="status">Chargement du dashboard...</p>
+            <Squelette variante="section" label="Chargement du dashboard…" />
           ) : null}
         </div>
       )}

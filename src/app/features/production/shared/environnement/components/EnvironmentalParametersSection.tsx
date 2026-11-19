@@ -22,6 +22,7 @@ import type {
 	EnvironmentalMeasurement,
 	EnvironmentalMeasurementInput,
 } from "@/app/features/production/shared/environnement/types/environment.types";
+import { Squelette } from "@/components/Chargement";
 
 const measurementsPerPage = 10;
 
@@ -291,7 +292,7 @@ export function EnvironmentalParametersSection({
 				)}
 
 				{isLoadingMeasurements ? (
-					<p className="list-empty-state" role="status">Chargement des relevés environnementaux...</p>
+					<Squelette variante="section" label="Chargement des relevés environnementaux…" />
 				) : nombre > 0 ? (
 					<>
 						<EnvironmentalParametersTable

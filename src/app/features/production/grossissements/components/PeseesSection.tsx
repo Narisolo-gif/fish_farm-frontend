@@ -24,6 +24,7 @@ import type {
 	LotGrossissementRecord,
 	Pesee,
 } from "@/app/features/production/grossissements/types/grossissement.types";
+import { Squelette } from "@/components/Chargement";
 
 const CHAMPS_AFFICHES = ["date", "nombre_poissons_peses", "poids_total_g", "observation"];
 
@@ -295,7 +296,7 @@ export function PeseesSection({ lot, onPeseeChanged }: { lot: LotGrossissementRe
 			{loadError ? (
 				<p className="form-error" role="alert">{loadError}</p>
 			) : isLoading ? (
-				<p className="list-empty-state" role="status">Chargement des pesées…</p>
+				<Squelette variante="section" label="Chargement des pesées…" />
 			) : pesees.length === 0 ? (
 				<p className="list-empty-state">Aucune pesée enregistrée depuis la pesée initiale.</p>
 			) : (

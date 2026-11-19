@@ -19,6 +19,7 @@ import {
 	supprimerProvende,
 } from "@/app/features/production/shared/provende-ui/services/provendeApi";
 import type { Provende, TypeProvende } from "@/app/features/production/shared/provende-ui/types/provende.types";
+import { Squelette } from "@/components/Chargement";
 
 const rowsPerPage = 10;
 
@@ -125,7 +126,7 @@ export default function ProvenderiesPage() {
 			)}
 
 			{isLoading ? (
-				<p className="list-empty-state" role="status">Chargement du catalogue…</p>
+				<Squelette variante="liste" label="Chargement du catalogue…" />
 			) : (
 				<div className="list-content">
 					<div className="list-toolbar lots-toolbar">

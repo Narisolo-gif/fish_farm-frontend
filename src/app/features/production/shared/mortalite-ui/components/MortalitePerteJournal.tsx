@@ -31,6 +31,7 @@ import {
 	type Referentiel,
 	type TypeEvenement,
 } from "@/app/features/production/shared/mortalite-ui/types/mortalite.types";
+import { Squelette } from "@/components/Chargement";
 
 const rowsPerPage = 10;
 
@@ -269,7 +270,7 @@ export function MortalitePerteJournal({
 			{loadError ? (
 				<p className="form-error" role="alert">{loadError}</p>
 			) : isLoading ? (
-				<p className="list-empty-state" role="status">Chargement du journal…</p>
+				<Squelette variante="section" label="Chargement du journal…" />
 			) : (
 				<div className="list-content">
 					<div className="list-toolbar">

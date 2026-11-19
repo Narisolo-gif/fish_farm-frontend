@@ -17,6 +17,7 @@ import {
 	type LotParcours,
 	type LotRecord,
 } from "@/app/features/production/lots/types/lot.types";
+import { Squelette } from "@/components/Chargement";
 
 type LotFormProps =
 	| { mode: "create"; initialEclosionId?: string }
@@ -121,7 +122,7 @@ export function LotForm(props: LotFormProps) {
 	}
 
 	if (isLoading) {
-		return <p className="list-empty-state" role="status">Chargement…</p>;
+		return <Squelette variante="formulaire" label="Chargement…" />;
 	}
 
 	if (loadError) {

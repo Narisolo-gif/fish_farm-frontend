@@ -11,6 +11,7 @@ import { Pagination } from "@/components/Pagination";
 import { usePagination } from "@/app/hooks/usePagination";
 import { useCan } from "@/lib/currentUser";
 import { getTraitements } from "@/app/features/production/traitement/services/traitementApi";
+import { Squelette } from "@/components/Chargement";
 
 type ApiTraitement = {
 	id: number;
@@ -115,7 +116,7 @@ export default function TraitementsPage() {
 
 			{error && <p role="alert" className="login-error">{error}</p>}
 			{loading ? (
-				<p role="status">Chargement des traitements...</p>
+				<Squelette variante="liste" label="Chargement des traitements…" />
 			) : error ? null : (
 				<div className="list-content">
 					<div className="list-toolbar">

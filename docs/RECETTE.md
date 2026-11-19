@@ -319,3 +319,17 @@ Phase suivante, rien n'est installé pour l'instant. Un parcours par rôle sur l
 | Menu latéral | présent sur les écrans de production et les paramètres environnementaux ; absent sur Bassins, Provenderies, Utilisateurs |
 | Petit écran (< 900 px) | le menu du haut reste visible et défile horizontalement |
 | Accueil D et E | après connexion, liste des Lots |
+
+## Chargement (étape 14)
+
+| Vérification | Attendu |
+|---|---|
+| Changement de page (réseau lent : DevTools → Network → « Slow 4G ») | icône animée « Chargement de la page… » et squelette de liste, le menu reste en place |
+| Premier chargement d'une liste (Lots, Stocks, Traitements, Bassins, Provenderies, Utilisateurs, Grossissement) | squelette de tableau (barre de filtres + lignes pulsées) au lieu de « Chargement... » |
+| Fiche lot, fiche bassin | squelette de fiche (titre, informations, onglets) |
+| Onglets des fiches (mortalité, provende, plan, environnement, historique, pesées) | squelette de section |
+| Formulaires (lot, mise en stock, sortie vers le grossissement, provende) | squelette de formulaire |
+| En-têtes des fiches traitement, stock, grossissement | valeurs en attente grisées et pulsées |
+| Après une saisie (pesée, mortalité…) | le contenu reste affiché pendant le rechargement |
+| Lecteur d'écran | « Chargement de … » annoncé ; le dessin est ignoré |
+| Réglage « réduire les animations » | animations ralenties |

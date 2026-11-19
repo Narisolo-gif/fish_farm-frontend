@@ -32,6 +32,7 @@ import type {
 	ReproductionInput,
 	ReproductionRecord,
 } from "@/app/features/production/reproduction/types/reproduction.types";
+import { Squelette } from "@/components/Chargement";
 
 const rowsPerPage = 5;
 const historyRange = 5;
@@ -304,7 +305,7 @@ export function ReproductionDashboard() {
 							</span>
 						</div>
 						{isLoading ? (
-							<p className="list-empty-state" role="status">Chargement des reproductions...</p>
+							<Squelette variante="liste" label="Chargement des reproductions…" />
 						) : filteredReproductions.length > 0 ? (
 							<DataTable
 								className="reproduction-table"
@@ -351,7 +352,7 @@ export function ReproductionDashboard() {
 							</span>
 						</div>
 						{isLoading ? (
-							<p className="list-empty-state" role="status">Chargement de l&apos;historique des pontes...</p>
+							<Squelette variante="liste" label="Chargement de l'historique des pontes…" />
 						) : historyPontes.length > 0 ? (
 							<DataTable
 								className="reproduction-table"

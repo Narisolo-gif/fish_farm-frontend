@@ -15,6 +15,7 @@ import type {
 	ApercuClotureTraitement,
 	TraitementDetailData,
 } from "@/app/features/production/traitement/types/traitement.types";
+import { Squelette } from "@/components/Chargement";
 
 function formatDate(date: string) {
 	const [annee, mois, jour] = date.slice(0, 10).split("-");
@@ -228,7 +229,7 @@ export function ClotureSection({
 		<section className="treatment-closure" aria-labelledby="treatment-closure-title">
 			<h2 id="treatment-closure-title">Récapitulatif du traitement</h2>
 			{erreurRecap && <p className="form-error" role="alert">{erreurRecap}</p>}
-			{recap ? <ApercuTable apercu={recap} /> : !erreurRecap && <p className="helper-text" role="status">Chargement du récapitulatif...</p>}
+			{recap ? <ApercuTable apercu={recap} /> : !erreurRecap && <Squelette variante="section" label="Chargement du récapitulatif…" />}
 			{estCloture ? (
 				<p className="helper-text">
 					<span className="badge badge-amber">Clôturé</span> Les hapas restent bloqués jusqu&apos;à la mise en stock.

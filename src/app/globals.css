@@ -2994,3 +2994,134 @@ tr:last-child td {
         white-space: nowrap
     }
 }
+
+/* Chargement : icône animée et squelettes */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0
+}
+
+.icone-chargement {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    border: 3px solid var(--line);
+    border-top-color: var(--teal);
+    border-radius: 50%;
+    animation: chargement-rotation .8s linear infinite;
+    flex: none
+}
+
+.chargement-entete {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 22px;
+    color: var(--muted);
+    font-size: 14px
+}
+
+.squelette {
+    width: 100%
+}
+
+.squelette-dessin {
+    display: grid;
+    gap: 12px
+}
+
+.squelette-fiche .squelette-dessin {
+    grid-template-columns: repeat(4, minmax(0, 1fr))
+}
+
+.squelette-fiche .squelette-titre,
+.squelette-fiche .squelette-onglets,
+.squelette-fiche .squelette-ligne {
+    grid-column: 1 / -1
+}
+
+.squelette-bloc,
+.squelette-texte {
+    display: block;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #e3edf3 0%, #f2f7fa 50%, #e3edf3 100%);
+    background-size: 200% 100%;
+    animation: chargement-reflet 1.4s ease-in-out infinite
+}
+
+.squelette-barre {
+    height: 42px;
+    width: min(420px, 100%)
+}
+
+.squelette-ligne {
+    height: 46px
+}
+
+.squelette-ligne-courte {
+    height: 46px;
+    width: 60%
+}
+
+.squelette-titre {
+    height: 34px;
+    width: min(320px, 70%)
+}
+
+.squelette-case {
+    height: 64px
+}
+
+.squelette-onglets {
+    height: 40px;
+    width: min(520px, 100%)
+}
+
+.squelette-champ {
+    height: 62px;
+    max-width: 560px
+}
+
+.squelette-texte {
+    display: inline-block;
+    width: 90px;
+    height: 1em;
+    vertical-align: middle
+}
+
+@keyframes chargement-rotation {
+    to {
+        transform: rotate(360deg)
+    }
+}
+
+@keyframes chargement-reflet {
+    from {
+        background-position: 100% 0
+    }
+
+    to {
+        background-position: -100% 0
+    }
+}
+
+@media (max-width: 620px) {
+    .squelette-fiche .squelette-dessin {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .icone-chargement,
+    .squelette-bloc,
+    .squelette-texte {
+        animation-duration: 3s
+    }
+}
