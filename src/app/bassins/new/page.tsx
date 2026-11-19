@@ -4,88 +4,57 @@ import { type FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 import { Breadcrumb, PageHeader } from "@/components/PageHeader";
-import { apiRequest } from "@/lib/apiClient";
-import { getAccessToken } from "@/lib/session";
+import { ApiError, messagesHorsChamps } from "@/lib/apiErrors";
+import { accepteHapas, corpsBassin } from "@/app/features/production/shared/bassins/bassin.logic";
+import { creerBassin } from "@/app/features/production/shared/bassins/services/bassinApi";
+import { CATEGORIES_BASSIN } from "@/app/features/production/shared/bassins/types/bassin.types";
 
-const basinCategories = [
-	{ value: "REPRODUCTION", label: "Reproduction" },
-	{ value: "ECLOSERIE", label: "Écloserie" },
-	{ value: "TRAITEMENT", label: "Traitement" },
-	{ value: "STOCKS", label: "Stocks" },
-	{ value: "GROSSISSEMENT", label: "Grossissement" },
-] as const;
+type HapaInput = { id: number; nom: string; capacity: string };
 
-type BasinCategory = (typeof basinCategories)[number]["value"];
+const CHAMPS_AFFICHES = ["reference", "categorie", "capacity", "hapas"];
 
-type HapaInput = {
-	id: number;
-	name: string;
-	capacity: string;
-};
+function FieldError({ messages }: { messages?: string[] }) {
+	if (!messages || messages.length === 0) return null;
+	return <small className="form-error">{messages.join(" ")}</small>;
+}
 
+/** Création d'un bassin et de ses hapas (A, D). Hapas seulement pour stocks, traitement et reproduction. */
 export default function NewBasinPage() {
 	const router = useRouter();
 	const [reference, setReference] = useState("");
-	const [category, setCategory] = useState<BasinCategory | "">("");
+	const [categorie, setCategorie] = useState("");
 	const [capacity, setCapacity] = useState("");
 	const [hapas, setHapas] = useState<HapaInput[]>([]);
-	const [error, setError] = useState("");
+	const [erreurs, setErreurs] = useState<string[]>([]);
+	const [champErreurs, setChampErreurs] = useState<Record<string, string[]>>({});
 	const [loading, setLoading] = useState(false);
 	const nextHapaId = useRef(0);
+	const avecHapas = accepteHapas(categorie);
 
 	function addHapa() {
 		nextHapaId.current += 1;
-		setHapas((currentHapas) => [
-			...currentHapas,
-			{ id: nextHapaId.current, name: "", capacity: "" },
-		]);
+		setHapas((courants) => [...courants, { id: nextHapaId.current, nom: "", capacity: "" }]);
 	}
 
-	function updateHapa(id: number, field: "name" | "capacity", value: string) {
-		setHapas((currentHapas) =>
-			currentHapas.map((hapa) =>
-				hapa.id === id ? { ...hapa, [field]: value } : hapa,
-			),
-		);
-	}
-
-	function removeHapa(id: number) {
-		setHapas((currentHapas) => currentHapas.filter((hapa) => hapa.id !== id));
+	function updateHapa(id: number, champ: "nom" | "capacity", valeur: string) {
+		setHapas((courants) => courants.map((hapa) => (hapa.id === id ? { ...hapa, [champ]: valeur } : hapa)));
 	}
 
 	async function handleSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
-		setError("");
+		setErreurs([]);
+		setChampErreurs({});
 		setLoading(true);
-
-		const accessToken = getAccessToken();
-		if (!accessToken) {
-			setError("Votre session a expiré. Veuillez vous reconnecter.");
-			setLoading(false);
-			return;
-		}
-
 		try {
-			await apiRequest("/api/v1/bassins/", {
-				method: "POST",
-				body: JSON.stringify({
-					reference: reference.trim(),
-					categorie: category,
-					capacity: Number(capacity),
-					hapas: hapas.map((hapa) => ({
-						nom: hapa.name.trim(),
-						capacity: Number(hapa.capacity),
-					})),
-				}),
-			});
-			router.push("/bassins");
-		} catch (err) {
-			setError(
-				err instanceof Error
-					? err.message
-					: "Impossible d'enregistrer le bassin.",
-			);
-		} finally {
+			const bassin = await creerBassin(corpsBassin({ reference, categorie, capacity, hapas }));
+			router.push(`/bassins/${bassin.id}`);
+		} catch (error) {
+			if (error instanceof ApiError) {
+				setChampErreurs(error.fieldErrors);
+				setErreurs(messagesHorsChamps(error, CHAMPS_AFFICHES));
+			} else {
+				setErreurs(["Impossible d'enregistrer le bassin."]);
+			}
 			setLoading(false);
 		}
 	}
@@ -93,11 +62,11 @@ export default function NewBasinPage() {
 	return (
 		<div className="page">
 			<Breadcrumb items={["Bassins", "Nouveau"]} />
-			<PageHeader
-				title="Configuration bassin"
-				description="Ajoutez un bassin et ses hapas."
-			/>
+			<PageHeader title="Nouveau bassin" description="Ajoutez un bassin et, selon sa catégorie, ses hapas." />
 			<form className="form-card wide" onSubmit={handleSubmit}>
+				{erreurs.map((texte) => (
+					<p key={texte} className="form-error" role="alert">{texte}</p>
+				))}
 				<div className="form-grid">
 					<label>
 						Référence
@@ -108,90 +77,82 @@ export default function NewBasinPage() {
 							placeholder="Ex. PM-STOCK-001"
 							required
 						/>
+						<FieldError messages={champErreurs.reference} />
 					</label>
 					<label>
 						Catégorie
-						<select
-							value={category}
-							onChange={(event) => {
-								const selectedCategory = basinCategories.find(
-									(basinCategory) => basinCategory.value === event.target.value,
-								);
-								setCategory(selectedCategory?.value ?? "");
-							}}
-							required
-						>
+						<select value={categorie} onChange={(event) => setCategorie(event.target.value)} required>
 							<option value="" disabled>Sélectionner une catégorie</option>
-							{basinCategories.map((basinCategory) => (
-								<option key={basinCategory.value} value={basinCategory.value}>
-									{basinCategory.label}
-								</option>
+							{CATEGORIES_BASSIN.map((item) => (
+								<option key={item.value} value={item.value}>{item.label}</option>
 							))}
 						</select>
+						<FieldError messages={champErreurs.categorie} />
 					</label>
 					<label>
 						Capacité
 						<input
 							type="number"
-							min="0"
-							step="any"
-							inputMode="decimal"
+							min="1"
+							step="1"
 							value={capacity}
 							onChange={(event) => setCapacity(event.target.value)}
 							required
 						/>
+						<FieldError messages={champErreurs.capacity} />
 					</label>
 				</div>
 
-				<div className="subsection">
-					<div className="subsection-heading">
-						<strong>Hapas (facultatif)</strong>
-						<button type="button" className="button button-ghost" onClick={addHapa}>
-							+ Ajouter un hapa
-						</button>
-					</div>
-					{hapas.length > 0 && (
-						<div className="happa-list">
-							{hapas.map((hapa, index) => (
-								<div className="happa-input" key={hapa.id}>
-									<span>{String(index + 1).padStart(2, "0")}</span>
-									<input
-										type="text"
-										aria-label={`Nom du hapa ${index + 1}`}
-										placeholder="Nom du hapa"
-										value={hapa.name}
-										onChange={(event) => updateHapa(hapa.id, "name", event.target.value)}
-										required
-									/>
-									<input
-										type="number"
-										min="0"
-										step="any"
-										inputMode="decimal"
-										aria-label={`Capacité du hapa ${index + 1}`}
-										placeholder="Capacité"
-										value={hapa.capacity}
-										onChange={(event) => updateHapa(hapa.id, "capacity", event.target.value)}
-										required
-									/>
-									<button
-										type="button"
-										aria-label={`Supprimer le hapa ${index + 1}`}
-										onClick={() => removeHapa(hapa.id)}
-									>
-										×
-									</button>
-								</div>
-							))}
+				{categorie && !avecHapas && (
+					<p className="helper-text">Un bassin de cette catégorie n&apos;a pas de hapa.</p>
+				)}
+				{avecHapas && (
+					<div className="subsection">
+						<div className="subsection-heading">
+							<strong>Hapas (facultatif, ajoutables plus tard depuis la fiche)</strong>
+							<button type="button" className="button button-ghost" onClick={addHapa}>
+								+ Ajouter un hapa
+							</button>
 						</div>
-					)}
-				</div>
+						{hapas.length > 0 && (
+							<div className="happa-list">
+								{hapas.map((hapa, index) => (
+									<div className="happa-input" key={hapa.id}>
+										<span>{String(index + 1).padStart(2, "0")}</span>
+										<input
+											type="text"
+											aria-label={`Nom du hapa ${index + 1}`}
+											placeholder="Nom du hapa"
+											value={hapa.nom}
+											onChange={(event) => updateHapa(hapa.id, "nom", event.target.value)}
+											required
+										/>
+										<input
+											type="number"
+											min="1"
+											step="1"
+											aria-label={`Capacité du hapa ${index + 1} (facultative)`}
+											placeholder="Capacité (facultative)"
+											value={hapa.capacity}
+											onChange={(event) => updateHapa(hapa.id, "capacity", event.target.value)}
+										/>
+										<button
+											type="button"
+											aria-label={`Retirer le hapa ${index + 1}`}
+											onClick={() => setHapas((courants) => courants.filter((item) => item.id !== hapa.id))}
+										>
+											×
+										</button>
+									</div>
+								))}
+							</div>
+						)}
+						<FieldError messages={champErreurs.hapas} />
+					</div>
+				)}
 
-				{error && <p role="alert" className="login-error">{error}</p>}
 				<div className="form-actions">
-					<Button variant="ghost" href="/bassins">
-						Annuler
-					</Button>
+					<Button variant="ghost" href="/bassins">Annuler</Button>
 					<button type="submit" className="button button-primary" disabled={loading}>
 						{loading ? "Enregistrement..." : "Enregistrer le bassin"}
 					</button>
