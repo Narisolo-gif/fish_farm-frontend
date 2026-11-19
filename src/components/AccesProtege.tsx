@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { peutOuvrir } from "@/lib/acces";
 import { MESSAGE_403, MESSAGE_GENERIQUE } from "@/lib/apiErrors";
+import { urlConnexion } from "@/lib/connexion";
 import { useCurrentUser } from "@/lib/currentUser";
 import { getAccessToken } from "@/lib/session";
 
@@ -18,9 +19,9 @@ export function AccesProtege({ chemin, children }: { chemin: string; children: R
 
 	useEffect(() => {
 		if (deconnecte) {
-			router.replace("/login");
+			router.replace(urlConnexion("non-connecte", chemin));
 		}
-	}, [deconnecte, router]);
+	}, [chemin, deconnecte, router]);
 
 	if (loading || deconnecte) {
 		return null;

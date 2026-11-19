@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/apiClient";
+import { urlConnexion } from "@/lib/connexion";
 import { getAccessToken } from "@/lib/session";
 
 const passwordRules = [
@@ -75,7 +76,10 @@ export default function ChangePasswordPage() {
 			setSuccess("Votre mot de passe a été modifié avec succès.");
 			setOldPassword("");
 			setNewPassword("");
-			setTimeout(() => router.push("/login"), 1200);
+			// La page de connexion ferme la session (motif « mot-de-passe-change ») : reconnexion avec le nouveau mot de passe.
+			setTimeout(() => {
+				router.replace(urlConnexion("mot-de-passe-change"));
+			}, 1200);
 		} catch (err) {
 			setError(
 				err instanceof Error

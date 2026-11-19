@@ -28,7 +28,7 @@ Conséquences :
 | `/utilisateurs` | `GET /api/users/` | `utilisateurs.list` | ✓ | ✓ | ✓ | — |
 | `/utilisateurs/new` | `POST /api/users/` | `utilisateurs.create` | ✓ | — | ✓ | — |
 | action de modification d'un compte | `PATCH /api/users/{id}/` | `utilisateurs.partial_update` (+ garde-fou : seul A agit sur un compte Administrateur ou attribue ce rôle) | ✓ | — | ✓ | — |
-| action de désactivation / réinitialisation | `DELETE`, `reset-password` | `utilisateurs.destroy`, `utilisateurs.reset_password` | ✓ | — | ✓ | — |
+| action de désactivation / réinitialisation | `PATCH {statut}`, `POST reset-password/` | `utilisateurs.partial_update`, `utilisateurs.reset_password` | ✓ | — | ✓ | — |
 | `/admin/...` (supprimé), commandes | aucune API (module commandes pas encore développé) ; maquettes supprimées, à recréer avec l'API | — | — | — | — | — |
 | `/provende` (gestion des provendes : liste, création, modification) | `POST provende/`, `PATCH provende/{id}/` | `provendes.create` | ✓ | ✓ | — | — |
 | `/provende/new` | `POST provende/` | `provendes.create` | ✓ | ✓ | — | — |
@@ -89,10 +89,10 @@ Deux écarts concernent **tous** les écrans de production : aucun bouton n'est 
 
 | Route | Écran | Endpoints appelés | Statut | Écarts à corriger (section du guide) |
 |---|---|---|---|---|
-| `/login` | Connexion | `auth/login/`, `auth/me/` | fait | Arrivée : `/utilisateurs` pour A et G, `/production` pour D et E. |
+| `/`, `/login` | Connexion | `auth/login/`, `auth/me/` | fait | `/` renvoie vers `/login` (entrée de l'application) ; session valide : départ direct. Non connecté, session expirée (refresh refusé), déconnexion : `/login?raison=…&suite=…` avec un message d'invitation ; après connexion, retour à `suite` si le rôle y a droit, sinon arrivée : `/utilisateurs` pour A et G, `/production` pour D et E (`connexion.ts`). |
 | tous | Accès aux écrans | `auth/me/` | fait | Contrôle par écran conforme au droit API (voir « Accès aux écrans par rôle »). |
 | `/change-password` | Mot de passe | `users/change-password/` | fait | — |
-| `/utilisateurs`, `/utilisateurs/new` | Comptes | `users/`, `roles` | partiel | Écriture réservée à A et G ; seul A attribue le rôle Administrateur ou modifie un compte Administrateur (§ 3). Vérifier la désactivation et la réinitialisation contre `54ffab2`. |
+| `/utilisateurs`, `/utilisateurs/new` | Comptes | `users/`, `users/{id}/` (PATCH), `users/{id}/reset-password/`, `roles/` (service `usersApi.ts`) | fait | Écriture : A et G ; le Directeur lit. Rôle Administrateur proposé seulement à l'Administrateur ; comptes Administrateur sans action pour la Gestionnaire (`comptes.logic.ts`, le backend refuse aussi en 403). **Corrigé** : le rôle partait en `role` et l'activation en `is_active`, champs ignorés par le backend ; ils partent en `role_id` et `statut`. Mot de passe temporaire affiché une fois (création, réinitialisation). Pas de suppression de compte : désactivation seulement. |
 | `/dashboard` | Indicateurs | aucun | à faire | Maquette. |
 | `/production` | Accueil production | aucun (`src/lib/data.ts`) | à faire | Maquette. |
 | `/production/reproduction` | Reproductions et pontes | `bassins/?categorie=REPRODUCTION`, `reproduction/reproductions/`, `reproduction/pontes/` (service `reproductionApi.ts`) | fait | Création réservée à A, D (`useCan`). Désactivation non exposée : aucun bouton à l'écran, et `pontes` n'a pas de route `desactiver` côté backend (seules les reproductions et les éclosions en ont une). |

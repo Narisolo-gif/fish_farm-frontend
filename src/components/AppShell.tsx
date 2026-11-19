@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { AccesProtege } from "@/components/AccesProtege";
 import { peutOuvrir } from "@/lib/acces";
 import { logout } from "@/lib/apiClient";
+import { urlConnexion } from "@/lib/connexion";
 import { useCurrentUser } from "@/lib/currentUser";
 
 type SidebarProps = {
@@ -67,7 +68,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   async function handleLogout() {
     await logout();
-    router.push("/login");
+    router.push(urlConnexion("deconnexion"));
   }
 
   if (pathname === "/login") {
