@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import suivi from "@/test/fixtures/suivi_lot.exemple.json";
 import suiviVide from "@/test/fixtures/suivi_lot_vide.exemple.json";
 import type { SuiviLot } from "./types/grossissement.types";
-import { cartesSuivi, echelleX, etiquettesAbscisse, pointsCourbe, segments } from "./suivi.logic";
+import { cartesSuivi, echelleX, etiquettesAbscisse, pointsCourbe, resumePoint, segments } from "./suivi.logic";
 
 const plein = suivi as unknown as SuiviLot;
 const vide = suiviVide as unknown as SuiviLot;
@@ -79,5 +79,27 @@ describe("etiquettesAbscisse", () => {
 	it("sans point initial (GMQ, ICA), la numérotation commence à P1", () => {
 		const points = pointsCourbe(plein, "gmq_periode", { avecInitial: false });
 		expect(etiquettesAbscisse(points, { avecInitial: false }).map((e) => e.etape)).toEqual(["P1", "P2"]);
+	});
+});
+
+describe("resumePoint", () => {
+	it("résumé affiché au clic : série, étape, date, jour de cycle, valeur avec unité, nature", () => {
+		expect(
+			resumePoint({ jour: 30, date: "2026-01-31", valeur: 45 }, { serie: "Poids moyen", etape: "P1", unite: "g", nature: "mesuré sur échantillon" }),
+		).toEqual({
+			titre: "Poids moyen",
+			lignes: [
+				["Étape", "P1"],
+				["Date", "31/01/2026"],
+				["Jour de cycle", "J30"],
+				["Valeur", "45,00 g"],
+				["Nature", "mesuré sur échantillon"],
+			],
+		});
+	});
+
+	it("valeur sans unité (ICA)", () => {
+		const resume = resumePoint({ jour: 60, date: "2026-03-02", valeur: 2.5 }, { serie: "ICA cumulé", etape: "P2", unite: "", nature: "calculé" });
+		expect(resume.lignes[3]).toEqual(["Valeur", "2,50"]);
 	});
 });
