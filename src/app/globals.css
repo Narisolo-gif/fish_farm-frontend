@@ -10,7 +10,9 @@
     --teal-dark: #07518f;
     --lime: #35c1d5;
     --amber: #c47b16;
-    --red: #b94a4a
+    --red: #b94a4a;
+    --squelette: #b4c8d6;
+    --squelette-reflet: #ccdbe5
 }
 
 * {
@@ -89,7 +91,7 @@ button {
 .topnav a:hover,
 .side-link:hover,
 .module-link:hover {
-    color: var(--lime)
+    color: var(--teal-dark)
 }
 
 .top-actions {
@@ -2980,10 +2982,20 @@ tr:last-child td {
     font-weight: 600
 }
 
-.module-link.is-active {
-    background: #dceef6;
-    color: var(--teal-dark);
+.module-link:hover,
+.side-link:hover {
+    background: #d3e6f1
+}
+
+.module-link.is-active,
+.module-link.is-active:hover {
+    background: var(--teal-dark);
+    color: #fff;
     font-weight: 600
+}
+
+.module-link.is-active span {
+    color: #fff
 }
 
 @media (max-width: 900px) {
@@ -3012,20 +3024,28 @@ tr:last-child td {
     display: inline-block;
     width: 22px;
     height: 22px;
-    border: 3px solid var(--line);
+    border: 3px solid var(--squelette);
     border-top-color: var(--teal);
     border-radius: 50%;
     animation: chargement-rotation .8s linear infinite;
     flex: none
 }
 
-.chargement-entete {
+.page-chargement {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 12px;
-    margin: 0 0 22px;
+    justify-content: center;
+    gap: 14px;
+    min-height: 50vh;
     color: var(--muted);
     font-size: 14px
+}
+
+.icone-chargement-page {
+    width: 44px;
+    height: 44px;
+    border-width: 4px
 }
 
 .squelette {
@@ -3051,7 +3071,7 @@ tr:last-child td {
 .squelette-texte {
     display: block;
     border-radius: 6px;
-    background: linear-gradient(90deg, #e3edf3 0%, #f2f7fa 50%, #e3edf3 100%);
+    background: linear-gradient(90deg, var(--squelette) 0%, var(--squelette-reflet) 50%, var(--squelette) 100%);
     background-size: 200% 100%;
     animation: chargement-reflet 1.4s ease-in-out infinite
 }

@@ -36,19 +36,19 @@ export function SqueletteTexte() {
 	return <span className="squelette-texte" aria-hidden="true" />;
 }
 
-export function IconeChargement() {
-	return <span className="icone-chargement" aria-hidden="true" />;
+export function IconeChargement({ grande = false }: { grande?: boolean }) {
+	return <span className={`icone-chargement${grande ? " icone-chargement-page" : ""}`} aria-hidden="true" />;
 }
 
-/** Page en cours de chargement (changement de route). */
+/**
+ * Navigation en cours (clic sur un lien, redirection) : seule l'icône tourne.
+ * Une fois arrivée, la page affiche ses propres squelettes tant que ses données chargent.
+ */
 export function PageChargement() {
 	return (
-		<div className="page page-chargement">
-			<p className="chargement-entete">
-				<IconeChargement />
-				<span>Chargement de la page…</span>
-			</p>
-			<Squelette variante="liste" label="Chargement de la page" />
+		<div className="page-chargement" role="status">
+			<IconeChargement grande />
+			<span>Chargement de la page…</span>
 		</div>
 	);
 }

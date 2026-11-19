@@ -324,7 +324,9 @@ Phase suivante, rien n'est installé pour l'instant. Un parcours par rôle sur l
 
 | Vérification | Attendu |
 |---|---|
-| Changement de page (réseau lent : DevTools → Network → « Slow 4G ») | icône animée « Chargement de la page… » et squelette de liste, le menu reste en place |
+| Clic sur un lien ou redirection après une saisie (réseau lent : DevTools → Network → « Slow 4G ») | pendant la navigation, seule une grande icône tourne au centre avec « Chargement de la page… », le menu reste en place ; une fois arrivé, la page montre ses squelettes tant que ses données chargent |
+| Contraste des squelettes | blocs gris-bleu nettement visibles sur le fond de page et sur les cartes blanches |
+| Menu latéral, lien de la page ouverte | fond bleu foncé, texte et icône blancs ; survol d'un autre lien : fond bleu clair, texte bleu foncé (plus de cyan) |
 | Premier chargement d'une liste (Lots, Stocks, Traitements, Bassins, Provenderies, Utilisateurs, Grossissement) | squelette de tableau (barre de filtres + lignes pulsées) au lieu de « Chargement... » |
 | Fiche lot, fiche bassin | squelette de fiche (titre, informations, onglets) |
 | Onglets des fiches (mortalité, provende, plan, environnement, historique, pesées) | squelette de section |

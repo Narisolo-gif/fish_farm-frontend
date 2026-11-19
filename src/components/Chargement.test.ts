@@ -34,10 +34,11 @@ describe("IconeChargement et SqueletteTexte", () => {
 });
 
 describe("PageChargement", () => {
-	it("icône animée, message visible et squelette de page", () => {
+	it("navigation : seule l'icône tourne, les squelettes sont dans la page d'arrivée", () => {
 		const html = rendu(createElement(PageChargement));
-		expect(html).toContain("icone-chargement");
+		expect(html).toMatch(/role="status"/);
+		expect(html).toContain("icone-chargement icone-chargement-page");
 		expect(html).toContain("Chargement de la page…");
-		expect(html).toContain("squelette-liste");
+		expect(html).not.toContain("squelette");
 	});
 });
