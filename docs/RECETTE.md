@@ -258,6 +258,20 @@ Cas limites :
 - bassin inactif : pas d'ajout de hapa, pas de réactivation de hapa avant d'avoir réactivé le bassin ; journal de mortalité en lecture seule ;
 - double clic sur « Enregistrer le bassin » : bouton désactivé pendant l'envoi.
 
+## Provenderies : catalogue des provendes (`/provende`, `/provende/new`)
+
+| Rôle | Visible | Masqué | Parcours nominal | Refus attendus |
+|---|---|---|---|---|
+| A | lien « Provenderies », « + Nouvelle provende », « Modifier », « Supprimer » | — | Comme D | — |
+| D | idem A | — | Créer une provende (type, référence, date du jour par défaut, remarques) → elle apparaît dans la liste et dans le formulaire de distribution ; la modifier ; supprimer une provende jamais utilisée | référence en double : message sous « Référence » ; suppression d'une provende utilisée : message du backend en tête |
+| G | — | lien, écran | — | `/provende` tapé à la main : refus |
+| E | — | lien, écran | Voit la provende créée dans le formulaire de distribution d'une fiche | idem G |
+
+Cas limites :
+- plus de chiffres de stock (quantités, entrées, sorties) : le backend n'en tient pas ;
+- filtre par type et recherche (référence, remarques) ;
+- date de création dans le futur : bloquée par le champ.
+
 ## À automatiser plus tard (Playwright)
 
 Phase suivante, rien n'est installé pour l'instant. Un parcours par rôle sur la base `seed_grossissement` :

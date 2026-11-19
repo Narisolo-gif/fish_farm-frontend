@@ -92,3 +92,21 @@ export function getJoursManquants(filters: PeriodeFilters) {
 	return apiRequest<JoursManquantsResponse>(`${CONSOMMATIONS}jours-manquants/${query(filters)}`, {
 	});
 }
+
+/** Corps du catalogue (`ProvendeSerializer`) : `type_provende_libelle` est en lecture seule, jamais envoyé. */
+export type ProvendePayload = { type_provende: number; reference: string; date_creation: string; remarques: string };
+
+/** Création d'une provende du catalogue (A, D). */
+export function creerProvende(payload: ProvendePayload) {
+	return apiRequest<Provende>("/api/v1/provende/", { method: "POST", body: JSON.stringify(payload) });
+}
+
+/** Modification (A, D) ; la référence reste unique. */
+export function modifierProvende(id: number, payload: Partial<ProvendePayload>) {
+	return apiRequest<Provende>(`/api/v1/provende/${id}/`, { method: "PATCH", body: JSON.stringify(payload) });
+}
+
+/** Suppression (A, D) ; refusée par le backend si la provende est déjà utilisée. */
+export function supprimerProvende(id: number) {
+	return apiRequest<void>(`/api/v1/provende/${id}/`, { method: "DELETE" });
+}
