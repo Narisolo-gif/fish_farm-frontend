@@ -4,6 +4,8 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/apiClient";
+import { pageAccueil } from "@/lib/accueil";
+import { rechargerUtilisateurCourant } from "@/lib/currentUser";
 import { getAccessToken } from "@/lib/session";
 
 const passwordRules = [
@@ -75,7 +77,10 @@ export default function ChangePasswordPage() {
 			setSuccess("Votre mot de passe a été modifié avec succès.");
 			setOldPassword("");
 			setNewPassword("");
-			setTimeout(() => router.push("/login"), 1200);
+			// L'utilisateur gardé en mémoire porte encore « mot de passe à changer » : on le relit avant de partir.
+			const user = await rechargerUtilisateurCourant().catch(() => null);
+			const destination = user ? pageAccueil(user.role?.libelle ?? null, false) : "/login";
+			setTimeout(() => router.replace(destination), 1200);
 		} catch (err) {
 			setError(
 				err instanceof Error

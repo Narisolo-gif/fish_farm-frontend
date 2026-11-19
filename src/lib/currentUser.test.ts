@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fetchCurrentUser } from "./currentUser";
+import { fetchCurrentUser, rechargerUtilisateurCourant } from "./currentUser";
 import { clearSession, getSessionVersion, setTokens } from "./session";
 
 const utilisateur = { id: 1, username: "dir", role: { id: 2, libelle: "Directeur" } };
@@ -65,5 +65,14 @@ describe("fetchCurrentUser", () => {
 		fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ detail: "x" }), { status: 403 }));
 		await expect(fetchCurrentUser()).rejects.toMatchObject({ status: 403 });
 		await expect(fetchCurrentUser()).resolves.toEqual(utilisateur);
+	});
+
+	it("rechargerUtilisateurCourant relit /api/auth/me/ (mot de passe changé)", async () => {
+		fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ ...utilisateur, must_change_password: true }), { status: 200 }));
+		expect((await fetchCurrentUser()).must_change_password).toBe(true);
+		fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ ...utilisateur, must_change_password: false }), { status: 200 }));
+		expect((await rechargerUtilisateurCourant()).must_change_password).toBe(false);
+		expect((await fetchCurrentUser()).must_change_password).toBe(false);
+		expect(fetchMock).toHaveBeenCalledTimes(2);
 	});
 });

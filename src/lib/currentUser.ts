@@ -36,6 +36,12 @@ export function fetchCurrentUser(): Promise<CurrentUser> {
 	return enCache;
 }
 
+/** Oublie l'utilisateur en cache et le relit (après un changement de mot de passe, par exemple). */
+export function rechargerUtilisateurCourant(): Promise<CurrentUser> {
+	enCache = null;
+	return fetchCurrentUser();
+}
+
 /** Utilisateur courant ; rechargé à chaque connexion ou déconnexion (version de session). */
 export function useCurrentUser(): { user: CurrentUser | null; loading: boolean } {
 	const [user, setUser] = useState<CurrentUser | null>(null);

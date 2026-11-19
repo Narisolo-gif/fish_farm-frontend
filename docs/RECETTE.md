@@ -283,6 +283,7 @@ Cas limites :
 | « Déconnexion » | connexion avec « Vous êtes déconnecté. » |
 | Mauvais identifiants | « Nom d'utilisateur ou mot de passe incorrect. » |
 | Mot de passe à changer | après connexion, toujours `/change-password` |
+| Mot de passe changé | arrivée directe sur la page d'accueil du rôle (plus de retour sur `/change-password`) |
 
 Pour simuler une session expirée : supprimer `access_token` et `refresh_token` du stockage local du navigateur (outils de développement), puis agir sur la page.
 
