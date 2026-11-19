@@ -153,7 +153,7 @@ export function GrossissementDetail({ grossissementId }: { grossissementId?: str
       )}
       {visitedSections.includes("environnement") && (
         <div hidden={activeSection !== "environnement"}>
-          <ParamEnvSection basinCategory="GROSSISSEMENT" />
+          <ParamEnvSection basinId={lot?.id_bassin ?? null} />
         </div>
       )}
       {visitedSections.includes("dashboard") && (

@@ -28,6 +28,7 @@ export const DROITS_ECRANS: readonly DroitEcran[] = [
 	{ motif: new RegExp(`^/bassins/${ID}$`), ressource: "bassins", action: "retrieve" },
 	// Environnement
 	{ motif: /^\/environnement\/new$/, ressource: "environnement", action: "create" },
+	{ motif: /^\/environnement$/, ressource: "environnement", action: "list" },
 	// Production : créations et modifications
 	{ motif: /^\/production\/ecloserie\/nouveau$/, ressource: "eclosions", action: "create" },
 	{ motif: /^\/production\/lots\/new$/, ressource: "lots", action: "create" },

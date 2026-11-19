@@ -226,6 +226,23 @@ Lecture pour les quatre rôles (A, D, G, E) ; aucune action d'écriture sur ces 
 | Erreur réseau | message et bouton « Réessayer » |
 | Largeurs | deux courbes par ligne (grille 2 × 2), une par ligne sous 900 px de large |
 
+## Paramètres environnementaux (menu « Paramètres environnementaux » `/environnement`, onglets des fiches traitement, stock, grossissement ; guide § 3 et § 6.3)
+
+| Rôle | Historique global (`/environnement`) | Fiche d'un lot (bassin du lot seulement) | Refus attendus |
+|---|---|---|---|
+| A | lecture, filtres bassin et date, « Modifier », « Supprimer » | lecture, « + Nouveau prélèvement », « Modifier », « Supprimer » | 400 affiché (bassin inactif, valeur hors bornes) |
+| D | idem A | idem A | idem A |
+| G | lecture, filtres | lecture seule | `/environnement/new` tapé à la main : refus |
+| E | lecture, filtres | lecture, « + Nouveau prélèvement » | idem A |
+
+Parcours : sur une fiche traitement, la section ne liste que le bassin du traitement, sans filtre de bassin ; saisir un prélèvement (bassin imposé) → il apparaît aussi dans `/environnement` avec le filtre de ce bassin. Pas de saisie sur la page globale.
+
+Cas limites :
+- heure saisie 08:30 → enregistrée `…T08:30:00+03:00`, réaffichée 08:30 dans le tableau et dans le formulaire de modification, quel que soit le fuseau du navigateur ;
+- modification d'une mesure dont le pH (ou un autre taux) n'est pas dans la liste des choix : la valeur enregistrée apparaît cochée ;
+- « Annuler » dans la boîte de suppression : rien n'est supprimé ;
+- double clic sur « Enregistrer » ou « Supprimer » : bouton désactivé pendant l'envoi.
+
 ## À automatiser plus tard (Playwright)
 
 Phase suivante, rien n'est installé pour l'instant. Un parcours par rôle sur la base `seed_grossissement` :

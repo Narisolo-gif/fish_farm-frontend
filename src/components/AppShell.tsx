@@ -28,6 +28,7 @@ const productionNavigation = [
   { label: "Traitement", href: "/production/traitement", icon: "✣" },
   { label: "Stocks", href: "/production/stock", icon: "▣" },
   { label: "Grossissements", href: "/production/grossissement", icon: "↟" },
+  { label: "Paramètres environnementaux", href: "/environnement", icon: "≈" },
 ];
 
 function Sidebar({ role, onLogout }: SidebarProps) {

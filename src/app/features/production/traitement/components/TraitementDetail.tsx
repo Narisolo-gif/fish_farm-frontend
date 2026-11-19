@@ -160,7 +160,7 @@ export function TraitementDetail({ traitementId }: { traitementId: string }) {
 			)}
 			{visitedSections.includes("environnement") && (
 				<div hidden={activeSection !== "environnement"}>
-					<ParamEnvSection />
+					<ParamEnvSection basinId={traitementDetail?.id_bassin ?? null} />
 				</div>
 			)}
 			{visitedSections.includes("cloture") && (
