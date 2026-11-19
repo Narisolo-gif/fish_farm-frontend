@@ -46,7 +46,7 @@ beforeEach(() => {
 	storage = memoire({ access_token: "A", refresh_token: "R" });
 	assign = vi.fn();
 	vi.stubGlobal("localStorage", storage);
-	vi.stubGlobal("window", { localStorage: storage, location: { assign } });
+	vi.stubGlobal("window", { localStorage: storage, location: { assign, pathname: "/production/lots" } });
 });
 
 afterEach(() => {
@@ -106,7 +106,7 @@ describe("apiRequest", () => {
 		expect(erreur.status).toBe(401);
 		expect(storage.store.has("access_token")).toBe(false);
 		expect(storage.store.has("refresh_token")).toBe(false);
-		expect(assign).toHaveBeenCalledWith("/login");
+		expect(assign).toHaveBeenCalledWith("/login?raison=session-expiree&suite=%2Fproduction%2Flots");
 		expect(appelsRefresh()).toBe(1);
 	});
 
