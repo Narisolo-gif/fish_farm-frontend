@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockApi } from "@/test/apiMock";
-import { cloturerLot, evacuer, filtresLots, getApercuClotureLot, getLotsGrossissement } from "./grossissementApi";
+import {
+	cloturerLot,
+	evacuer,
+	filtresLots,
+	getApercuClotureLot,
+	getHistoriqueClotures,
+	getLotsGrossissement,
+	getSuivi,
+} from "./grossissementApi";
 
 afterEach(() => {
 	vi.unstubAllGlobals();
@@ -58,5 +66,20 @@ describe("filtresLots", () => {
 			statut: "CLOTURE",
 		});
 		expect(filtresLots("ACTIF", {})).toEqual({ statut: "ACTIF" });
+	});
+});
+
+describe("suivi et historique des clôtures", () => {
+	it("getHistoriqueClotures({espece: \"TILAPIA\"}) → …/historique-clotures/?espece=TILAPIA", async () => {
+		const { appels } = mockApi(() => ({ body: [] }));
+		await getHistoriqueClotures({ espece: "TILAPIA", date_min: "" });
+		expect(appels[0].url).toMatch(/\/lots-grossissement\/historique-clotures\/\?espece=TILAPIA$/);
+	});
+
+	it("getSuivi(4) → GET …/4/suivi/", async () => {
+		const { appels } = mockApi(() => ({ body: { nombre_pesees: 0 } }));
+		await getSuivi(4);
+		expect(appels[0].url).toMatch(/\/lots-grossissement\/4\/suivi\/$/);
+		expect(appels[0].method).toBe("GET");
 	});
 });
