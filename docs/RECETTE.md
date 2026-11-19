@@ -226,6 +226,21 @@ Lecture pour les quatre rôles (A, D, G, E) ; aucune action d'écriture sur ces 
 | Erreur réseau | message et bouton « Réessayer » |
 | Largeurs | deux courbes par ligne (grille 2 × 2), une par ligne sous 900 px de large |
 
+## Paramètres environnementaux (sections « Paramètres environnementaux » des fiches, `/environnement/new`, guide § 3 et § 6.3)
+
+| Rôle | Visible | Masqué | Parcours nominal | Refus attendus |
+|---|---|---|---|---|
+| A | « Mise à jour paramètre », « Modifier », « Supprimer » | — | Comme D | — |
+| D | idem A | — | Saisir un prélèvement (date-heure, bassin, oxygène, températures, pH, nitrate, nitrite, ammoniac) → ligne ajoutée ; « Modifier » → formulaire prérempli (bassin figé) → « Enregistrer les modifications » ; « Supprimer » → confirmation → ligne retirée | 400 affiché (bassin inactif, valeur hors bornes) |
+| G | tableau des mesures | saisie, « Modifier », « Supprimer » | Lecture seule | `/environnement/new` tapé à la main : refus |
+| E | « Mise à jour paramètre » | « Modifier », « Supprimer » | Saisir un prélèvement | idem D |
+
+Cas limites :
+- heure saisie 08:30 → enregistrée `…T08:30:00+03:00`, réaffichée 08:30 dans le tableau et dans le formulaire de modification, quel que soit le fuseau du navigateur ;
+- modification d'une mesure dont le pH (ou un autre taux) n'est pas dans la liste des choix : la valeur enregistrée apparaît cochée ;
+- « Annuler » dans la boîte de suppression : rien n'est supprimé ;
+- double clic sur « Enregistrer » ou « Supprimer » : bouton désactivé pendant l'envoi.
+
 ## À automatiser plus tard (Playwright)
 
 Phase suivante, rien n'est installé pour l'instant. Un parcours par rôle sur la base `seed_grossissement` :
