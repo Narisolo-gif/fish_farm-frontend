@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Breadcrumb, PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/components/PageHeader";
 import { ProvendeForm } from "@/app/features/production/shared/provende-ui/components/ProvendeForm";
 import { creerProvende, getTypesProvende } from "@/app/features/production/shared/provende-ui/services/provendeApi";
 import type { TypeProvende } from "@/app/features/production/shared/provende-ui/types/provende.types";
@@ -34,7 +34,6 @@ export default function NouvelleProvendePage() {
 
 	return (
 		<div className="page">
-			<Breadcrumb items={["Provenderies", "Nouvelle provende"]} />
 			<PageHeader title="Nouvelle provende" description="Ajoutez une provende au catalogue." />
 			{error && <p className="form-error" role="alert">{error}</p>}
 			{isLoading ? (

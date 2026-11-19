@@ -153,7 +153,6 @@ export default function UtilisateursPage() {
 	return (
 		<div className="page">
 			<PageHeader
-				eyebrow="Comptes"
 				title="Utilisateurs"
 				description="Comptes et rôles des membres de l'équipe."
 				action={peutCreer ? <Button href="/utilisateurs/new">+ Ajouter un utilisateur</Button> : undefined}

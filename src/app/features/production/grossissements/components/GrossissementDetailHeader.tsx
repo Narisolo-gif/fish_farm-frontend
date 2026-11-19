@@ -36,7 +36,7 @@ export function GrossissementDetailHeader({
 
 	return (
 		<>
-			<PageHeader eyebrow="Production" title={lot ? `Lot de grossissement ${lot.code}` : "Suivi du grossissement"} action={actions} />
+			<PageHeader title={lot ? `Lot de grossissement ${lot.code}` : "Suivi du grossissement"} action={actions} />
 			<dl className="treatment-meta">
 				<div>
 					<dt>Lot d&apos;origine</dt>

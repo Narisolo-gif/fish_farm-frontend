@@ -28,7 +28,7 @@ export function StockDetailHeader({
 
 	return (
 		<>
-			<PageHeader eyebrow="Production" title="Détail du stock" />
+			<PageHeader title={stock ? `Stock du lot ${stock.reference_lot}` : "Stock"} />
 			<dl className="stock-meta">
 				<div>
 					<dt>Date de mise en stock</dt>

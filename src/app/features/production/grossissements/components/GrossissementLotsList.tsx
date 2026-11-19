@@ -68,7 +68,6 @@ export function GrossissementLotsList() {
 	return (
 		<div className="page">
 			<PageHeader
-				eyebrow="Production · Grossissement"
 				title="Suivi des lots en cours"
 				description="Lots en grossissement : poids moyen actuel et prochaine pesée. Les courbes sont dans l'onglet Dashboard de chaque fiche."
 				action={peutSortir ? <Button href="/production/grossissement/nouveau">+ Sortir un lot du stock</Button> : undefined}

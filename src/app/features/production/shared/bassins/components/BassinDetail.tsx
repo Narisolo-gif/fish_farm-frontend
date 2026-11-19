@@ -124,7 +124,6 @@ export function BassinDetail({ bassinId }: { bassinId: string }) {
 
 	return (
 		<div className="page">
-			<Link className="lot-back-link" href="/bassins">← Bassins</Link>
 			<PageHeader
 				eyebrow={`Bassin · ${categorieLabel(bassin.categorie)}`}
 				title={bassin.reference}

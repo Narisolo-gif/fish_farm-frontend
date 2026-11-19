@@ -64,7 +64,6 @@ export default function BassinsPage() {
 	return (
 		<div className="page">
 			<PageHeader
-				eyebrow="Production"
 				title="Bassins et hapas"
 				description="Bassins de la ferme et leurs hapas."
 				action={peutCreer ? <Button href="/bassins/new">+ Nouveau bassin</Button> : undefined}

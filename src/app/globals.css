@@ -3145,3 +3145,21 @@ tr:last-child td {
         animation-duration: 3s
     }
 }
+
+.page-retour {
+    display: inline-block;
+    margin-bottom: 10px
+}
+
+/* Menu du profil : nom puis rôle */
+.profile-dropdown strong {
+    border-bottom: 0;
+    padding-bottom: 2px
+}
+
+.profile-role {
+    padding: 0 6px 8px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12px
+}

@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { Button } from "@/components/ui";
-import { Breadcrumb, PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/components/PageHeader";
 import { ApiError, MESSAGE_403, messagesHorsChamps } from "@/lib/apiErrors";
 import { useCurrentUser } from "@/lib/currentUser";
 import { rolesAttribuables } from "@/app/utilisateurs/comptes.logic";
@@ -80,7 +80,6 @@ export default function NewUserPage() {
 	if (cree) {
 		return (
 			<div className="page">
-				<Breadcrumb items={["Utilisateurs", "Nouveau"]} />
 				<PageHeader title="Compte créé" description={`Le compte ${cree.username} est prêt.`} />
 				<div className="mot-de-passe-temporaire" role="status">
 					<p>
@@ -95,7 +94,6 @@ export default function NewUserPage() {
 
 	return (
 		<div className="page">
-			<Breadcrumb items={["Utilisateurs", "Nouveau"]} />
 			<PageHeader title="Nouvel utilisateur" description="Créez un accès pour un membre de l'équipe ; un mot de passe temporaire est généré." />
 			<form className="form-card" onSubmit={handleSubmit}>
 				{erreurs.map((texte) => (

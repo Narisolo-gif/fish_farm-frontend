@@ -27,7 +27,7 @@ export function TraitementDetailHeader({
 
 	return (
 		<>
-			<PageHeader eyebrow="Production" title="Détail du traitement" />
+			<PageHeader title={referenceLot ? `Traitement du lot ${referenceLot}` : "Traitement"} />
 			<dl className="treatment-meta">
 				<div>
 					<dt>Date d&apos;ouverture</dt>

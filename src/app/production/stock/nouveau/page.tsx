@@ -1,4 +1,4 @@
-import { Breadcrumb, PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/components/PageHeader";
 import { StockForm } from "@/app/features/production/stocks/components/StockForm";
 
 export default async function NewStockPage({
@@ -11,9 +11,7 @@ export default async function NewStockPage({
 
     return (
         <div className="page">
-            <Breadcrumb items={["Lot stockage", "Nouveau"]} />
             <PageHeader
-                eyebrow="Production"
                 title="Mettre en stock"
                 description="Répartissez l'effectif du lot sur les hapas d'un bassin de stock."
             />

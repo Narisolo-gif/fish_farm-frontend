@@ -68,7 +68,6 @@ export function HistoriqueClotures() {
 	return (
 		<div className="page">
 			<PageHeader
-				eyebrow="Production · Grossissement"
 				title="Historique des lots clôturés"
 				description="Cycles de grossissement terminés, du plus récent au plus ancien."
 			/>

@@ -27,19 +27,19 @@ export function LotActions({
 	onError: (message: string) => void;
 }) {
 	const [isBusy, setIsBusy] = useState(false);
+	const [confirmation, setConfirmation] = useState(false);
 	const { user } = useCurrentUser();
 	const actions = actionsLot(user?.role?.libelle, lot);
 
 	async function handleDelete() {
-		if (!window.confirm(`Supprimer définitivement le lot ${lot.reference} ?`)) {
-			return;
-		}
 		setIsBusy(true);
 		try {
 			await deleteLot(lot.id);
+			setConfirmation(false);
 			onDeleted(lot);
 		} catch (error) {
 			onError(error instanceof Error ? error.message : "Impossible de supprimer ce lot.");
+			setConfirmation(false);
 			setIsBusy(false);
 		}
 	}
@@ -60,13 +60,35 @@ export function LotActions({
 				<button
 					type="button"
 					className="button button-danger icon-button"
-					onClick={() => void handleDelete()}
+					onClick={() => setConfirmation(true)}
 					disabled={isBusy}
 					aria-label={`Supprimer le lot ${lot.reference}`}
 					title="Supprimer"
 				>
 					<ActionIcon name="delete" />
 				</button>
+			)}
+			{confirmation && (
+				<div className="user-dialog-backdrop" role="presentation" onClick={() => !isBusy && setConfirmation(false)}>
+					<div
+						className="user-dialog"
+						role="dialog"
+						aria-modal="true"
+						aria-labelledby={`suppression-lot-${lot.id}`}
+						onClick={(event) => event.stopPropagation()}
+					>
+						<h2 id={`suppression-lot-${lot.id}`}>Supprimer le lot {lot.reference} ?</h2>
+						<p className="helper-text">La suppression est définitive.</p>
+						<div className="form-actions">
+							<button className="button button-ghost" type="button" onClick={() => setConfirmation(false)} disabled={isBusy}>
+								Annuler
+							</button>
+							<button className="button button-danger" type="button" onClick={() => void handleDelete()} disabled={isBusy}>
+								{isBusy ? "Suppression..." : "Supprimer"}
+							</button>
+						</div>
+					</div>
+				</div>
 			)}
 		</div>
 	);

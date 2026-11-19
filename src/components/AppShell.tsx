@@ -4,30 +4,20 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AccesProtege } from "@/components/AccesProtege";
 import { peutOuvrir } from "@/lib/acces";
+import { pageAccueil } from "@/lib/accueil";
 import { logout } from "@/lib/apiClient";
 import { urlConnexion } from "@/lib/connexion";
 import { useCurrentUser } from "@/lib/currentUser";
-import { afficheMenuProduction, lienActif, NAVIGATION_PRINCIPALE, ongletActif } from "@/lib/navigation";
+import { afficheMenuProduction, lienActif, NAVIGATION_PRINCIPALE, NAVIGATION_PRODUCTION, ongletActif } from "@/lib/navigation";
 
 type SidebarProps = {
   role: string | undefined;
   pathname: string;
-  onLogout: () => void;
 };
 
-const productionNavigation = [
-  { label: "Reproduction", href: "/production/reproduction", icon: "♡" },
-  { label: "Écloserie", href: "/production/ecloserie", icon: "◯" },
-  { label: "Lots", href: "/production/lots", icon: "▤" },
-  { label: "Traitement", href: "/production/traitement", icon: "✣" },
-  { label: "Stocks", href: "/production/stock", icon: "▣" },
-  { label: "Grossissements", href: "/production/grossissement", icon: "↟" },
-  { label: "Paramètres environnementaux", href: "/environnement", icon: "≈" },
-];
-
-function Sidebar({ role, pathname, onLogout }: SidebarProps) {
+function Sidebar({ role, pathname }: SidebarProps) {
   // Un lien n'apparaît que si son écran est accessible (droit API, voir `acces.ts`).
-  const navigation = productionNavigation.filter((item) => peutOuvrir(role, item.href));
+  const navigation = NAVIGATION_PRODUCTION.filter((item) => peutOuvrir(role, item.href));
 
   return (
     <aside className="sidebar">
@@ -45,14 +35,6 @@ function Sidebar({ role, pathname, onLogout }: SidebarProps) {
           </Link>
         ))}
       </nav>
-      <button
-        type="button"
-        className="side-link"
-        onClick={onLogout}
-        style={{ marginTop: "auto", width: "100%", border: 0, background: "transparent", textAlign: "left" }}
-      >
-        Déconnexion
-      </button>
     </aside>
   );
 }
@@ -76,7 +58,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <Link href="/" className="brand">
+        <Link href={user ? pageAccueil(role ?? null, false) : "/"} className="brand">
           <span className="brand-mark">F</span>
           <span>
             Fish Farm <em>Anosy</em>
@@ -105,20 +87,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </summary>
             <div className="profile-dropdown">
               <strong>{username}</strong>
+              {role && <span className="profile-role">{role}</span>}
               <button type="button" onClick={handleLogout}>Déconnexion</button>
             </div>
           </details>
         </div>
       </header>
       <div className="workspace">
-        {afficheMenuProduction(pathname) && <Sidebar role={role} pathname={pathname} onLogout={handleLogout} />}
+        {afficheMenuProduction(pathname) && <Sidebar role={role} pathname={pathname} />}
         <main className="main-content">
           <AccesProtege chemin={pathname}>{children}</AccesProtege>
         </main>
       </div>
       <footer className="footer">
         <span>Fish Farm Anosy</span>
-        <span>© 2025 · Prototype frontend</span>
+        <span>Gestion de la production piscicole</span>
       </footer>
     </div>
   );

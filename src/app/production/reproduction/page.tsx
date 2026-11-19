@@ -5,8 +5,7 @@ export default function ReproductionPage() {
 	return (
 		<div className="page reproduction-page">
 			<PageHeader
-				eyebrow="PRODUCTION · REPRODUCTION"
-				title="Reproduction — Vue d'ensemble"
+				title="Reproduction"
 				description="Suivi des bassins, paramètres environnementaux et pontes."
 			/>
 			<ReproductionDashboard />

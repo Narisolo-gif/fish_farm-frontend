@@ -82,7 +82,6 @@ export default function LotsPage() {
 	return (
 		<div className="page">
 			<PageHeader
-				eyebrow="Production"
 				title="Lots"
 				description="Historique des lots issus des éclosions et suivi de leur stade."
 				action={peutCreerLot ? <Button href="/production/lots/new">+ Nouveau lot</Button> : undefined}

@@ -3,7 +3,7 @@
 import { type FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
-import { Breadcrumb, PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/components/PageHeader";
 import { ApiError, messagesHorsChamps } from "@/lib/apiErrors";
 import { accepteHapas, corpsBassin } from "@/app/features/production/shared/bassins/bassin.logic";
 import { creerBassin } from "@/app/features/production/shared/bassins/services/bassinApi";
@@ -61,7 +61,6 @@ export default function NewBasinPage() {
 
 	return (
 		<div className="page">
-			<Breadcrumb items={["Bassins", "Nouveau"]} />
 			<PageHeader title="Nouveau bassin" description="Ajoutez un bassin et, selon sa catégorie, ses hapas." />
 			<form className="form-card wide" onSubmit={handleSubmit}>
 				{erreurs.map((texte) => (

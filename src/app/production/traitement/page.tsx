@@ -108,7 +108,6 @@ export default function TraitementsPage() {
 	return (
 		<div className="page">
 			<PageHeader
-				eyebrow="Production"
 				title="Traitements"
 				description="Suivi des lots en traitement."
 				action={peutOuvrir ? <Button href="/production/traitement/nouveau">+ Ouvrir un traitement</Button> : undefined}

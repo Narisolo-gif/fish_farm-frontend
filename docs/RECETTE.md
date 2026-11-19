@@ -335,3 +335,15 @@ Phase suivante, rien n'est installé pour l'instant. Un parcours par rôle sur l
 | Après une saisie (pesée, mortalité…) | le contenu reste affiché pendant le rechargement |
 | Lecteur d'écran | « Chargement de … » annoncé ; le dessin est ignoré |
 | Réglage « réduire les animations » | animations ralenties |
+
+## Cohérence (étape 14, lot B)
+
+| Vérification | Attendu |
+|---|---|
+| Libellé au-dessus du titre | même forme partout, déduite du menu : « Production · Lots », « Production · Stocks », « Bassins », « Provenderies », « Utilisateurs »… (fiche bassin : « Bassin · catégorie ») |
+| Lien de retour | sur chaque fiche et chaque formulaire : « ← Traitement », « ← Stocks », « ← Grossissements », « ← Lots », « ← Bassins », « ← Utilisateurs »… ; aucun sur les listes ; plus de fil d'Ariane « Accueil / … » |
+| Titres | « Stocks », « Reproduction », « Écloserie » ; fiches : « Traitement du lot … », « Stock du lot … », « Lot de grossissement … » |
+| Suppression d'un lot | boîte de dialogue de l'application (plus la fenêtre du navigateur) |
+| Logo | mène à l'accueil du rôle, sans passer par « Vérification de la session... » |
+| Menu du profil | nom et rôle ; seule entrée « Déconnexion » de l'application (plus dans le menu latéral) |
+| Pied de page | « Fish Farm Anosy · Gestion de la production piscicole » |

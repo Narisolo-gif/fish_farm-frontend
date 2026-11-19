@@ -101,7 +101,6 @@ export default function ProvenderiesPage() {
 	return (
 		<div className="page">
 			<PageHeader
-				eyebrow="Production"
 				title="Provenderies"
 				description="Catalogue des provendes utilisées dans les distributions. Les quantités distribuées sont dans les journaux des fiches."
 				action={peutCreer ? <Button href="/provende/new">+ Nouvelle provende</Button> : undefined}

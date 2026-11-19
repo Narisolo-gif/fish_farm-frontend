@@ -82,8 +82,7 @@ export default function StocksPage() {
     return (
         <div className="page">
             <PageHeader
-                eyebrow="Production"
-                title="Stockage"
+                title="Stocks"
                 description="Historiques des stocks."
                 action={peutMettreEnStock ? <Button href="/production/stock/nouveau">+ Mettre en stock</Button> : undefined}
             />
