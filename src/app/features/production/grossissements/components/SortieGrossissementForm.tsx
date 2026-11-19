@@ -478,7 +478,7 @@ export function SortieGrossissementForm({ initialStockId }: { initialStockId?: s
 					</button>
 				) : (
 					<button className="button button-primary" type="submit" disabled={isSubmitting || !cle}>
-						{isSubmitting ? "Validation..." : "Valider"}
+						{isSubmitting ? "Validation…" : "Valider"}
 					</button>
 				)}
 			</div>
@@ -504,7 +504,7 @@ export function SortieGrossissementForm({ initialStockId }: { initialStockId?: s
 								Revenir au formulaire
 							</button>
 							<button className="button button-primary" type="button" onClick={() => creer(true)} disabled={isSubmitting}>
-								{isSubmitting ? "Validation..." : "Confirmer et créer le lot"}
+								{isSubmitting ? "Validation…" : "Confirmer et créer le lot"}
 							</button>
 						</div>
 					</div>

@@ -37,7 +37,7 @@ export function ReproductionBasinHeader({
 						disabled={isLoading || basins.length === 0}
 					>
 						{basins.length === 0 && (
-							<option value="">{isLoading ? "Chargement des bassins..." : "Aucun bassin de reproduction"}</option>
+							<option value="">{isLoading ? "Chargement des bassins…" : "Aucun bassin de reproduction"}</option>
 						)}
 						{basins.map((basin) => (
 							<option value={basin.id} key={basin.id}>

@@ -179,7 +179,7 @@ export default function UtilisateursPage() {
 								setSearchTerm(value);
 								goToPage(1);
 							}}
-							placeholder="Nom, email, rôle..."
+							placeholder="Nom, email, rôle…"
 							label="Rechercher un utilisateur"
 						/>
 						<span className="list-result-count">
@@ -291,7 +291,7 @@ export default function UtilisateursPage() {
 							<div className="form-actions">
 								<button type="button" className="button button-ghost" onClick={() => setEditingUser(null)} disabled={saving}>Annuler</button>
 								<button type="submit" className="button button-primary" disabled={saving || attribuables.length === 0}>
-									{saving ? "Enregistrement..." : "Enregistrer"}
+									{saving ? "Enregistrement…" : "Enregistrer"}
 								</button>
 							</div>
 						</form>
@@ -311,7 +311,7 @@ export default function UtilisateursPage() {
 								Annuler
 							</button>
 							<button className="button button-primary" type="button" onClick={() => void confirmerReinitialisation()} disabled={actionUserId !== null}>
-								{actionUserId !== null ? "Réinitialisation..." : "Réinitialiser"}
+								{actionUserId !== null ? "Réinitialisation…" : "Réinitialiser"}
 							</button>
 						</div>
 					</div>

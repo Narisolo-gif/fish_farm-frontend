@@ -14,11 +14,7 @@ import {
     type StockRecord,
 } from "@/app/features/production/stocks/services/stockApi";
 import { Squelette } from "@/components/Chargement";
-
-function formatDate(value: string) {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("fr-FR");
-}
+import { formatDate } from "@/lib/formatters";
 
 export default function StocksPage() {
     const peutMettreEnStock = useCan("stocks", "create");
@@ -99,7 +95,7 @@ export default function StocksPage() {
                                     setSearch(value);
                                     goToPage(1);
                                 }}
-                                placeholder="Référence lot, bassin ou hapa..."
+                                placeholder="Référence lot, bassin ou hapa…"
                                 label="Rechercher dans l'historique des stocks"
                             />
                             <span className="list-result-count" aria-live="polite">

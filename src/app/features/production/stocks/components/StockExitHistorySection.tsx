@@ -18,6 +18,7 @@ import {
 	type StatutSortieStock,
 } from "@/app/features/production/stocks/types/sortieStock.types";
 import { Squelette } from "@/components/Chargement";
+import { formatDateHeure } from "@/lib/formatters";
 
 const rowsPerPage = 5;
 
@@ -27,14 +28,6 @@ const STATUT_BADGES: Record<StatutSortieStock, string> = {
 	VALIDEE: "badge badge-green",
 	ANNULEE: "badge badge-amber",
 };
-
-function formatDateTime(value: string | null) {
-	if (!value) return "—";
-	const date = new Date(value);
-	return Number.isNaN(date.getTime())
-		? value
-		: date.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
-}
 
 function formatEffectif(value: number | null) {
 	return value === null ? "—" : value.toLocaleString("fr-FR");
@@ -103,7 +96,7 @@ export function StockExitHistorySection({
 					sortie.observation,
 					sortie.justification_ecart,
 					sortie.motif_annulation,
-					formatDateTime(sortie.date_sortie),
+					formatDateHeure(sortie.date_sortie),
 				],
 				search,
 			),
@@ -140,7 +133,7 @@ export function StockExitHistorySection({
 								setSearch(value);
 								goToPage(1);
 							}}
-							placeholder="Bassin, statut, observation..."
+							placeholder="Bassin, statut, observation…"
 							label="Filtrer l'historique des sorties"
 						/>
 						<label className="journal-filter">
@@ -177,7 +170,7 @@ export function StockExitHistorySection({
 								"Actions",
 							]}
 							rows={visible.map((sortie) => [
-								formatDateTime(sortie.date_sortie),
+								formatDateHeure(sortie.date_sortie),
 								TYPE_SORTIE_LABELS[sortie.type_sortie] ?? sortie.type_sortie,
 								`${sortie.reference_bassin_source ?? "—"} → ${sortie.reference_bassin_destination}`,
 								sortie.lignes.length > 0
@@ -212,7 +205,7 @@ export function StockExitHistorySection({
 												setMessage("");
 												setAnnulation(sortie);
 											}}
-											aria-label={`Annuler la sortie du ${formatDateTime(sortie.date_sortie)}`}
+											aria-label={`Annuler la sortie du ${formatDateHeure(sortie.date_sortie)}`}
 											title="Annuler"
 										>
 											<ActionIcon name="cancel" />
@@ -241,7 +234,7 @@ export function StockExitHistorySection({
 			{annulation && (
 				<AnnulationDialog
 					title="Annuler la sortie"
-					description={`Sortie validée du ${formatDateTime(annulation.date_sortie)} vers ${annulation.reference_bassin_destination}. Les mouvements d'effectif seront annulés, le lot de grossissement créé sera supprimé et le lot repassera en stock. Impossible si le lot de grossissement a déjà un poids initial ou un historique.`}
+					description={`Sortie validée du ${formatDateHeure(annulation.date_sortie)} vers ${annulation.reference_bassin_destination}. Les mouvements d'effectif seront annulés, le lot de grossissement créé sera supprimé et le lot repassera en stock. Impossible si le lot de grossissement a déjà un poids initial ou un historique.`}
 					onClose={() => setAnnulation(null)}
 					onConfirm={async (motif) => {
 						await annulerSortie(annulation.id, motif);

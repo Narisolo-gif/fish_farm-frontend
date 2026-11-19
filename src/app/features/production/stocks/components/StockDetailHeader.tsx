@@ -3,11 +3,7 @@ import { StockFeatureNav } from "@/app/features/production/stocks/components/Sto
 import type { StockRecord } from "@/app/features/production/stocks/services/stockApi";
 import type { StockSection } from "@/app/features/production/stocks/types/stock.types";
 import { SqueletteTexte } from "@/components/Chargement";
-
-function formatDate(date: string) {
-	const [annee, mois, jour] = date.slice(0, 10).split("-");
-	return annee && mois && jour ? `${jour}/${mois}/${annee}` : date;
-}
+import { formatDate } from "@/lib/formatters";
 
 const FINALITE_LABELS: Record<string, string> = { GROSSISSEMENT: "Grossissement", VENTE: "Vente" };
 

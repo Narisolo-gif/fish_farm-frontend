@@ -84,7 +84,7 @@ export function LotActions({
 								Annuler
 							</button>
 							<button className="button button-danger" type="button" onClick={() => void handleDelete()} disabled={isBusy}>
-								{isBusy ? "Suppression..." : "Supprimer"}
+								{isBusy ? "Suppression…" : "Supprimer"}
 							</button>
 						</div>
 					</div>

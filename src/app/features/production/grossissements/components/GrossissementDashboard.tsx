@@ -3,18 +3,12 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { StatCard } from "@/components/ui";
-import { formatDecimal } from "@/lib/formatters";
+import { formatDate, formatDecimal } from "@/lib/formatters";
 import { CourbeSuivi } from "@/app/features/production/grossissements/components/CourbeSuivi";
 import { getSuivi } from "@/app/features/production/grossissements/services/grossissementApi";
 import { cartesSuivi, pointsCourbe } from "@/app/features/production/grossissements/suivi.logic";
 import type { LotGrossissementRecord, SuiviLot } from "@/app/features/production/grossissements/types/grossissement.types";
 import { Squelette } from "@/components/Chargement";
-
-function formatDate(value: string | null | undefined) {
-	if (!value) return "—";
-	const [annee, mois, jour] = value.slice(0, 10).split("-");
-	return annee && mois && jour ? `${jour}/${mois}/${annee}` : value;
-}
 
 const MESURES_ENV: { cle: string; libelle: string; unite: string }[] = [
 	{ cle: "temperature_eau", libelle: "Température de l'eau", unite: "°C" },

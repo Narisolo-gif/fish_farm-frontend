@@ -153,7 +153,7 @@ export default function ChangePasswordPage() {
 				{success && <p className="form-success" role="status">{success}</p>}
 
 				<button className="button button-primary" type="submit" disabled={loading || !passwordIsValid}>
-					{loading ? "Modification..." : "Modifier le mot de passe"}
+					{loading ? "Modification…" : "Modifier le mot de passe"}
 				</button>
 
 				<Link className="back-link" href="/login">Retour à la connexion</Link>

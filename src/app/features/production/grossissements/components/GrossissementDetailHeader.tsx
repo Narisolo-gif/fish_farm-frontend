@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
-import { formatDecimal } from "@/lib/formatters";
+import { formatDate, formatDecimal } from "@/lib/formatters";
 import { GrossissementFeatureNav } from "@/app/features/production/grossissements/components/GrossissementFeatureNav";
 import type {
 	GrossissementSection,
@@ -9,12 +9,6 @@ import type {
 } from "@/app/features/production/grossissements/types/grossissement.types";
 import { especeLabel } from "@/app/features/production/shared/mortalite-ui/types/mortalite.types";
 import { SqueletteTexte } from "@/components/Chargement";
-
-function formatDate(value: string | null | undefined) {
-	if (!value) return "—";
-	const [annee, mois, jour] = value.slice(0, 10).split("-");
-	return annee && mois && jour ? `${jour}/${mois}/${annee}` : value;
-}
 
 /** En-tête de la fiche : valeurs calculées par le backend (guide § 4.7), affichées sans recalcul. */
 export function GrossissementDetailHeader({

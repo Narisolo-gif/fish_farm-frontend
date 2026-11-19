@@ -20,13 +20,9 @@ import {
 } from "@/app/features/production/shared/provende-ui/services/provendeApi";
 import type { Provende, TypeProvende } from "@/app/features/production/shared/provende-ui/types/provende.types";
 import { Squelette } from "@/components/Chargement";
+import { formatDate } from "@/lib/formatters";
 
 const rowsPerPage = 10;
-
-function formatDate(value: string) {
-	const [annee, mois, jour] = value.slice(0, 10).split("-");
-	return annee && mois && jour ? `${jour}/${mois}/${annee}` : value;
-}
 
 /**
  * Provenderies : catalogue des provendes (types et références). Le backend ne tient pas de stock
@@ -135,7 +131,7 @@ export default function ProvenderiesPage() {
 								setSearch(value);
 								goToPage(1);
 							}}
-							placeholder="Référence, remarques..."
+							placeholder="Référence, remarques…"
 							label="Rechercher une provende"
 						/>
 						<label className="journal-filter">
@@ -244,7 +240,7 @@ export default function ProvenderiesPage() {
 								Annuler
 							</button>
 							<button className="button button-danger" type="button" onClick={() => void confirmerSuppression()} disabled={isDeleting}>
-								{isDeleting ? "Suppression..." : "Supprimer"}
+								{isDeleting ? "Suppression…" : "Supprimer"}
 							</button>
 						</div>
 					</div>

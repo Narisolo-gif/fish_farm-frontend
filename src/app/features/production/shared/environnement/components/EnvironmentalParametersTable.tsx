@@ -4,13 +4,10 @@ import type {
 	EnvironmentalBasin,
 	EnvironmentalMeasurement,
 } from "@/app/features/production/shared/environnement/types/environment.types";
+import { formatDateHeure } from "@/lib/formatters";
 
 function displayValue(value: number | string, unit = "") {
 	return `${Number(value).toLocaleString("fr-FR")}${unit}`;
-}
-
-function dateHeure(value: string) {
-	return new Date(value).toLocaleString("fr-FR", { timeZone: "Indian/Antananarivo", dateStyle: "short", timeStyle: "short" });
 }
 
 /** Mesures environnementales ; « Modifier » et « Supprimer » seulement si l'appelant les fournit (A, D). */
@@ -45,7 +42,7 @@ export function EnvironmentalParametersTable({
 			]}
 			rows={measurements.map((measurement) => [
 				basinReferences.get(measurement.bassin) ?? `Bassin ${measurement.bassin}`,
-				dateHeure(measurement.date_heure_prelevement),
+				formatDateHeure(measurement.date_heure_prelevement),
 				displayValue(measurement.temperature_eau, " °C"),
 				displayValue(measurement.temperature_air, " °C"),
 				displayValue(measurement.oxygene, " mg/L"),
@@ -61,7 +58,7 @@ export function EnvironmentalParametersTable({
 										type="button"
 										className="button button-ghost icon-button"
 										onClick={() => onEdit(measurement)}
-										aria-label={`Modifier le prélèvement du ${dateHeure(measurement.date_heure_prelevement)}`}
+										aria-label={`Modifier le prélèvement du ${formatDateHeure(measurement.date_heure_prelevement)}`}
 										title="Modifier"
 									>
 										<ActionIcon name="edit" />
@@ -72,7 +69,7 @@ export function EnvironmentalParametersTable({
 										type="button"
 										className="button button-danger icon-button"
 										onClick={() => onDelete(measurement)}
-										aria-label={`Supprimer le prélèvement du ${dateHeure(measurement.date_heure_prelevement)}`}
+										aria-label={`Supprimer le prélèvement du ${formatDateHeure(measurement.date_heure_prelevement)}`}
 										title="Supprimer"
 									>
 										<ActionIcon name="delete" />

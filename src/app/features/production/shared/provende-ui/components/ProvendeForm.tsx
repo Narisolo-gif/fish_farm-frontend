@@ -115,7 +115,7 @@ export function ProvendeForm({
 					Annuler
 				</button>
 				<button className="button button-primary" type="submit" disabled={isSubmitting}>
-					{isSubmitting ? "Enregistrement..." : provende ? "Enregistrer les modifications" : "Créer la provende"}
+					{isSubmitting ? "Enregistrement…" : provende ? "Enregistrer les modifications" : "Créer la provende"}
 				</button>
 			</div>
 		</form>

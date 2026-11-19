@@ -6,7 +6,7 @@ import { DataTable } from "@/components/DataTable";
 import { ApiError, messagesHorsChamps } from "@/lib/apiErrors";
 import { useCan } from "@/lib/currentUser";
 import { dernierAppelSeul } from "@/lib/dernierAppel";
-import { formatDecimal, todayIso } from "@/lib/formatters";
+import { formatDate, formatDecimal, todayIso } from "@/lib/formatters";
 import {
 	cloturerTraitement,
 	getApercuCloture,
@@ -16,11 +16,6 @@ import type {
 	TraitementDetailData,
 } from "@/app/features/production/traitement/types/traitement.types";
 import { Squelette } from "@/components/Chargement";
-
-function formatDate(date: string) {
-	const [annee, mois, jour] = date.slice(0, 10).split("-");
-	return annee && mois && jour ? `${jour}/${mois}/${annee}` : date;
-}
 
 function nombre(valeur: number) {
 	return valeur.toLocaleString("fr-FR");
@@ -272,7 +267,7 @@ export function ClotureSection({
 						{erreurDate.map((texte) => (
 							<p key={texte} className="form-error" role="alert">{texte}</p>
 						))}
-						{chargementApercu && !apercu && <p className="helper-text" role="status">Calcul de l&apos;aperçu...</p>}
+						{chargementApercu && !apercu && <p className="helper-text" role="status">Calcul de l&apos;aperçu…</p>}
 						{apercu && <ApercuBilan apercu={apercu} />}
 						{apercu && !apercu.cloturable && apercu.raison_refus && (
 							<p className="form-error" role="alert">{apercu.raison_refus}</p>
@@ -285,7 +280,7 @@ export function ClotureSection({
 								Annuler
 							</button>
 							<button className="button button-primary" type="button" onClick={() => void valider()} disabled={okDesactive}>
-								{envoi ? "Clôture..." : "OK"}
+								{envoi ? "Clôture…" : "OK"}
 							</button>
 						</div>
 					</section>

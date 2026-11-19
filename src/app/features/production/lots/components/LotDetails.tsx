@@ -16,13 +16,7 @@ import {
 	type LotRecord,
 } from "@/app/features/production/lots/types/lot.types";
 import { Squelette } from "@/components/Chargement";
-
-function formatDateTime(value: string) {
-	const date = new Date(value);
-	return Number.isNaN(date.getTime())
-		? value
-		: date.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
-}
+import { formatDateHeure } from "@/lib/formatters";
 
 function formatNumber(value: number) {
 	return value.toLocaleString("fr-FR");
@@ -193,7 +187,7 @@ export function LotDetails({ lotId }: { lotId: string }) {
 				</article>
 				<article className="lot-info-panel">
 					<h2>Date de création</h2>
-					<p>{formatDateTime(lot.date_creation)}</p>
+					<p>{formatDateHeure(lot.date_creation)}</p>
 				</article>
 				<article className="lot-info-panel">
 					<h2>Observations</h2>
@@ -201,7 +195,7 @@ export function LotDetails({ lotId }: { lotId: string }) {
 				</article>
 				<article className="lot-info-panel">
 					<h2>Enregistrement</h2>
-					<p>Créé le {formatDateTime(lot.created_at)}<br />Modifié le {formatDateTime(lot.updated_at)}</p>
+					<p>Créé le {formatDateHeure(lot.created_at)}<br />Modifié le {formatDateHeure(lot.updated_at)}</p>
 				</article>
 			</section>
 		</div>

@@ -120,7 +120,7 @@ export function PonteForm({
 					Annuler
 				</button>
 				<button className="button button-primary" type="submit" disabled={isSubmitting || reproductions.length === 0}>
-					{isSubmitting ? "Enregistrement..." : "Enregistrer la ponte"}
+					{isSubmitting ? "Enregistrement…" : "Enregistrer la ponte"}
 				</button>
 			</div>
 		</form>

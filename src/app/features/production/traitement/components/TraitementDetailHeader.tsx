@@ -2,11 +2,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { TraitementFeatureNav } from "@/app/features/production/traitement/components/TraitementFeatureNav";
 import type { TraitementSection } from "@/app/features/production/traitement/types/traitement.types";
 import { SqueletteTexte } from "@/components/Chargement";
-
-function formatDate(date: string) {
-	const [annee, mois, jour] = date.slice(0, 10).split("-");
-	return annee && mois && jour ? `${jour}/${mois}/${annee}` : date;
-}
+import { formatDate } from "@/lib/formatters";
 
 export function TraitementDetailHeader({
 	dateOuverture,

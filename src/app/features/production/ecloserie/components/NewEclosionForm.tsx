@@ -179,7 +179,7 @@ export function NewEclosionForm() {
 					type="submit"
 					disabled={isLoadingPontes || Boolean(pontesError) || pontes.length === 0 || isSubmitting}
 				>
-					{isSubmitting ? "Enregistrement..." : "Enregistrer l'éclosion"}
+					{isSubmitting ? "Enregistrement…" : "Enregistrer l'éclosion"}
 				</button>
 			</div>
 		</form>

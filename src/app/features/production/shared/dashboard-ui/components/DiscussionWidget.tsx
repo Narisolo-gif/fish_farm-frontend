@@ -11,7 +11,7 @@ type DiscussionMessage = {
 export function DiscussionWidget({
   title,
   description,
-  placeholder = "Écrire un message...",
+  placeholder = "Écrire un message…",
 }: {
   title: string;
   description: string;

@@ -80,7 +80,7 @@ export default function BassinsPage() {
 								setSearch(value);
 								goToPage(1);
 							}}
-							placeholder="Référence, hapa..."
+							placeholder="Référence, hapa…"
 							label="Rechercher un bassin"
 						/>
 						<label className="journal-filter">

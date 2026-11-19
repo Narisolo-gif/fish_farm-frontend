@@ -122,7 +122,7 @@ export default function NewUserPage() {
 				<label>
 					Rôle
 					<select value={roleId} onChange={(event) => setRoleId(event.target.value)} required disabled={rolesLoading || attribuables.length === 0}>
-						<option value="" disabled>{rolesLoading ? "Chargement des rôles..." : "Sélectionner un rôle"}</option>
+						<option value="" disabled>{rolesLoading ? "Chargement des rôles…" : "Sélectionner un rôle"}</option>
 						{attribuables.map((role) => (
 							<option key={role.id} value={role.id}>{role.libelle}</option>
 						))}
@@ -139,7 +139,7 @@ export default function NewUserPage() {
 				<div className="form-actions">
 					<Button variant="ghost" href="/utilisateurs">Annuler</Button>
 					<button type="submit" className="button button-primary" disabled={loading || rolesLoading || attribuables.length === 0}>
-						{loading ? "Enregistrement..." : "Créer le compte"}
+						{loading ? "Enregistrement…" : "Créer le compte"}
 					</button>
 				</div>
 			</form>

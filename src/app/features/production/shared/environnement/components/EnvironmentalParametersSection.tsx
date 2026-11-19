@@ -6,7 +6,7 @@ import { Pagination } from "@/components/Pagination";
 import { usePagination } from "@/app/hooks/usePagination";
 import { ApiError } from "@/lib/apiErrors";
 import { useCan } from "@/lib/currentUser";
-import { todayIso } from "@/lib/formatters";
+import { formatDateHeure, todayIso } from "@/lib/formatters";
 import { EnvironnementParametersForm } from "@/app/features/production/shared/environnement/components/EnvironnementParametersForm";
 import { EnvironmentalParametersTable } from "@/app/features/production/shared/environnement/components/EnvironmentalParametersTable";
 import { historiqueMesures } from "@/app/features/production/shared/environnement/environnement.logic";
@@ -342,11 +342,7 @@ export function EnvironmentalParametersSection({
 						<h2 id="suppression-mesure-title">Supprimer le prélèvement ?</h2>
 						<p className="helper-text">
 							Prélèvement du{" "}
-							{new Date(suppression.date_heure_prelevement).toLocaleString("fr-FR", {
-								timeZone: "Indian/Antananarivo",
-								dateStyle: "short",
-								timeStyle: "short",
-							})}{" "}
+							{formatDateHeure(suppression.date_heure_prelevement)}{" "}
 							({basins.find((basin) => basin.id === suppression.bassin)?.reference ?? `bassin ${suppression.bassin}`}). La
 							suppression est définitive.
 						</p>
@@ -355,7 +351,7 @@ export function EnvironmentalParametersSection({
 								Annuler
 							</button>
 							<button className="button button-danger" type="button" onClick={() => void confirmerSuppression()} disabled={isSubmitting}>
-								{isSubmitting ? "Suppression..." : "Supprimer"}
+								{isSubmitting ? "Suppression…" : "Supprimer"}
 							</button>
 						</div>
 					</div>

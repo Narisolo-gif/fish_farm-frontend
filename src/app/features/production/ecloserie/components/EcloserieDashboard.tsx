@@ -30,6 +30,7 @@ import {
 import { matchesSearch } from "@/lib/search";
 import Link from "next/link";
 import { Squelette } from "@/components/Chargement";
+import { formatDate } from "@/lib/formatters";
 
 const rowsPerPage = 10;
 
@@ -109,7 +110,7 @@ export function EcloserieDashboard() {
 				eclosion.reference,
 				eclosion.reference_ponte,
 				eclosion.date_eclosion,
-				new Date(`${eclosion.date_eclosion}T00:00:00`).toLocaleDateString("fr-FR"),
+				formatDate(eclosion.date_eclosion),
 				eclosion.quantite_alevins_obtenu,
 				eclosion.quantite_oeufs_eclos === null ? "" : Number(eclosion.quantite_oeufs_eclos),
 				eclosion.observation,
@@ -154,7 +155,7 @@ export function EcloserieDashboard() {
 						<ListSearch
 							value={historySearch}
 							onChange={setHistorySearch}
-							placeholder="Rechercher une référence, une date ou une quantité..."
+							placeholder="Rechercher une référence, une date ou une quantité…"
 							label={`Rechercher dans l'historique des éclosions du bassin ${basinReference}`}
 						/>
 						<span className="list-result-count" aria-live="polite">
@@ -174,7 +175,7 @@ export function EcloserieDashboard() {
 								return [
 								<strong key={`${eclosion.id}-reference`}>{eclosion.reference}</strong>,
 								eclosion.reference_ponte,
-								new Date(`${eclosion.date_eclosion}T00:00:00`).toLocaleDateString("fr-FR"),
+								formatDate(eclosion.date_eclosion),
 								eclosion.quantite_alevins_obtenu.toLocaleString("fr-FR"),
 								eclosion.quantite_oeufs_eclos === null
 									? "—"

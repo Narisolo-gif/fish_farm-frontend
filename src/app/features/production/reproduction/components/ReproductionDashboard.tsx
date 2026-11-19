@@ -33,16 +33,13 @@ import type {
 	ReproductionRecord,
 } from "@/app/features/production/reproduction/types/reproduction.types";
 import { Squelette } from "@/components/Chargement";
+import { formatDate } from "@/lib/formatters";
 
 const rowsPerPage = 5;
 const historyRange = 5;
 
 function getErrorMessage(error: unknown, fallback: string) {
 	return error instanceof Error ? error.message : fallback;
-}
-
-function formatDate(date: string) {
-	return new Date(`${date}T00:00:00`).toLocaleDateString("fr-FR");
 }
 
 function speciesLabel(species: ReproductionRecord["espece"]) {
@@ -297,7 +294,7 @@ export function ReproductionDashboard() {
 							<ListSearch
 								value={lotSearch}
 								onChange={setLotSearch}
-								placeholder="Référence, espèce, date, quantité, statut..."
+								placeholder="Référence, espèce, date, quantité, statut…"
 								label={`Rechercher dans les lots de reproduction du bassin ${basinReference}`}
 							/>
 							<span className="list-result-count" aria-live="polite">
@@ -344,7 +341,7 @@ export function ReproductionDashboard() {
 							<ListSearch
 								value={ponteSearch}
 								onChange={setPonteSearch}
-								placeholder="Référence, lot, date, quantité d'œufs..."
+								placeholder="Référence, lot, date, quantité d'œufs…"
 								label={`Rechercher dans les pontes du bassin ${basinReference}`}
 							/>
 							<span className="list-result-count" aria-live="polite">

@@ -90,7 +90,7 @@ describe("resumePoint", () => {
 			titre: "Poids moyen",
 			lignes: [
 				["Étape", "P1"],
-				["Date", "31/01/2026"],
+				["Date", "31 janvier 2026"],
 				["Jour de cycle", "J30"],
 				["Valeur", "45,00 g"],
 				["Nature", "mesuré sur échantillon"],

@@ -261,7 +261,7 @@ export function LotReproductionForm({
 					type="submit"
 					disabled={isSubmitting || basins.length === 0 || exceedsCapacity}
 				>
-					{isSubmitting ? "Enregistrement..." : "Ajouter le lot"}
+					{isSubmitting ? "Enregistrement…" : "Ajouter le lot"}
 				</button>
 			</div>
 		</form>

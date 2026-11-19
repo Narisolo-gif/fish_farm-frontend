@@ -12,6 +12,7 @@ import { usePagination } from "@/app/hooks/usePagination";
 import { useCan } from "@/lib/currentUser";
 import { getTraitements } from "@/app/features/production/traitement/services/traitementApi";
 import { Squelette } from "@/components/Chargement";
+import { formatDate } from "@/lib/formatters";
 
 type ApiTraitement = {
 	id: number;
@@ -23,15 +24,6 @@ type ApiTraitement = {
 	date_cloture: string | null;
 	statut: "EN_COURS" | "CLOTUREE" | string;
 };
-
-function formatDate(date: string | null) {
-	if (!date) {
-		return "—";
-	}
-
-	const [year, month, day] = date.split("-");
-	return year && month && day ? `${day}/${month}/${year}` : date;
-}
 
 function getStatusLabel(status: ApiTraitement["statut"]) {
 	switch (status) {
@@ -125,7 +117,7 @@ export default function TraitementsPage() {
 								setSearch(value);
 								goToPage(1);
 							}}
-							placeholder="Lot, bassin, provende, statut..."
+							placeholder="Lot, bassin, provende, statut…"
 							label="Rechercher un traitement"
 						/>
 						<span className="list-result-count">

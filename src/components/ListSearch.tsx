@@ -8,7 +8,7 @@ type ListSearchProps = {
 export function ListSearch({
 	value,
 	onChange,
-	placeholder = "Rechercher...",
+	placeholder = "Rechercher…",
 	label = "Rechercher dans la liste",
 }: ListSearchProps) {
 	return (

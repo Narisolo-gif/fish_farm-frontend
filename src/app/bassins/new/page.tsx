@@ -153,7 +153,7 @@ export default function NewBasinPage() {
 				<div className="form-actions">
 					<Button variant="ghost" href="/bassins">Annuler</Button>
 					<button type="submit" className="button button-primary" disabled={loading}>
-						{loading ? "Enregistrement..." : "Enregistrer le bassin"}
+						{loading ? "Enregistrement…" : "Enregistrer le bassin"}
 					</button>
 				</div>
 			</form>

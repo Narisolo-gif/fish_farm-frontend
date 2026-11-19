@@ -146,7 +146,7 @@ export function TraitementForm() {
 						disabled={loading || eligibleLots.length === 0}
 					>
 						<option value="" disabled>
-							{loading ? "Chargement des lots..." : "Sélectionner un lot"}
+							{loading ? "Chargement des lots…" : "Sélectionner un lot"}
 						</option>
 						{eligibleLots.map((lot) => (
 							<option key={lot.id} value={lot.id}>
@@ -168,7 +168,7 @@ export function TraitementForm() {
 						disabled={loading || bassins.length === 0}
 					>
 						<option value="" disabled>
-							{loading ? "Chargement des bassins..." : "Sélectionner un bassin"}
+							{loading ? "Chargement des bassins…" : "Sélectionner un bassin"}
 						</option>
 						{bassins.map((bassin) => (
 							<option key={bassin.id} value={bassin.id}>
@@ -187,7 +187,7 @@ export function TraitementForm() {
 						disabled={loading || provendes.length === 0}
 					>
 						<option value="" disabled>
-							{loading ? "Chargement des provendes..." : "Sélectionner une provende"}
+							{loading ? "Chargement des provendes…" : "Sélectionner une provende"}
 						</option>
 						{provendes.map((provende) => (
 							<option key={provende.id} value={provende.id}>
@@ -273,7 +273,7 @@ export function TraitementForm() {
 					type="submit"
 					disabled={loading || submitting || eligibleLots.length === 0 || bassins.length === 0 || provendes.length === 0}
 				>
-					{submitting ? "Enregistrement..." : "Ouvrir le traitement"}
+					{submitting ? "Enregistrement…" : "Ouvrir le traitement"}
 				</button>
 			</div>
 		</form>

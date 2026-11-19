@@ -144,7 +144,7 @@ export function EnvironnementParametersForm({
           Annuler
         </button>
         <button className="button button-primary" type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Enregistrement..." : mesure ? "Enregistrer les modifications" : "Enregistrer le prélèvement"}
+          {isSubmitting ? "Enregistrement…" : mesure ? "Enregistrer les modifications" : "Enregistrer le prélèvement"}
         </button>
       </div>
     </form>

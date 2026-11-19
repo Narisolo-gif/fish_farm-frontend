@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { Pagination } from "@/components/Pagination";
 import { useDebouncedValue } from "@/app/hooks/useDebouncedValue";
 import { usePagination } from "@/app/hooks/usePagination";
-import { formatDecimal } from "@/lib/formatters";
+import { formatDate, formatDecimal } from "@/lib/formatters";
 import { matchesSearch } from "@/lib/search";
 import { FiltresLotsBarre } from "@/app/features/production/grossissements/components/FiltresLotsBarre";
 import {
@@ -19,12 +19,6 @@ import { especeLabel } from "@/app/features/production/shared/mortalite-ui/types
 import { Squelette } from "@/components/Chargement";
 
 const rowsPerPage = 10;
-
-function formatDate(value: string | null | undefined) {
-	if (!value) return "—";
-	const [annee, mois, jour] = value.slice(0, 10).split("-");
-	return annee && mois && jour ? `${jour}/${mois}/${annee}` : value;
-}
 
 function pourcentage(valeur: string | null) {
 	return valeur === null ? "—" : `${formatDecimal(valeur)} %`;
@@ -89,7 +83,7 @@ export function HistoriqueClotures() {
 					}}
 					libelleDates="Clôture"
 					labelRecherche="Rechercher dans l'historique des lots clôturés"
-					placeholder="Code, bassin, espèce..."
+					placeholder="Code, bassin, espèce…"
 					total={filteredLots.length}
 				/>
 

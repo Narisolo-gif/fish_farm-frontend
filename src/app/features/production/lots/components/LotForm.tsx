@@ -18,6 +18,7 @@ import {
 	type LotRecord,
 } from "@/app/features/production/lots/types/lot.types";
 import { Squelette } from "@/components/Chargement";
+import { formatDate } from "@/lib/formatters";
 
 type LotFormProps =
 	| { mode: "create"; initialEclosionId?: string }
@@ -236,7 +237,7 @@ export function LotForm(props: LotFormProps) {
 					Annuler
 				</button>
 				<button className="button button-primary" type="submit" disabled={disabled || noEclosion}>
-					{isSubmitting ? "Enregistrement..." : isEdit ? "Enregistrer les modifications" : "Créer le lot"}
+					{isSubmitting ? "Enregistrement…" : isEdit ? "Enregistrer les modifications" : "Créer le lot"}
 				</button>
 			</div>
 		</form>
@@ -246,11 +247,6 @@ export function LotForm(props: LotFormProps) {
 function FieldError({ messages }: { messages?: string[] }) {
 	if (!messages || messages.length === 0) return null;
 	return <small className="form-error">{messages.join(" ")}</small>;
-}
-
-function formatDate(value: string) {
-	const date = new Date(`${value}T00:00:00`);
-	return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("fr-FR");
 }
 
 function toLocalDateTimeValue(date: Date) {

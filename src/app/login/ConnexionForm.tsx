@@ -80,7 +80,7 @@ export function ConnexionForm({ raison, suite }: { raison?: string; suite?: stri
 	if (verification) {
 		return (
 			<div className="login-page">
-				<p className="login-card" role="status">Vérification de la session...</p>
+				<p className="login-card" role="status">Vérification de la session…</p>
 			</div>
 		);
 	}
@@ -135,7 +135,7 @@ export function ConnexionForm({ raison, suite }: { raison?: string; suite?: stri
 				{error && <p className="login-error" role="alert">{error}</p>}
 
 				<button className="button button-primary" type="submit" disabled={loading}>
-					{loading ? "Connexion..." : "Se connecter"}
+					{loading ? "Connexion…" : "Se connecter"}
 				</button>
 			</form>
 		</div>

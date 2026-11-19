@@ -348,3 +348,12 @@ Phase suivante, rien n'est installé pour l'instant. Un parcours par rôle sur l
 | Logo | mène à l'accueil du rôle, sans passer par « Vérification de la session... » |
 | Menu du profil | nom et rôle ; seule entrée « Déconnexion » de l'application (plus dans le menu latéral) |
 | Pied de page | « Fish Farm Anosy · Gestion de la production piscicole » |
+
+## Finitions (étape 14, lot C)
+
+| Vérification | Attendu |
+|---|---|
+| Dates dans les listes, fiches, journaux, courbes | date longue en lettres : « 19 novembre 2026 », « 1er décembre 2026 » ; partout la même forme |
+| Dates-heures (journaux de mortalité et de provende, sorties, prélèvements environnementaux, création d'un lot) | « 19 novembre 2026 à 08:07 », heure de Madagascar, quel que soit le fuseau du poste |
+| Recherche dans les listes | une date se cherche en lettres (« novembre ») |
+| Boutons et champs en attente | « Enregistrement… », « Nom, email, rôle… » (points de suspension typographiques) |

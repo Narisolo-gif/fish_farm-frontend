@@ -20,11 +20,7 @@ import {
 	type LotRecord,
 } from "@/app/features/production/lots/types/lot.types";
 import { Squelette } from "@/components/Chargement";
-
-function formatDate(value: string) {
-	const date = new Date(value);
-	return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("fr-FR");
-}
+import { formatDate } from "@/lib/formatters";
 
 export default function LotsPage() {
 	const peutCreerLot = useCan("lots", "create");
@@ -99,7 +95,7 @@ export default function LotsPage() {
 									setSearch(value);
 									goToPage(1);
 								}}
-								placeholder="Référence, éclosion, espèce, stade..."
+								placeholder="Référence, éclosion, espèce, stade…"
 								label="Rechercher dans l'historique des lots"
 							/>
 							<span className="list-result-count" aria-live="polite">

@@ -32,6 +32,7 @@ import {
 	type TypeEvenement,
 } from "@/app/features/production/shared/mortalite-ui/types/mortalite.types";
 import { Squelette } from "@/components/Chargement";
+import { formatDateHeure } from "@/lib/formatters";
 
 const rowsPerPage = 10;
 
@@ -54,13 +55,6 @@ export type MortalitePerteJournalProps = {
 	readOnlyReason?: string;
 	title?: string;
 };
-
-function formatDateTime(value: string) {
-	const date = new Date(value);
-	return Number.isNaN(date.getTime())
-		? value
-		: date.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
-}
 
 export function MortalitePerteJournal({
 	bassinId,
@@ -184,7 +178,7 @@ export function MortalitePerteJournal({
 					evenement.justification,
 					evenement.observation,
 					evenement.motif_annulation,
-					formatDateTime(evenement.date_evenement),
+					formatDateHeure(evenement.date_evenement),
 				],
 				search,
 			),
@@ -280,7 +274,7 @@ export function MortalitePerteJournal({
 								setSearch(value);
 								goToPage(1);
 							}}
-							placeholder="Type, hapa, cause, justification..."
+							placeholder="Type, hapa, cause, justification…"
 							label="Rechercher dans le journal mortalité / perte"
 						/>
 						<label className="journal-filter">
@@ -308,7 +302,7 @@ export function MortalitePerteJournal({
 							rows={visible.map((evenement) => {
 								const isValide = evenement.statut === "VALIDE";
 								return [
-									formatDateTime(evenement.date_evenement),
+									formatDateHeure(evenement.date_evenement),
 									<span
 										key={`${evenement.id}-type`}
 										className={`badge ${evenement.type_evenement === "MORTALITE" ? "badge-amber" : "badge-blue"}`}
@@ -338,7 +332,7 @@ export function MortalitePerteJournal({
 													type="button"
 													className="button button-ghost icon-button"
 													onClick={() => openForm(evenement)}
-													aria-label={`Corriger l'événement du ${formatDateTime(evenement.date_evenement)}`}
+													aria-label={`Corriger l'événement du ${formatDateHeure(evenement.date_evenement)}`}
 													title="Corriger"
 												>
 													<ActionIcon name="edit" />
@@ -352,7 +346,7 @@ export function MortalitePerteJournal({
 														setMessage("");
 														setAnnulation(evenement);
 													}}
-													aria-label={`Annuler l'événement du ${formatDateTime(evenement.date_evenement)}`}
+													aria-label={`Annuler l'événement du ${formatDateHeure(evenement.date_evenement)}`}
 													title="Annuler"
 												>
 													<ActionIcon name="cancel" />
@@ -386,7 +380,7 @@ export function MortalitePerteJournal({
 			{annulation && (
 				<AnnulationDialog
 					title="Annuler l'événement"
-					description={`${TYPE_EVENEMENT_LABELS[annulation.type_evenement as TypeEvenement]} de ${annulation.quantite.toLocaleString("fr-FR")} du ${formatDateTime(annulation.date_evenement)}. Un mouvement d'annulation sera inscrit au registre des effectifs.`}
+					description={`${TYPE_EVENEMENT_LABELS[annulation.type_evenement as TypeEvenement]} de ${annulation.quantite.toLocaleString("fr-FR")} du ${formatDateHeure(annulation.date_evenement)}. Un mouvement d'annulation sera inscrit au registre des effectifs.`}
 					onClose={() => setAnnulation(null)}
 					onConfirm={async (motif) => {
 						await annulerEvenement(annulation.id, motif);

@@ -7,7 +7,7 @@ import { SectionHeading } from "@/components/ui";
 import { ApiError, messagesHorsChamps } from "@/lib/apiErrors";
 import { useCan } from "@/lib/currentUser";
 import { dernierAppelSeul } from "@/lib/dernierAppel";
-import { formatDecimal, todayIso } from "@/lib/formatters";
+import { formatDate, formatDecimal, todayIso } from "@/lib/formatters";
 import { AnnulationDialog } from "@/app/features/production/shared/mortalite-ui/components/AnnulationDialog";
 import { dernierePeseeValide } from "@/app/features/production/grossissements/pesee.logic";
 import { echantillonNonConforme } from "@/app/features/production/grossissements/sortie.logic";
@@ -30,12 +30,6 @@ const CHAMPS_AFFICHES = ["date", "nombre_poissons_peses", "poids_total_g", "obse
 
 /** Aperçu à chaque changement, sans laisser un ancien aperçu écraser le plus récent. */
 const apercuDernier = dernierAppelSeul(apercuPesee);
-
-function formatDate(value: string | null) {
-	if (!value) return "—";
-	const [annee, mois, jour] = value.slice(0, 10).split("-");
-	return annee && mois && jour ? `${jour}/${mois}/${annee}` : value;
-}
 
 function nombre(valeur: number | null | undefined) {
 	return valeur === null || valeur === undefined ? "—" : valeur.toLocaleString("fr-FR");
@@ -287,7 +281,7 @@ export function PeseesSection({ lot, onPeseeChanged }: { lot: LotGrossissementRe
 							Annuler
 						</button>
 						<button className="button button-primary" type="submit" disabled={isSubmitting}>
-							{isSubmitting ? "Enregistrement..." : mode === "correction" ? "Corriger" : "Enregistrer"}
+							{isSubmitting ? "Enregistrement…" : mode === "correction" ? "Corriger" : "Enregistrer"}
 						</button>
 					</div>
 				</form>
@@ -376,7 +370,7 @@ export function PeseesSection({ lot, onPeseeChanged }: { lot: LotGrossissementRe
 								Revenir au formulaire
 							</button>
 							<button className="button button-primary" type="button" onClick={() => enregistrer(true)} disabled={isSubmitting}>
-								{isSubmitting ? "Enregistrement..." : "Confirmer la pesée"}
+								{isSubmitting ? "Enregistrement…" : "Confirmer la pesée"}
 							</button>
 						</div>
 					</div>

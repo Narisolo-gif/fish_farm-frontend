@@ -182,7 +182,7 @@ export function BassinDetail({ bassinId }: { bassinId: string }) {
 							Annuler
 						</button>
 						<button className="button button-primary" type="submit" disabled={isSubmitting}>
-							{isSubmitting ? "Enregistrement..." : "Enregistrer"}
+							{isSubmitting ? "Enregistrement…" : "Enregistrer"}
 						</button>
 					</div>
 				</form>
@@ -241,7 +241,7 @@ export function BassinDetail({ bassinId }: { bassinId: string }) {
 							</label>
 							{/* Toujours actif : le champ obligatoire signale un nom manquant. */}
 							<button className="button button-primary" type="submit" disabled={isSubmitting}>
-								{isSubmitting ? "Ajout..." : "+ Ajouter le hapa"}
+								{isSubmitting ? "Ajout…" : "+ Ajouter le hapa"}
 							</button>
 						</form>
 					)}
@@ -318,7 +318,7 @@ export function BassinDetail({ bassinId }: { bassinId: string }) {
 									setConfirmationStatut(false);
 								}}
 							>
-								{isSubmitting ? "Enregistrement..." : isInactive ? "Réactiver" : "Désactiver"}
+								{isSubmitting ? "Enregistrement…" : isInactive ? "Réactiver" : "Désactiver"}
 							</button>
 						</div>
 					</div>

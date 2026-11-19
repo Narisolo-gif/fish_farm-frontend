@@ -270,7 +270,7 @@ export function MortalitePerteForm({
 					Annuler
 				</button>
 				<button className="button button-primary" type="submit" disabled={isSubmitting}>
-					{isSubmitting ? "Enregistrement..." : mode === "correct" ? "Enregistrer la correction" : "Enregistrer"}
+					{isSubmitting ? "Enregistrement…" : mode === "correct" ? "Enregistrer la correction" : "Enregistrer"}
 				</button>
 			</div>
 		</form>
