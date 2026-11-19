@@ -433,6 +433,38 @@ button {
     font-weight: 400
 }
 
+/* Champs date des filtres : même apparence que les listes déroulantes. */
+.journal-filter input {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 8px 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 400
+}
+
+/* Barre de filtres des lots de grossissement : recherche de largeur fixe, filtres à la même hauteur. */
+.lots-toolbar {
+    flex-wrap: wrap;
+    justify-content: flex-start
+}
+
+.lots-toolbar .list-search {
+    flex: 0 1 280px;
+    width: 280px
+}
+
+.lots-toolbar .journal-filter select,
+.lots-toolbar .journal-filter input {
+    min-height: 42px;
+    border-radius: 5px
+}
+
+.lots-toolbar .list-result-count {
+    margin-left: auto
+}
+
 .journal-table table {
     min-width: 860px
 }
@@ -2646,4 +2678,18 @@ tr:last-child td {
 .user-dialog select:focus {
     border-color: var(--teal);
     outline: none
+}
+@media (max-width: 620px) {
+    .lots-toolbar .list-search {
+        flex-basis: auto;
+        width: 100%
+    }
+
+    .lots-toolbar .journal-filter {
+        justify-content: space-between
+    }
+
+    .lots-toolbar .list-result-count {
+        margin-left: 0
+    }
 }

@@ -1,0 +1,62 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { mockApi } from "@/test/apiMock";
+import { cloturerLot, evacuer, filtresLots, getApercuClotureLot, getLotsGrossissement } from "./grossissementApi";
+
+afterEach(() => {
+	vi.unstubAllGlobals();
+});
+
+const BASE = /\/api\/v1\/grossissement\/lots-grossissement\//;
+
+describe("grossissementApi", () => {
+	it("getLotsGrossissement envoie les filtres renseignés", async () => {
+		const { appels } = mockApi(() => ({ body: { results: [{ id: 1 }] } }));
+		expect(await getLotsGrossissement({ statut: "ACTIF", bassin: 3, espece: "" })).toEqual([{ id: 1 }]);
+		expect(appels[0].url).toMatch(/\/lots-grossissement\/\?statut=ACTIF&bassin=3$/);
+	});
+
+	it("getLotsGrossissement sans filtre : pas de « ? »", async () => {
+		const { appels } = mockApi(() => ({ body: [] }));
+		await getLotsGrossissement({});
+		expect(appels[0].url).toMatch(/\/lots-grossissement\/$/);
+	});
+
+	it("getApercuClotureLot : GET …/{id}/apercu-cloture/", async () => {
+		const { appels } = mockApi(() => ({ body: { cloturable: true } }));
+		await getApercuClotureLot(4);
+		expect(appels[0].url).toMatch(new RegExp(`${BASE.source}4\/apercu-cloture\/$`));
+		expect(appels[0].method).toBe("GET");
+	});
+
+	it("cloturerLot : POST …/{id}/cloturer/, corps {} sans observation", async () => {
+		const { appels } = mockApi(() => ({ body: { id: 4, message: "ok" } }));
+		await cloturerLot(4);
+		expect(appels[0].url).toMatch(/\/lots-grossissement\/4\/cloturer\/$/);
+		expect(appels[0].method).toBe("POST");
+		expect(appels[0].body).toEqual({});
+	});
+
+	it("cloturerLot avec observation", async () => {
+		const { appels } = mockApi(() => ({ body: { id: 4 } }));
+		await cloturerLot(4, "  Fin de cycle  ");
+		expect(appels[0].body).toEqual({ observation: "Fin de cycle" });
+	});
+
+	it("evacuer : POST …/{id}/evacuer/", async () => {
+		const { appels } = mockApi(() => ({ body: { id: 4 } }));
+		await evacuer(4);
+		expect(appels[0].url).toMatch(/\/lots-grossissement\/4\/evacuer\/$/);
+		expect(appels[0].method).toBe("POST");
+	});
+});
+
+describe("filtresLots", () => {
+	it("la page impose son statut (suivi : en cours, historique : clôturés), les autres filtres passent", () => {
+		expect(filtresLots("CLOTURE", { espece: "TILAPIA", date_min: "2026-01-01", statut: "ACTIF" })).toEqual({
+			espece: "TILAPIA",
+			date_min: "2026-01-01",
+			statut: "CLOTURE",
+		});
+		expect(filtresLots("ACTIF", {})).toEqual({ statut: "ACTIF" });
+	});
+});
