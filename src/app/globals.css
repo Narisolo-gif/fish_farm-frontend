@@ -2973,3 +2973,24 @@ tr:last-child td {
     font-size: 15px;
     user-select: all
 }
+
+/* Navigation : page courante */
+.topnav a.is-active {
+    color: var(--lime);
+    font-weight: 600
+}
+
+.module-link.is-active {
+    background: #dceef6;
+    color: var(--teal-dark);
+    font-weight: 600
+}
+
+@media (max-width: 900px) {
+    .topnav {
+        display: flex;
+        gap: 16px;
+        overflow-x: auto;
+        white-space: nowrap
+    }
+}

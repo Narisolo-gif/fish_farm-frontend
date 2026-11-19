@@ -33,9 +33,9 @@ describe("destinationApresConnexion", () => {
 	});
 
 	it("page interdite au rôle, lien externe ou absent : page d'accueil du rôle", () => {
-		expect(destinationApresConnexion({ suite: "/utilisateurs", role: "Employé", mustChangePassword: false })).toBe("/production");
-		expect(destinationApresConnexion({ suite: "//exemple.com", role: "Directeur", mustChangePassword: false })).toBe("/production");
-		expect(destinationApresConnexion({ suite: "https://exemple.com", role: "Directeur", mustChangePassword: false })).toBe("/production");
+		expect(destinationApresConnexion({ suite: "/utilisateurs", role: "Employé", mustChangePassword: false })).toBe("/production/lots");
+		expect(destinationApresConnexion({ suite: "//exemple.com", role: "Directeur", mustChangePassword: false })).toBe("/production/lots");
+		expect(destinationApresConnexion({ suite: "https://exemple.com", role: "Directeur", mustChangePassword: false })).toBe("/production/lots");
 		expect(destinationApresConnexion({ suite: undefined, role: "Gestionnaire", mustChangePassword: false })).toBe("/utilisateurs");
 	});
 

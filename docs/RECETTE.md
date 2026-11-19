@@ -277,7 +277,7 @@ Cas limites :
 | Situation | Attendu |
 |---|---|
 | Ouvrir l'adresse de l'application (`/`) sans session | page de connexion, sans message |
-| Ouvrir `/` avec une session valide | départ direct vers l'accueil du rôle (Utilisateurs pour A et G, Production pour D et E) |
+| Ouvrir `/` avec une session valide | départ direct vers l'accueil du rôle (Utilisateurs pour A et G, liste des Lots pour D et E) |
 | Ouvrir une page (ex. `/production/lots/12`) sans être connecté | connexion avec « Veuillez vous connecter pour accéder à l'application. » ; après connexion, retour à `/production/lots/12` si le rôle y a droit, sinon accueil du rôle |
 | Session expirée pendant le travail (refresh refusé) | connexion avec « Votre session a expiré. Veuillez vous reconnecter. » ; retour à la page en cours après reconnexion |
 | « Déconnexion » | connexion avec « Vous êtes déconnecté. » |
@@ -309,3 +309,13 @@ Phase suivante, rien n'est installé pour l'instant. Un parcours par rôle sur l
 - **E** : saisie de mortalité, de perte, de distribution de provende et de pesée ; aucun bouton de décision visible ;
 - **G** : création, modification et désactivation d'un compte ; production en lecture seule ; impossible d'attribuer le rôle Administrateur ;
 - **A** : tout est accessible, y compris l'attribution du rôle Administrateur.
+
+## Navigation (étape 14, lot A)
+
+| Vérification | Attendu |
+|---|---|
+| Menu du haut | Production, Bassins, Provenderies, Utilisateurs selon le rôle ; plus de Dashboard, ni de recherche ni de notifications |
+| Page courante | l'onglet du haut et le lien du menu latéral de la page ouverte sont mis en évidence (fiche lot → « Lots », paramètres environnementaux → onglet « Production ») |
+| Menu latéral | présent sur les écrans de production et les paramètres environnementaux ; absent sur Bassins, Provenderies, Utilisateurs |
+| Petit écran (< 900 px) | le menu du haut reste visible et défile horizontalement |
+| Accueil D et E | après connexion, liste des Lots |

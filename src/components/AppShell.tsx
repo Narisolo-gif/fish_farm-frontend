@@ -7,20 +7,13 @@ import { peutOuvrir } from "@/lib/acces";
 import { logout } from "@/lib/apiClient";
 import { urlConnexion } from "@/lib/connexion";
 import { useCurrentUser } from "@/lib/currentUser";
+import { afficheMenuProduction, lienActif, NAVIGATION_PRINCIPALE, ongletActif } from "@/lib/navigation";
 
 type SidebarProps = {
   role: string | undefined;
+  pathname: string;
   onLogout: () => void;
 };
-
-// Un seul menu pour tous les rôles ; chaque lien est filtré par la matrice (`peutOuvrir`).
-const topNavigation = [
-  { label: "Dashboard", href: "/dashboard" },
-  { label: "Production", href: "/production" },
-  { label: "Bassins", href: "/bassins" },
-  { label: "Provenderies", href: "/provende" },
-  { label: "Utilisateurs", href: "/utilisateurs" },
-];
 
 const productionNavigation = [
   { label: "Reproduction", href: "/production/reproduction", icon: "♡" },
@@ -32,7 +25,7 @@ const productionNavigation = [
   { label: "Paramètres environnementaux", href: "/environnement", icon: "≈" },
 ];
 
-function Sidebar({ role, onLogout }: SidebarProps) {
+function Sidebar({ role, pathname, onLogout }: SidebarProps) {
   // Un lien n'apparaît que si son écran est accessible (droit API, voir `acces.ts`).
   const navigation = productionNavigation.filter((item) => peutOuvrir(role, item.href));
 
@@ -41,7 +34,12 @@ function Sidebar({ role, onLogout }: SidebarProps) {
       <div className="sidebar-label">Production</div>
       <nav aria-label="Navigation Production">
         {navigation.map((item) => (
-          <Link key={item.href} href={item.href} className="module-link">
+          <Link
+            key={item.href}
+            href={item.href}
+            className={`module-link${lienActif(pathname, item.href) ? " is-active" : ""}`}
+            aria-current={lienActif(pathname, item.href) ? "page" : undefined}
+          >
             <span>{item.icon}</span>
             {item.label}
           </Link>
@@ -85,23 +83,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </span>
         </Link>
         <nav className="topnav" aria-label="Navigation principale">
-          {topNavigation
+          {NAVIGATION_PRINCIPALE
             .filter((item) => peutOuvrir(role, item.href))
             .map((item) => (
-              <Link key={item.href} href={item.href}>{item.label}</Link>
+              <Link
+                key={item.href}
+                href={item.href}
+                className={ongletActif(pathname, item.href) ? "is-active" : undefined}
+                aria-current={ongletActif(pathname, item.href) ? "page" : undefined}
+              >
+                {item.label}
+              </Link>
             ))}
         </nav>
-        <label className="search-box">
-          <span aria-hidden="true">⌕</span>
-          <input type="search" placeholder="Rechercher" aria-label="Rechercher" />
-        </label>
         <div className="top-actions">
-          <span className="notification" aria-label="Notifications">♧</span>
           <details className="profile-menu">
             <summary>
               <span className="profile-avatar" aria-hidden="true">{username.charAt(0).toUpperCase()}</span>
               <span className="profile-name">{username}</span>
-              <span aria-hidden="true">⌄</span>
+              {/* <span aria-hidden="true">⌄</span> */}
             </summary>
             <div className="profile-dropdown">
               <strong>{username}</strong>
@@ -111,7 +111,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <div className="workspace">
-        <Sidebar role={role} onLogout={handleLogout} />
+        {afficheMenuProduction(pathname) && <Sidebar role={role} pathname={pathname} onLogout={handleLogout} />}
         <main className="main-content">
           <AccesProtege chemin={pathname}>{children}</AccesProtege>
         </main>
