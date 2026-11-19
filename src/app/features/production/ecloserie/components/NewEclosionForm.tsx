@@ -1,13 +1,13 @@
 "use client";
 
 import { type FormEvent, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouteur } from "@/lib/useRouteur";
 import { createEclosion } from "@/app/features/production/ecloserie/services/ecloserieApi";
 import { getPontes } from "@/app/features/production/reproduction/services/reproductionApi";
 import type { PonteRecord } from "@/app/features/production/reproduction/types/reproduction.types";
 
 export function NewEclosionForm() {
-	const router = useRouter();
+	const router = useRouteur();
 	const [pontes, setPontes] = useState<PonteRecord[]>([]);
 	const [isLoadingPontes, setIsLoadingPontes] = useState(true);
 	const [pontesError, setPontesError] = useState("");

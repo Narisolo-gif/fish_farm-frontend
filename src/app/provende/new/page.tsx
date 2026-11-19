@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouteur } from "@/lib/useRouteur";
 import { PageHeader } from "@/components/PageHeader";
 import { ProvendeForm } from "@/app/features/production/shared/provende-ui/components/ProvendeForm";
 import { creerProvende, getTypesProvende } from "@/app/features/production/shared/provende-ui/services/provendeApi";
@@ -10,7 +10,7 @@ import { Squelette } from "@/components/Chargement";
 
 /** Nouvelle provende du catalogue (A, D) : type, référence unique, date de création (aujourd'hui par défaut), remarques. */
 export default function NouvelleProvendePage() {
-	const router = useRouter();
+	const router = useRouteur();
 	const [types, setTypes] = useState<TypeProvende[]>([]);
 	const [error, setError] = useState("");
 	const [isLoading, setIsLoading] = useState(true);

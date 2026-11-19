@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useRouteur } from "@/lib/useRouteur";
 import { AccesProtege } from "@/components/AccesProtege";
+import { IndicateurNavigation } from "@/components/IndicateurNavigation";
 import { peutOuvrir } from "@/lib/acces";
 import { pageAccueil } from "@/lib/accueil";
 import { logout } from "@/lib/apiClient";
@@ -41,7 +43,7 @@ function Sidebar({ role, pathname }: SidebarProps) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
+  const router = useRouteur();
   const { user } = useCurrentUser();
   const username = user?.username ?? "Utilisateur";
   const role = user?.role?.libelle;
@@ -52,11 +54,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   if (pathname === "/login") {
-    return children;
+    return (
+      <>
+        <IndicateurNavigation />
+        {children}
+      </>
+    );
   }
 
   return (
     <div className="app-shell">
+      <IndicateurNavigation />
       <header className="topbar">
         <Link href={user ? pageAccueil(role ?? null, false) : "/"} className="brand">
           <span className="brand-mark">F</span>

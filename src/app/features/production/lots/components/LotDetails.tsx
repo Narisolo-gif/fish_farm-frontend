@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouteur } from "@/lib/useRouteur";
 import { useEffect, useState } from "react";
 import { LotActions } from "@/app/features/production/lots/components/LotActions";
 import { StatCard } from "@/components/ui";
@@ -38,7 +38,7 @@ function formatPart(value: number, total: number) {
 }
 
 export function LotDetails({ lotId }: { lotId: string }) {
-	const router = useRouter();
+	const router = useRouteur();
 	const [lot, setLot] = useState<LotRecord | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState("");

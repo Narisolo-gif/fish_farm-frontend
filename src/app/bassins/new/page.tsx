@@ -1,7 +1,7 @@
 "use client";
 
 import { type FormEvent, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouteur } from "@/lib/useRouteur";
 import { Button } from "@/components/ui";
 import { PageHeader } from "@/components/PageHeader";
 import { ApiError, messagesHorsChamps } from "@/lib/apiErrors";
@@ -20,7 +20,7 @@ function FieldError({ messages }: { messages?: string[] }) {
 
 /** Création d'un bassin et de ses hapas (A, D). Hapas seulement pour stocks, traitement et reproduction. */
 export default function NewBasinPage() {
-	const router = useRouter();
+	const router = useRouteur();
 	const [reference, setReference] = useState("");
 	const [categorie, setCategorie] = useState("");
 	const [capacity, setCapacity] = useState("");

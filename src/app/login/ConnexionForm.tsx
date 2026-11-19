@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouteur } from "@/lib/useRouteur";
 import { ApiError } from "@/lib/apiErrors";
 import { apiRequest } from "@/lib/apiClient";
 import { destinationApresConnexion, fermeLaSession, messageConnexion } from "@/lib/connexion";
@@ -12,7 +12,7 @@ type LoginResponse = { access: string; refresh: string };
 
 /** Formulaire de connexion : invitation selon le motif, retour à la page demandée après connexion. */
 export function ConnexionForm({ raison, suite }: { raison?: string; suite?: string }) {
-	const router = useRouter();
+	const router = useRouteur();
 	const invitation = messageConnexion(raison);
 
 	const [showPassword, setShowPassword] = useState(false);

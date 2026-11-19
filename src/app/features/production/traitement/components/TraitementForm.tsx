@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouteur } from "@/lib/useRouteur";
 import { Button } from "@/components/ui";
 import {
 	createTraitement,
@@ -14,7 +14,7 @@ import type {
 } from "@/app/features/production/traitement/types/traitement.types";
 
 export function TraitementForm() {
-	const router = useRouter();
+	const router = useRouteur();
 	const [lots, setLots] = useState<ApiLot[]>([]);
 	const [bassins, setBassins] = useState<ApiBassin[]>([]);
 	const [provendes, setProvendes] = useState<ApiProvende[]>([]);

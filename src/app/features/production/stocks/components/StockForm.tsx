@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouteur } from "@/lib/useRouteur";
 import { Button } from "@/components/ui";
 import { ApiError, messagesHorsChamps } from "@/lib/apiErrors";
 import { todayIso } from "@/lib/formatters";
@@ -42,7 +42,7 @@ function traitementCloture(lot: StockLot, treatments: StockTreatment[]) {
  * Pas de modification ni de suppression ensuite.
  */
 export function StockForm({ initialLotId }: { initialLotId?: string } = {}) {
-	const router = useRouter();
+	const router = useRouteur();
 	const [lots, setLots] = useState<StockLot[]>([]);
 	const [basins, setBasins] = useState<StockBassin[]>([]);
 	const [treatments, setTreatments] = useState<StockTreatment[]>([]);

@@ -1,7 +1,7 @@
 "use client";
 
 import { type FormEvent, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouteur } from "@/lib/useRouteur";
 import { ApiError } from "@/lib/apiClient";
 import type { ApiEclosionRecord } from "@/app/features/production/ecloserie/data/ecloserieData";
 import {
@@ -24,7 +24,7 @@ type LotFormProps =
 	| { mode: "edit"; lotId: string };
 
 export function LotForm(props: LotFormProps) {
-	const router = useRouter();
+	const router = useRouteur();
 	const isEdit = props.mode === "edit";
 	const lotId = props.mode === "edit" ? props.lotId : "";
 	const initialEclosionId = props.mode === "create" ? props.initialEclosionId ?? "" : "";

@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouteur } from "@/lib/useRouteur";
 import { Button } from "@/components/ui";
 import { ApiError, messagesHorsChamps } from "@/lib/apiErrors";
 import { dernierAppelSeul } from "@/lib/dernierAppel";
@@ -71,7 +71,7 @@ function Ligne({ libelle, valeur, style }: { libelle: string; valeur: string; st
  * Le pourcentage d'échantillon n'est pas saisi : le pourcentage réel est affiché, le backend garde sa cible.
  */
 export function SortieGrossissementForm({ initialStockId }: { initialStockId?: string } = {}) {
-	const router = useRouter();
+	const router = useRouteur();
 	const [stocks, setStocks] = useState<StockRecord[]>([]);
 	const [bassins, setBassins] = useState<BassinGrossissement[]>([]);
 	const [isLoading, setIsLoading] = useState(true);

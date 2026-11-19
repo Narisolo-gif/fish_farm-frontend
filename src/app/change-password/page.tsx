@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouteur } from "@/lib/useRouteur";
 import { apiRequest } from "@/lib/apiClient";
 import { urlConnexion } from "@/lib/connexion";
 import { getAccessToken } from "@/lib/session";
@@ -31,7 +31,7 @@ const passwordRules = [
 ];
 
 export default function ChangePasswordPage() {
-	const router = useRouter();
+	const router = useRouteur();
 	const [showOldPassword, setShowOldPassword] = useState(false);
 	const [showNewPassword, setShowNewPassword] = useState(false);
 	const [oldPassword, setOldPassword] = useState("");

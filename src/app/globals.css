@@ -3163,3 +3163,39 @@ tr:last-child td {
     color: var(--muted);
     font-size: 12px
 }
+
+/* Navigation en cours : icône dès le clic, jusqu'à l'arrivée sur la page */
+.navigation-en-cours {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    background: rgba(243, 248, 251, .55);
+    pointer-events: none;
+    animation: navigation-apparition .2s ease-out .12s both
+}
+
+.navigation-en-cours-boite {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 22px 28px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: 0 10px 30px rgba(16, 35, 63, .15);
+    color: var(--ink);
+    font-size: 14px
+}
+
+@keyframes navigation-apparition {
+    from {
+        opacity: 0
+    }
+
+    to {
+        opacity: 1
+    }
+}

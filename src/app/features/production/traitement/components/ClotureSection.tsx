@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouteur } from "@/lib/useRouteur";
 import { DataTable } from "@/components/DataTable";
 import { ApiError, messagesHorsChamps } from "@/lib/apiErrors";
 import { useCan } from "@/lib/currentUser";
@@ -123,7 +123,7 @@ export function ClotureSection({
 	traitement: TraitementDetailData;
 	onCloture: () => void;
 }) {
-	const router = useRouter();
+	const router = useRouteur();
 	const peutCloturer = useCan("traitement", "cloturer");
 	const estCloture = traitement.statut === "CLOTUREE";
 
