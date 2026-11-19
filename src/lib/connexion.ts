@@ -44,7 +44,11 @@ export function destinationApresConnexion({
 	return pageAccueil(role, false);
 }
 
-/** Motifs où l'ancienne session ne doit pas être reprise : la page de connexion la ferme. */
+/**
+ * Motifs où l'ancienne session ne doit pas être reprise : la page de connexion la ferme.
+ * La fermer là, et non sur la page quittée, évite que la garde d'accès de cette page
+ * ne renvoie d'abord vers la connexion avec le motif « non connecté ».
+ */
 export function fermeLaSession(raison: string | undefined | null): boolean {
-	return raison === "mot-de-passe-change";
+	return raison === "mot-de-passe-change" || raison === "deconnexion";
 }

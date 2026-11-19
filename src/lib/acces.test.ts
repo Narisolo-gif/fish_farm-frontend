@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DROITS_ECRANS, droitEcran, peutOuvrir } from "./acces";
+import { DROITS_ECRANS, droitEcran, peutOuvrir, redirectionObligatoire } from "./acces";
 import { MATRICE } from "./permissions";
 
 describe("accès aux écrans (conforme à l'accès API)", () => {
@@ -77,5 +77,18 @@ describe("couverture des routes", () => {
 		expect(pages.length).toBeGreaterThan(20);
 		const sansDroit = pages.filter((chemin) => droitEcran(chemin) === null).sort();
 		expect(sansDroit).toEqual(["/login"]);
+	});
+});
+
+describe("redirectionObligatoire (mot de passe temporaire)", () => {
+	it("mot de passe à changer : toute autre page renvoie vers /change-password", () => {
+		expect(redirectionObligatoire({ must_change_password: true }, "/production/lots")).toBe("/change-password");
+		expect(redirectionObligatoire({ must_change_password: true }, "/utilisateurs")).toBe("/change-password");
+	});
+
+	it("sur /change-password, ou mot de passe déjà changé : aucune redirection", () => {
+		expect(redirectionObligatoire({ must_change_password: true }, "/change-password")).toBeNull();
+		expect(redirectionObligatoire({ must_change_password: false }, "/production/lots")).toBeNull();
+		expect(redirectionObligatoire(null, "/production/lots")).toBeNull();
 	});
 });

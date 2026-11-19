@@ -47,6 +47,7 @@ describe("destinationApresConnexion", () => {
 describe("fermeLaSession", () => {
 	it("après un changement de mot de passe, la connexion ferme la session au lieu de la reprendre", () => {
 		expect(fermeLaSession("mot-de-passe-change")).toBe(true);
+		expect(fermeLaSession("deconnexion")).toBe(true);
 		expect(fermeLaSession("session-expiree")).toBe(false);
 		expect(fermeLaSession("non-connecte")).toBe(false);
 		expect(fermeLaSession(undefined)).toBe(false);

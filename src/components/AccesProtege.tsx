@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouteur } from "@/lib/useRouteur";
-import { peutOuvrir } from "@/lib/acces";
+import { peutOuvrir, redirectionObligatoire } from "@/lib/acces";
 import { MESSAGE_403, MESSAGE_GENERIQUE } from "@/lib/apiErrors";
 import { urlConnexion } from "@/lib/connexion";
 import { useCurrentUser } from "@/lib/currentUser";
@@ -16,14 +16,17 @@ export function AccesProtege({ chemin, children }: { chemin: string; children: R
 	const router = useRouteur();
 	const { user, loading } = useCurrentUser();
 	const deconnecte = !loading && !user && !getAccessToken();
+	const obligatoire = redirectionObligatoire(user, chemin);
 
 	useEffect(() => {
 		if (deconnecte) {
 			router.replace(urlConnexion("non-connecte", chemin));
+		} else if (obligatoire) {
+			router.replace(obligatoire);
 		}
-	}, [chemin, deconnecte, router]);
+	}, [chemin, deconnecte, obligatoire, router]);
 
-	if (loading || deconnecte) {
+	if (loading || deconnecte || obligatoire) {
 		return null;
 	}
 	if (!user) {

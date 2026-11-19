@@ -7,7 +7,6 @@ import { AccesProtege } from "@/components/AccesProtege";
 import { IndicateurNavigation } from "@/components/IndicateurNavigation";
 import { peutOuvrir } from "@/lib/acces";
 import { pageAccueil } from "@/lib/accueil";
-import { logout } from "@/lib/apiClient";
 import { urlConnexion } from "@/lib/connexion";
 import { useCurrentUser } from "@/lib/currentUser";
 import { afficheMenuProduction, lienActif, NAVIGATION_PRINCIPALE, NAVIGATION_PRODUCTION, ongletActif } from "@/lib/navigation";
@@ -48,8 +47,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const username = user?.username ?? "Utilisateur";
   const role = user?.role?.libelle;
 
-  async function handleLogout() {
-    await logout();
+  // La page de connexion ferme la session (motif « deconnexion ») : voir fermeLaSession.
+  function handleLogout() {
     router.push(urlConnexion("deconnexion"));
   }
 

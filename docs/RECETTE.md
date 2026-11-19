@@ -384,3 +384,11 @@ Phase suivante, rien n'est installé pour l'instant ; plan : `docs/superpowers/p
 | Dates-heures (journaux de mortalité et de provende, sorties, prélèvements environnementaux, création d'un lot) | « 19 novembre 2026 à 08:07 », heure de Madagascar, quel que soit le fuseau du poste |
 | Recherche dans les listes | une date se cherche en lettres (« novembre ») |
 | Boutons et champs en attente | « Enregistrement… », « Nom, email, rôle… » (points de suspension typographiques) |
+
+## Corrections de la revue finale (étape 14)
+
+| Vérification | Attendu |
+|---|---|
+| « Déconnexion » depuis une fiche (ex. `/production/lots/12`) | adresse finale `/login?raison=deconnexion`, message « Vous êtes déconnecté. », pas de `suite` ; « Retour » du navigateur → invitation à se connecter |
+| Compte avec mot de passe temporaire : clic sur « Production », « Bassins » ou une adresse saisie à la main | retour immédiat sur `/change-password` tant que le mot de passe n'est pas changé |
+| Erreur serveur sur un formulaire (backend arrêté pendant la saisie, ou DevTools → Network → bloquer la requête) | message « Une erreur est survenue… » en tête du formulaire, jamais un échec silencieux |

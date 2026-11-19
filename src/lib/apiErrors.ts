@@ -99,5 +99,8 @@ export function messagesHorsChamps(erreur: ApiError, champsAffiches: readonly st
 	const horsChamps = Object.entries(erreur.fieldErrors)
 		.filter(([champ]) => !champsAffiches.includes(champ))
 		.flatMap(([, messages]) => messages);
-	return erreur.generalMessage ? [erreur.generalMessage, ...horsChamps] : horsChamps;
+	const messages = erreur.generalMessage ? [erreur.generalMessage, ...horsChamps] : horsChamps;
+	const erreurSousUnChamp = Object.keys(erreur.fieldErrors).some((champ) => champsAffiches.includes(champ));
+	// Erreur serveur sans corps lisible (500, 502…) : jamais d'échec silencieux.
+	return messages.length === 0 && !erreurSousUnChamp ? [erreur.message] : messages;
 }

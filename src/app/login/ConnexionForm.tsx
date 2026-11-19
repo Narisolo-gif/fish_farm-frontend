@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouteur } from "@/lib/useRouteur";
 import { ApiError } from "@/lib/apiErrors";
-import { apiRequest } from "@/lib/apiClient";
+import { apiRequest, logout } from "@/lib/apiClient";
 import { destinationApresConnexion, fermeLaSession, messageConnexion } from "@/lib/connexion";
 import { fetchCurrentUser } from "@/lib/currentUser";
 import { clearSession, getAccessToken, setTokens } from "@/lib/session";
@@ -25,8 +25,13 @@ export function ConnexionForm({ raison, suite }: { raison?: string; suite?: stri
 	// Session encore valide : pas besoin de se reconnecter, on part vers la page attendue.
 	useEffect(() => {
 		let actif = true;
-		// Mot de passe changé : la session est fermée, l'utilisateur se reconnecte avec le nouveau.
-		if (fermeLaSession(raison)) clearSession();
+		// Déconnexion ou mot de passe changé : la session est fermée (refresh révoqué côté backend).
+		if (fermeLaSession(raison)) {
+			void logout().finally(() => actif && setVerification(false));
+			return () => {
+				actif = false;
+			};
+		}
 		if (!getAccessToken()) {
 			void Promise.resolve().then(() => actif && setVerification(false));
 			return () => {
