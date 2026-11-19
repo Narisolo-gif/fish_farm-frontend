@@ -1,9 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { GrossissementDetailHeader } from "@/app/features/production/grossissements/components/GrossissementDetailHeader";
 import Link from "next/link";
+import { ClotureLotGrossissement } from "@/app/features/production/grossissements/components/ClotureLotGrossissement";
 import { getLotGrossissement } from "@/app/features/production/grossissements/services/grossissementApi";
 import type {
   GrossissementSection,
@@ -44,14 +45,18 @@ const PeseesSection = dynamic(
 export function GrossissementDetail({ grossissementId }: { grossissementId?: string }) {
   const [activeSection, setActiveSection] = useState<GrossissementSection>("mortalite");
   const [visitedSections, setVisitedSections] = useState<GrossissementSection[]>(["mortalite"]);
-  const [currentDate, setCurrentDate] = useState("");
   const [lot, setLot] = useState<LotGrossissementRecord | null>(null);
   const [isLoadingLot, setIsLoadingLot] = useState(Boolean(grossissementId));
   const [lotError, setLotError] = useState("");
+  const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    setCurrentDate(new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" }).format(new Date()));
-  }, []);
+  // Relit le lot après une pesée (poids moyen actuel, prochaine pesée).
+  const rechargerLot = useCallback(() => {
+    if (!grossissementId) return;
+    getLotGrossissement(grossissementId)
+      .then(setLot)
+      .catch(() => undefined);
+  }, [grossissementId]);
 
   useEffect(() => {
     if (!grossissementId) return;
@@ -84,10 +89,19 @@ export function GrossissementDetail({ grossissementId }: { grossissementId?: str
         lot={lot}
         isLoading={isLoadingLot}
         activeFeature={activeSection}
-        currentDate={currentDate}
         onFeatureChange={selectSection}
+        actions={
+          lot ? (
+            <ClotureLotGrossissement
+              lot={lot}
+              onLotChanged={(modifie) => setLot((courant) => (courant ? { ...courant, ...modifie } : modifie))}
+              onMessage={setMessage}
+            />
+          ) : undefined
+        }
       />
       {lotError && <p className="form-error" role="alert">{lotError}</p>}
+      {message && <p className="form-success" role="status">{message}</p>}
       {visitedSections.includes("mortalite") && (
         <div hidden={activeSection !== "mortalite"}>
           {lot ? (
@@ -111,7 +125,11 @@ export function GrossissementDetail({ grossissementId }: { grossissementId?: str
       )}
       {visitedSections.includes("pesees") && (
         <div hidden={activeSection !== "pesees"}>
-          <PeseesSection />
+          {lot ? (
+            <PeseesSection lot={lot} onPeseeChanged={rechargerLot} />
+          ) : isLoadingLot ? (
+            <p className="treatment-section-loading" role="status">Chargement des pesées...</p>
+          ) : null}
         </div>
       )}
       {visitedSections.includes("provende") && (

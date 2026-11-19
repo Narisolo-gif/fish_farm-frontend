@@ -10,9 +10,10 @@ import { Pagination } from "@/components/Pagination";
 import { useDebouncedValue } from "@/app/hooks/useDebouncedValue";
 import { usePagination } from "@/app/hooks/usePagination";
 import { matchesSearch } from "@/lib/search";
-import { getLotsGrossissement } from "@/app/features/production/grossissements/services/grossissementApi";
+import { useCan } from "@/lib/currentUser";
+import { getLotsGrossissement, type FiltresLots } from "@/app/features/production/grossissements/services/grossissementApi";
 import type { LotGrossissementRecord } from "@/app/features/production/grossissements/types/grossissement.types";
-import { especeLabel } from "@/app/features/production/shared/mortalite-ui/types/mortalite.types";
+import { ESPECE_LABELS, especeLabel } from "@/app/features/production/shared/mortalite-ui/types/mortalite.types";
 
 const rowsPerPage = 10;
 
@@ -27,10 +28,12 @@ export function GrossissementHistory() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search);
+  const [filtres, setFiltres] = useState<FiltresLots>({ statut: "", espece: "", date_min: "", date_max: "" });
+  const peutSortir = useCan("lots_grossissement", "create");
 
   useEffect(() => {
     let isActive = true;
-    getLotsGrossissement()
+    getLotsGrossissement(filtres)
       .then((loaded) => {
         if (isActive) setLots(loaded);
       })
@@ -45,7 +48,13 @@ export function GrossissementHistory() {
     return () => {
       isActive = false;
     };
-  }, []);
+  }, [filtres]);
+
+  function changerFiltre(champ: keyof FiltresLots, valeur: string) {
+    setIsLoading(true);
+    setError("");
+    setFiltres((courant) => ({ ...courant, [champ]: valeur }));
+  }
 
   const filteredLots = lots.filter((lot) =>
     matchesSearch(
@@ -72,7 +81,7 @@ export function GrossissementHistory() {
         eyebrow="Production · Grossissement"
         title="Historique des lots"
         description="Lots de grossissement ouverts à la validation des sorties de stock."
-        action={<Button href="/production/grossissement/nouveau">+ Ouvrir un lot de grossissement</Button>}
+        action={peutSortir ? <Button href="/production/grossissement/nouveau">+ Sortir un lot du stock</Button> : undefined}
       />
 
       <div className="list-content">
@@ -87,6 +96,31 @@ export function GrossissementHistory() {
             placeholder="Code, lot d'origine, bassin, espèce..."
             label="Rechercher dans l'historique des grossissements"
           />
+          <label className="journal-filter">
+            <span>Statut</span>
+            <select value={filtres.statut} onChange={(event) => changerFiltre("statut", event.target.value)}>
+              <option value="">Tous</option>
+              <option value="ACTIF">Actifs</option>
+              <option value="CLOTURE">Clôturés</option>
+            </select>
+          </label>
+          <label className="journal-filter">
+            <span>Espèce</span>
+            <select value={filtres.espece} onChange={(event) => changerFiltre("espece", event.target.value)}>
+              <option value="">Toutes</option>
+              {Object.entries(ESPECE_LABELS).map(([code, libelle]) => (
+                <option key={code} value={code}>{libelle}</option>
+              ))}
+            </select>
+          </label>
+          <label className="journal-filter">
+            <span>Mise en place du</span>
+            <input type="date" value={filtres.date_min} max={filtres.date_max || undefined} onChange={(event) => changerFiltre("date_min", event.target.value)} />
+          </label>
+          <label className="journal-filter">
+            <span>au</span>
+            <input type="date" value={filtres.date_max} min={filtres.date_min || undefined} onChange={(event) => changerFiltre("date_max", event.target.value)} />
+          </label>
           <span className="list-result-count" aria-live="polite">
             {filteredLots.length} lot{filteredLots.length > 1 ? "s" : ""}
           </span>
@@ -119,9 +153,9 @@ export function GrossissementHistory() {
           ) : (
             !error && (
               <p className="list-empty-state">
-                {lots.length === 0
+                {lots.length === 0 && !Object.values(filtres).some(Boolean)
                   ? "Aucun lot de grossissement enregistré pour le moment."
-                  : "Aucun lot ne correspond à votre recherche."}
+                  : "Aucun lot ne correspond aux filtres ou à la recherche."}
               </p>
             )
           )}
