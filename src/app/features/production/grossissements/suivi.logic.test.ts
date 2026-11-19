@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import suivi from "@/test/fixtures/suivi_lot.exemple.json";
 import suiviVide from "@/test/fixtures/suivi_lot_vide.exemple.json";
 import type { SuiviLot } from "./types/grossissement.types";
-import { cartesSuivi, echelleX, pointsCourbe, segments } from "./suivi.logic";
+import { cartesSuivi, echelleX, etiquettesAbscisse, pointsCourbe, segments } from "./suivi.logic";
 
 const plein = suivi as unknown as SuiviLot;
 const vide = suiviVide as unknown as SuiviLot;
@@ -63,5 +63,21 @@ describe("echelleX", () => {
 
 	it("un seul jour : point au début", () => {
 		expect(echelleX([0], { largeur: 320, marge: 20 })(0)).toBe(20);
+	});
+});
+
+describe("etiquettesAbscisse", () => {
+	it("une étiquette par point : P0 (mise en place, J0) puis P1, P2… pour chaque pesée, avec le jour de cycle", () => {
+		const points = pointsCourbe(plein, "poids_moyen", { avecInitial: true });
+		expect(etiquettesAbscisse(points, { avecInitial: true })).toEqual([
+			{ jour: 0, etape: "P0", detail: "J0" },
+			{ jour: 30, etape: "P1", detail: "J30" },
+			{ jour: 60, etape: "P2", detail: "J60" },
+		]);
+	});
+
+	it("sans point initial (GMQ, ICA), la numérotation commence à P1", () => {
+		const points = pointsCourbe(plein, "gmq_periode", { avecInitial: false });
+		expect(etiquettesAbscisse(points, { avecInitial: false }).map((e) => e.etape)).toEqual(["P1", "P2"]);
 	});
 });
