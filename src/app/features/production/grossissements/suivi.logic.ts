@@ -61,3 +61,14 @@ export function echelleX(jours: number[], { largeur, marge }: { largeur: number;
 	const etendue = max - min;
 	return (jour) => (etendue === 0 ? marge : marge + ((jour - min) / etendue) * (largeur - 2 * marge));
 }
+
+export type EtiquetteAbscisse = { jour: number; etape: string; detail: string };
+
+/** Étiquettes de l'axe : P0 = mise en place (J0), puis P1, P2… dans l'ordre des pesées, avec le jour de cycle. */
+export function etiquettesAbscisse(points: PointCourbe[], { avecInitial }: { avecInitial: boolean }): EtiquetteAbscisse[] {
+	return points.map((point, index) => ({
+		jour: point.jour,
+		etape: `P${avecInitial ? index : index + 1}`,
+		detail: `J${point.jour}`,
+	}));
+}

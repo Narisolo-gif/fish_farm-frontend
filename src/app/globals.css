@@ -2702,12 +2702,30 @@ tr:last-child td {
 
 .suivi-charts {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px
 }
 
 .suivi-chart {
-    height: 160px
+    display: block;
+    width: 100%;
+    height: auto
+}
+
+.suivi-chart text {
+    fill: var(--muted);
+    font: 12px 'DM Sans', sans-serif
+}
+
+.suivi-chart .suivi-chart-etiquette text.is-etape {
+    fill: var(--ink);
+    font-weight: 700
+}
+
+.suivi-chart-axe,
+.suivi-chart-etiquette line {
+    stroke: var(--muted);
+    stroke-width: 1
 }
 
 .suivi-chart-title {
@@ -2737,9 +2755,37 @@ tr:last-child td {
 }
 
 .suivi-chart-legend {
-    margin: 6px 0 0;
-    color: var(--muted);
-    font-size: 11px
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--ink);
+    font-size: 12px
+}
+
+.suivi-chart-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px
+}
+
+.suivi-chart-legend .suivi-legend-note {
+    color: var(--muted)
+}
+
+.suivi-legend-bar {
+    display: inline-block;
+    width: 10px;
+    height: 12px;
+    background: var(--lime)
+}
+
+.suivi-legend-seuil {
+    display: inline-block;
+    width: 18px;
+    border-top: 2px dashed var(--amber)
 }
 
 .suivi-legend-line {
@@ -2757,14 +2803,18 @@ tr:last-child td {
 }
 
 @media (max-width: 1200px) {
-    .suivi-charts,
     .suivi-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr))
     }
 }
 
+@media (max-width: 900px) {
+    .suivi-charts {
+        grid-template-columns: minmax(0, 1fr)
+    }
+}
+
 @media (max-width: 620px) {
-    .suivi-charts,
     .suivi-stats {
         grid-template-columns: minmax(0, 1fr)
     }

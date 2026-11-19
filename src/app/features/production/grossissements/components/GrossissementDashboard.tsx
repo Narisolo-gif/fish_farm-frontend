@@ -140,28 +140,38 @@ export function GrossissementDashboard({ lot }: { lot: LotGrossissementRecord })
 					titre="Poids moyen"
 					unite="g"
 					nature="mesuré sur échantillon"
+					avecInitial
 					ligne={pointsCourbe(suivi, "poids_moyen", { avecInitial: true })}
+					libelleLigne="Poids moyen mesuré sur échantillon"
 					seuil={suivi.seuil.poids_vente_g}
 				/>
 				<CourbeSuivi
 					titre="Biomasse"
 					unite="kg"
 					nature="estimée"
+					avecInitial
 					ligne={pointsCourbe(suivi, "biomasse_kg", { avecInitial: true })}
+					libelleLigne="Biomasse estimée à partir du poids moyen"
 				/>
 				<CourbeSuivi
 					titre="GMQ"
 					unite="g/j"
 					nature="calculé"
+					avecInitial={false}
 					barres={pointsCourbe(suivi, "gmq_periode", { avecInitial: false })}
+					libelleBarres="GMQ de la période (depuis la pesée précédente)"
 					ligne={pointsCourbe(suivi, "gmq_cumule", { avecInitial: false })}
+					libelleLigne="GMQ cumulé (depuis la mise en place)"
 				/>
 				<CourbeSuivi
 					titre="ICA"
 					unite=""
 					nature="calculé"
+					avecInitial={false}
 					barres={pointsCourbe(suivi, "ic_periode", { avecInitial: false })}
+					libelleBarres="ICA de la période"
 					ligne={pointsCourbe(suivi, "ic_cumule", { avecInitial: false })}
+					libelleLigne="ICA cumulé (kg d'aliment par kg de gain)"
 				/>
 			</div>
 
