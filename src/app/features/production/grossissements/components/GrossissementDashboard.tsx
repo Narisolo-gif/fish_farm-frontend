@@ -6,7 +6,7 @@ import { StatCard } from "@/components/ui";
 import { formatDate, formatDecimal } from "@/lib/formatters";
 import { CourbeSuivi } from "@/app/features/production/grossissements/components/CourbeSuivi";
 import { getSuivi } from "@/app/features/production/grossissements/services/grossissementApi";
-import { cartesSuivi, pointsCourbe } from "@/app/features/production/grossissements/suivi.logic";
+import { cartesSuivi, pointsCourbe, presentationAlerte } from "@/app/features/production/grossissements/suivi.logic";
 import type { LotGrossissementRecord, SuiviLot } from "@/app/features/production/grossissements/types/grossissement.types";
 import { Squelette } from "@/components/Chargement";
 
@@ -71,12 +71,16 @@ export function GrossissementDashboard({ lot }: { lot: LotGrossissementRecord })
 					{suivi.lot.evacuation_requise && " Bassin non évacué : l'action « Évacuer le bassin » est en haut de la fiche."}
 				</p>
 			)}
-			{suivi.alertes.map((alerte) => (
-				<p key={alerte.code} className={alerte.niveau === "attention" ? "form-error" : "form-success"} role="status">
-					{alerte.niveau === "attention" ? "⚠ " : "ℹ "}
-					{alerte.message}
-				</p>
-			))}
+			{/* Ordre du backend conservé : déjà trié du plus grave au moins grave. */}
+			{suivi.alertes.map((alerte) => {
+				const p = presentationAlerte(alerte.niveau);
+				return (
+					<p key={alerte.code} className={p.classe} role={p.role}>
+						<span aria-hidden="true">{p.icone} </span>
+						<strong>{p.libelle} :</strong> {alerte.message}
+					</p>
+				);
+			})}
 
 			<div className="stats-grid suivi-stats">
 				{cartesSuivi(suivi).map((carte) => (

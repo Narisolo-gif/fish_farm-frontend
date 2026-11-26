@@ -2373,7 +2373,9 @@ tr:last-child td {
 }
 
 .form-error,
-.form-success {
+.form-success,
+.form-warning,
+.form-info {
     font-size: 12px;
     margin: -5px 0 16px
 }
@@ -2384,6 +2386,19 @@ tr:last-child td {
 
 .form-success {
     color: #27834d
+}
+
+/* Alertes du suivi de lot : critique (rouge, gras), attention (orange), info (neutre). */
+.alerte-critique {
+    font-weight: 600
+}
+
+.form-warning {
+    color: #98600e
+}
+
+.form-info {
+    color: var(--muted)
 }
 
 .login-card>p {

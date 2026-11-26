@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import suivi from "@/test/fixtures/suivi_lot.exemple.json";
 import suiviVide from "@/test/fixtures/suivi_lot_vide.exemple.json";
 import type { SuiviLot } from "./types/grossissement.types";
-import { cartesSuivi, echelleX, etiquettesAbscisse, pointsCourbe, resumePoint, segments } from "./suivi.logic";
+import { cartesSuivi, echelleX, etiquettesAbscisse, pointsCourbe, presentationAlerte, resumePoint, segments } from "./suivi.logic";
 
 const plein = suivi as unknown as SuiviLot;
 const vide = suiviVide as unknown as SuiviLot;
@@ -101,5 +101,33 @@ describe("resumePoint", () => {
 	it("valeur sans unité (ICA)", () => {
 		const resume = resumePoint({ jour: 60, date: "2026-03-02", valeur: 2.5 }, { serie: "ICA cumulé", etape: "P2", unite: "", nature: "calculé" });
 		expect(resume.lignes[3]).toEqual(["Valeur", "2,50"]);
+	});
+});
+
+describe("presentationAlerte", () => {
+	it("critique : rouge, ⛔, libellé « Critique », annoncé comme alerte", () => {
+		expect(presentationAlerte("critique")).toEqual({ classe: "form-error alerte-critique", icone: "⛔", libelle: "Critique", role: "alert" });
+	});
+
+	it("attention : orange, ⚠, libellé « Attention »", () => {
+		expect(presentationAlerte("attention")).toEqual({ classe: "form-warning", icone: "⚠", libelle: "Attention", role: "status" });
+	});
+
+	it("info : neutre, ℹ, libellé « Information »", () => {
+		expect(presentationAlerte("info")).toEqual({ classe: "form-info", icone: "ℹ", libelle: "Information", role: "status" });
+	});
+
+	it("niveau inconnu : affiché comme « attention », jamais comme un succès", () => {
+		for (const niveau of ["urgence", "", "CRITIQUE"]) {
+			const p = presentationAlerte(niveau);
+			expect(p).toEqual(presentationAlerte("attention"));
+			expect(p.classe).not.toContain("form-success");
+		}
+	});
+
+	it("aucun niveau n'utilise le style de succès (vert)", () => {
+		for (const niveau of ["critique", "attention", "info"]) {
+			expect(presentationAlerte(niveau).classe).not.toContain("form-success");
+		}
 	});
 });

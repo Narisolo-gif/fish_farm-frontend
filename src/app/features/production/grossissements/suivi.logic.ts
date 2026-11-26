@@ -1,5 +1,5 @@
 import { formatDate, formatDecimal } from "@/lib/formatters";
-import type { PointSuivi, SuiviLot } from "@/app/features/production/grossissements/types/grossissement.types";
+import type { NiveauAlerte, PointSuivi, SuiviLot } from "@/app/features/production/grossissements/types/grossissement.types";
 
 /**
  * Mise en forme du suivi de cycle (CONTEXTE_PHASE4_PAGE_SUIVI.md § 5) : on lit le contrat,
@@ -90,4 +90,23 @@ export function resumePoint(
 			["Nature", nature],
 		],
 	};
+}
+
+export type PresentationAlerte = { classe: string; icone: string; libelle: string; role: "alert" | "status" };
+
+/** Une seule table de correspondance niveau → affichage. Aucun niveau n'est affiché en vert (succès). */
+const PRESENTATIONS_ALERTE: Record<NiveauAlerte, PresentationAlerte> = {
+	critique: { classe: "form-error alerte-critique", icone: "⛔", libelle: "Critique", role: "alert" },
+	attention: { classe: "form-warning", icone: "⚠", libelle: "Attention", role: "status" },
+	info: { classe: "form-info", icone: "ℹ", libelle: "Information", role: "status" },
+};
+
+/**
+ * Style, icône et libellé d'une alerte selon son niveau. Un niveau inconnu (futur code backend)
+ * est traité comme « attention » : prudence par défaut, jamais rassurant à tort.
+ */
+export function presentationAlerte(niveau: string): PresentationAlerte {
+	return Object.prototype.hasOwnProperty.call(PRESENTATIONS_ALERTE, niveau)
+		? PRESENTATIONS_ALERTE[niveau as NiveauAlerte]
+		: PRESENTATIONS_ALERTE.attention;
 }

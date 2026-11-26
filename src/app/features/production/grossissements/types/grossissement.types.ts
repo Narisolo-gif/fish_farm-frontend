@@ -121,7 +121,10 @@ export type PointSuivi = {
 	provende_periode_kg: number | null;
 };
 
-export type AlerteSuivi = { code: string; niveau: "attention" | "info" | string; message: string };
+/** Niveaux produits par le backend, du plus grave au moins grave. */
+export type NiveauAlerte = "critique" | "attention" | "info";
+
+export type AlerteSuivi = { code: string; niveau: NiveauAlerte; message: string };
 
 /** Contrat de `lots-grossissement/{id}/suivi/` (CONTEXTE_PHASE4_PAGE_SUIVI.md § 4) : toutes les clés présentes. */
 export type SuiviLot = {
