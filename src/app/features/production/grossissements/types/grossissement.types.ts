@@ -172,3 +172,9 @@ export type SuiviLot = {
 	parametres_environnementaux: Record<string, number | string | null> | null;
 	autres_lots_du_bassin: { id: number; code: string; espece: string }[];
 };
+
+/** Réponse de l'IA en 3 parties (contrat backend `expliquer_alerte.exemple.json`). */
+export type AnalyseAlerte = { constat: string; explication: string; action_proposee: string };
+
+/** `POST lots-grossissement/{id}/expliquer-alerte/` : rien n'est enregistré, aide à la décision seulement. */
+export type ExplicationAlerte = { id_lot_grossissement: number; code_alerte: string; analyse: AnalyseAlerte };

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { StatCard } from "@/components/ui";
 import { formatDate, formatDecimal } from "@/lib/formatters";
+import { AssistantIaAlerte, useExplicationsAlertes } from "@/app/features/production/grossissements/components/AssistantIaAlerte";
 import { CourbeSuivi } from "@/app/features/production/grossissements/components/CourbeSuivi";
 import { getSuivi } from "@/app/features/production/grossissements/services/grossissementApi";
 import { cartesSuivi, pointsCourbe, presentationAlerte } from "@/app/features/production/grossissements/suivi.logic";
@@ -29,6 +30,7 @@ export function GrossissementDashboard({ lot }: { lot: LotGrossissementRecord })
 	const [suivi, setSuivi] = useState<SuiviLot | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState("");
+	const explications = useExplicationsAlertes(lot.id);
 
 	// Clé de rechargement : ce qui change après une action sur le lot.
 	const version = `${lot.id}|${lot.date_derniere_pesee ?? ""}|${lot.poids_moyen_actuel ?? ""}|${lot.statut}|${lot.evacue_le ?? ""}`;
@@ -62,6 +64,8 @@ export function GrossissementDashboard({ lot }: { lot: LotGrossissementRecord })
 	const cloture = suivi.lot.statut === "CLOTURE";
 	const prochaine = suivi.calendrier.prochaine_pesee;
 	const env = suivi.parametres_environnementaux;
+	// L'alerte expliquée doit toujours figurer dans le suivi (elle a pu disparaître au rechargement).
+	const alerteExpliquee = suivi.alertes.find((alerte) => alerte.code === explications.codeChoisi);
 
 	return (
 		<section className="grossissement-dashboard" aria-label="Dashboard du grossissement">
@@ -75,12 +79,32 @@ export function GrossissementDashboard({ lot }: { lot: LotGrossissementRecord })
 			{suivi.alertes.map((alerte) => {
 				const p = presentationAlerte(alerte.niveau);
 				return (
-					<p key={alerte.code} className={p.classe} role={p.role}>
-						<span aria-hidden="true">{p.icone} </span>
-						<strong>{p.libelle} :</strong> {alerte.message}
-					</p>
+					<div key={alerte.code} className="suivi-alerte">
+						<p className={p.classe} role={p.role}>
+							<span aria-hidden="true">{p.icone} </span>
+							<strong>{p.libelle} :</strong> {alerte.message}
+						</p>
+						<button
+							className="button button-ghost button-petit"
+							type="button"
+							aria-label={`Expliquer l'alerte ${alerte.message}`}
+							disabled={explications.enCours}
+							onClick={() => explications.expliquer(alerte.code)}
+						>
+							Expliquer
+						</button>
+					</div>
 				);
 			})}
+			{alerteExpliquee && (
+				<AssistantIaAlerte
+					key={explications.ouverture}
+					alerte={alerteExpliquee}
+					etat={explications.etat(alerteExpliquee.code)}
+					enCours={explications.enCours}
+					onRegenerer={() => explications.expliquer(alerteExpliquee.code, true)}
+				/>
+			)}
 
 			<div className="stats-grid suivi-stats">
 				{cartesSuivi(suivi).map((carte) => (
@@ -206,7 +230,7 @@ export function GrossissementDashboard({ lot }: { lot: LotGrossissementRecord })
 			)}
 
 			<p className="grossissement-dashboard-note">
-				À venir : homogénéité des poids (courbe de Gauss), sexage et échanges avec l&apos;assistant IA.
+				À venir : homogénéité des poids (courbe de Gauss) et sexage.
 			</p>
 		</section>
 	);
