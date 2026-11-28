@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { ActionIcon } from "@/components/ActionIcon";
 import { SectionHeading } from "@/components/ui";
 import { IconeChargement } from "@/components/Chargement";
 import { expliquerAlerte } from "@/app/features/production/grossissements/services/grossissementApi";
@@ -80,13 +81,15 @@ export function AssistantIaAlerte({
 					title="Assistant IA"
 					action={
 						<button
-							className="button button-ghost button-petit"
+							className="button button-ghost icon-button"
 							type="button"
 							aria-expanded={!replie}
 							aria-controls={idContenu}
+							aria-label={replie ? "Déplier l'assistant IA" : "Replier l'assistant IA"}
+							title={replie ? "Déplier" : "Replier"}
 							onClick={() => setReplie((valeur) => !valeur)}
 						>
-							{replie ? "Déplier" : "Replier"}
+							<ActionIcon name={replie ? "expand" : "collapse"} />
 						</button>
 					}
 				/>

@@ -32,6 +32,10 @@ const ICON_PATHS = {
 		</>
 	),
 	validate: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+	/** Chevron vers le bas : déplier un panneau. */
+	expand: <path d="M6 9l6 6 6-6" />,
+	/** Chevron vers le haut : replier un panneau. */
+	collapse: <path d="M6 15l6-6 6 6" />,
 };
 
 export type ActionIconName = keyof typeof ICON_PATHS;
