@@ -8,6 +8,7 @@ import {
 	getHistoriqueClotures,
 	getLotsGrossissement,
 	getSuivi,
+	expliquerAlerte,
 } from "./grossissementApi";
 
 afterEach(() => {
@@ -81,5 +82,26 @@ describe("suivi et historique des clôtures", () => {
 		await getSuivi(4);
 		expect(appels[0].url).toMatch(/\/lots-grossissement\/4\/suivi\/$/);
 		expect(appels[0].method).toBe("GET");
+	});
+});
+
+describe("expliquerAlerte", () => {
+	it("POST …/{id}/expliquer-alerte/ avec le code de l'alerte, renvoie l'analyse", async () => {
+		const reponse = {
+			id_lot_grossissement: 3,
+			code_alerte: "AMMONIAC_ELEVE",
+			analyse: { constat: "L'ammoniac total est à 0,5 mg/L.", explication: "Suralimentation probable.", action_proposee: "Réduire la ration et renouveler l'eau." },
+		};
+		const { appels } = mockApi(() => ({ body: reponse }));
+		expect(await expliquerAlerte(3, "AMMONIAC_ELEVE")).toEqual(reponse);
+		expect(appels[0].url).toMatch(/\/lots-grossissement\/3\/expliquer-alerte\/$/);
+		expect(appels[0].method).toBe("POST");
+		expect(appels[0].body).toEqual({ code_alerte: "AMMONIAC_ELEVE" });
+	});
+
+	it("503 : rejette une ApiError avec le detail du backend", async () => {
+		const detail = "L'analyse IA n'est pas disponible pour le moment. Réessayez plus tard.";
+		mockApi(() => ({ status: 503, body: { detail } }));
+		await expect(expliquerAlerte(3, "AMMONIAC_ELEVE")).rejects.toMatchObject({ status: 503, generalMessage: detail });
 	});
 });

@@ -2,6 +2,7 @@ import { apiRequest } from "@/lib/apiClient";
 import { listResults } from "@/lib/formatters";
 import type {
 	ApercuClotureLot,
+	ExplicationAlerte,
 	HistoriqueCloture,
 	LotGrossissementRecord,
 	SuiviLot,
@@ -72,4 +73,12 @@ export async function getHistoriqueClotures(filtres: Omit<FiltresLots, "statut">
 /** Suivi de cycle d'un lot (onglet Dashboard) : lu tel quel, aucun indicateur recalculé. */
 export function getSuivi(id: number) {
 	return apiRequest<SuiviLot>(`${LOTS_GROSSISSEMENT}${id}/suivi/`);
+}
+
+/** Explication d'une alerte du suivi par l'IA (quelques secondes, jusqu'à ~45 s). Chaque appel coûte un appel au LLM. */
+export function expliquerAlerte(idLot: number, codeAlerte: string) {
+	return apiRequest<ExplicationAlerte>(`${LOTS_GROSSISSEMENT}${idLot}/expliquer-alerte/`, {
+		method: "POST",
+		body: JSON.stringify({ code_alerte: codeAlerte }),
+	});
 }
