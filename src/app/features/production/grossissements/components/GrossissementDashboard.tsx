@@ -98,6 +98,7 @@ export function GrossissementDashboard({ lot }: { lot: LotGrossissementRecord })
 			})}
 			{alerteExpliquee && (
 				<AssistantIaAlerte
+					key={explications.ouverture}
 					alerte={alerteExpliquee}
 					etat={explications.etat(alerteExpliquee.code)}
 					enCours={explications.enCours}

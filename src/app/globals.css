@@ -1184,6 +1184,20 @@ button {
     font-size: 13px
 }
 
+.assistant-ia-contenu {
+    display: grid;
+    gap: 12px
+}
+
+/* `display: grid` l'emporterait sur l'attribut `hidden` : panneau replié = contenu masqué. */
+.assistant-ia-contenu[hidden] {
+    display: none
+}
+
+.assistant-ia .section-heading {
+    gap: 12px
+}
+
 .assistant-ia .discussion-widget-messages {
     min-height: 0;
     max-height: none
