@@ -3,6 +3,7 @@ import { listResults } from "@/lib/formatters";
 import type {
 	ApercuClotureTraitement,
 	ClotureTraitementResultat,
+	EtatDuree,
 	OptionBassin,
 	OptionLot,
 	OptionProvende,
@@ -19,8 +20,10 @@ function traitementUrl(id: number | string) {
 	return `${TRAITEMENTS}${encodeURIComponent(String(id))}/`;
 }
 
-export async function getTraitements<T = TraitementDetailData>(): Promise<T[]> {
-	return listResults(await apiRequest<Liste<T>>(TRAITEMENTS));
+/** Liste des traitements ; `etat_duree` filtre côté serveur (valeur inconnue : 400). */
+export async function getTraitements<T = TraitementDetailData>(filtres: { etat_duree?: EtatDuree } = {}): Promise<T[]> {
+	const parametre = filtres.etat_duree ? `?etat_duree=${encodeURIComponent(filtres.etat_duree)}` : "";
+	return listResults(await apiRequest<Liste<T>>(`${TRAITEMENTS}${parametre}`));
 }
 
 export function getTraitement(id: number | string): Promise<TraitementDetailData> {

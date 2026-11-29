@@ -269,6 +269,10 @@ export function ClotureSection({
 						))}
 						{chargementApercu && !apercu && <p className="helper-text" role="status">Calcul de l&apos;aperçu…</p>}
 						{apercu && <ApercuBilan apercu={apercu} />}
+						{/* Retour 3 : avertissement seulement ; « OK » dépend de `cloturable`, pas de lui. */}
+						{apercu?.cloture_anticipee && apercu.avertissement && (
+							<p className="form-warning" role="status">{apercu.avertissement}</p>
+						)}
 						{apercu && !apercu.cloturable && apercu.raison_refus && (
 							<p className="form-error" role="alert">{apercu.raison_refus}</p>
 						)}

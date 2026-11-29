@@ -23,6 +23,45 @@ describe("traitementApi", () => {
 		expect(appels[1].url).toMatch(/\/api\/v1\/traitement\/5\/$/);
 	});
 
+	it("filtre la liste par état de durée (?etat_duree=)", async () => {
+		const { appels } = mockApi(() => ({ body: { results: [] } }));
+		await getTraitements({ etat_duree: "EN_RETARD" });
+		await getTraitements({ etat_duree: "CLOTURE_ANTICIPEE" });
+		await getTraitements({});
+		expect(appels[0].url).toMatch(/\/api\/v1\/traitement\/\?etat_duree=EN_RETARD$/);
+		expect(appels[1].url).toMatch(/\/api\/v1\/traitement\/\?etat_duree=CLOTURE_ANTICIPEE$/);
+		expect(appels[2].url).toMatch(/\/api\/v1\/traitement\/$/);
+	});
+
+	it("une valeur d'etat_duree refusée remonte en 400 sous la clé etat_duree", async () => {
+		mockApi(() => ({ status: 400, body: { etat_duree: "Valeur inconnue." } }));
+		const erreur = await getTraitements({ etat_duree: "EN_RETARD" }).catch((e: unknown) => e);
+		expect(erreur).toBeInstanceOf(ApiError);
+		expect((erreur as ApiError).fieldErrors.etat_duree).toEqual(["Valeur inconnue."]);
+	});
+
+	it("la fiche et l'aperçu de clôture portent les champs de durée prévue", async () => {
+		const duree = {
+			duree_prevue_jours: 25,
+			date_fin_prevue: "2026-11-26",
+			jour_de_traitement: 9,
+			jours_restants: 16,
+			etat_duree: "EN_COURS",
+		};
+		const apercu = {
+			cloturable: true,
+			duree_prevue_jours: 25,
+			date_fin_prevue: "2026-11-26",
+			cloture_anticipee: true,
+			avertissement: "Clôture anticipée : 16 jours avant la fin prévue (26/11/2026).",
+		};
+		mockApi(({ url }) => ({ body: url.includes("apercu-cloture") ? apercu : { id: 5, ...duree } }));
+		expect(await getTraitement(5)).toMatchObject(duree);
+		const resultat = await getApercuCloture(5, "2026-11-10");
+		expect(resultat.cloture_anticipee).toBe(true);
+		expect(resultat.avertissement).toBe("Clôture anticipée : 16 jours avant la fin prévue (26/11/2026).");
+	});
+
 	it("ouvre un traitement avec exactement le corps du formulaire", async () => {
 		const corps = {
 			id_lot: 9,
