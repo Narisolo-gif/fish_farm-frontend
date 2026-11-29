@@ -67,15 +67,22 @@ describe("echantillonNonConforme", () => {
 
 describe("stocksSortables", () => {
 	const stock = (id: number, id_lot: number, finalite: string | null) => ({ id, id_lot, finalite });
-	it("garde les stocks à finalité grossissement dont le lot est encore en stock", () => {
-		const stocks = [stock(1, 10, "GROSSISSEMENT"), stock(2, 11, "VENTE"), stock(3, 12, "GROSSISSEMENT"), stock(4, 13, null)];
+	it("garde les stocks à finalité grossissement ou mixte dont le lot est encore en stock", () => {
+		const stocks = [
+			stock(1, 10, "GROSSISSEMENT"),
+			stock(2, 11, "VENTE"),
+			stock(3, 12, "GROSSISSEMENT"),
+			stock(4, 13, null),
+			stock(5, 14, "MIXTE"),
+		];
 		const lots = [
 			{ id: 10, stade: "EN_STOCK" },
 			{ id: 11, stade: "EN_STOCK" },
 			{ id: 12, stade: "EN_GROSSISSEMENT" },
 			{ id: 13, stade: "EN_STOCK" },
+			{ id: 14, stade: "EN_STOCK" },
 		];
-		expect(stocksSortables(stocks, lots).map((s) => s.id)).toEqual([1]);
+		expect(stocksSortables(stocks, lots).map((s) => s.id)).toEqual([1, 5]);
 	});
 });
 

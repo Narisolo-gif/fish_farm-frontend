@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { dateMinimale, justificationRequise, referenceEffectif } from "./stock.logic";
+import {
+	dateMinimale,
+	finaliteCalculee,
+	justificationRequise,
+	referenceEffectif,
+	resumeDestinations,
+} from "./stock.logic";
 
 describe("referenceEffectif", () => {
 	it("lot sans traitement : quantité initiale du lot", () => {
@@ -43,5 +49,40 @@ describe("dateMinimale", () => {
 	it("sans traitement clôturé : pas de date minimale", () => {
 		expect(dateMinimale(null)).toBeNull();
 		expect(dateMinimale({ date_cloture: null })).toBeNull();
+	});
+});
+
+describe("finaliteCalculee", () => {
+	it("tous les hapas au grossissement : GROSSISSEMENT", () => {
+		expect(finaliteCalculee(["GROSSISSEMENT", "GROSSISSEMENT"])).toBe("GROSSISSEMENT");
+	});
+
+	it("tous les hapas à la vente : VENTE", () => {
+		expect(finaliteCalculee(["VENTE"])).toBe("VENTE");
+	});
+
+	it("les deux destinations : MIXTE", () => {
+		expect(finaliteCalculee(["GROSSISSEMENT", "VENTE"])).toBe("MIXTE");
+	});
+
+	it("aucun hapa : pas de finalité", () => {
+		expect(finaliteCalculee([])).toBeNull();
+	});
+});
+
+describe("resumeDestinations", () => {
+	it("total, parts grossissement et vente, finalité calculée", () => {
+		expect(
+			resumeDestinations([
+				{ effectif_entrant: 1100, destination: "GROSSISSEMENT" },
+				{ effectif_entrant: 1050, destination: "GROSSISSEMENT" },
+				{ effectif_entrant: 1000, destination: "VENTE" },
+				{ effectif_entrant: 950, destination: "VENTE" },
+			]),
+		).toEqual({ total: 4100, grossissement: 2150, vente: 1950, finalite: "MIXTE" });
+	});
+
+	it("sans ligne : tout à zéro, pas de finalité", () => {
+		expect(resumeDestinations([])).toEqual({ total: 0, grossissement: 0, vente: 0, finalite: null });
 	});
 });

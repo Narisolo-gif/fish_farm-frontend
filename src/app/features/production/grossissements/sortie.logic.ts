@@ -52,13 +52,16 @@ export function echantillonNonConforme(erreur: unknown): { message: string; lign
 	};
 }
 
-/** Stocks dont le lot peut sortir : finalité grossissement et lot encore au stade « En stock ». */
+/**
+ * Stocks dont le lot peut sortir vers le grossissement : au moins un hapa « grossissement »
+ * (finalité GROSSISSEMENT ou MIXTE) et lot encore au stade « En stock ».
+ */
 export function stocksSortables<S extends { id_lot: number; finalite: string | null }>(
 	stocks: S[],
 	lots: { id: number; stade: string }[],
 ): S[] {
 	const enStock = new Set(lots.filter((lot) => lot.stade === "EN_STOCK").map((lot) => lot.id));
-	return stocks.filter((stock) => stock.finalite === "GROSSISSEMENT" && enStock.has(stock.id_lot));
+	return stocks.filter((stock) => (stock.finalite === "GROSSISSEMENT" || stock.finalite === "MIXTE") && enStock.has(stock.id_lot));
 }
 
 /** Pourcentage réel de l'échantillon : poissons pesés ÷ effectif sortant × 100 (affiché, non envoyé). */
