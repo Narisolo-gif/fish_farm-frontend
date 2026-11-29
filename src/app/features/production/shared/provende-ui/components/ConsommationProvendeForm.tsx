@@ -217,11 +217,7 @@ export function ConsommationProvendeForm({
 								Ajoutez-en une depuis le catalogue des provendes.
 							</small>
 						)}
-						<small className="field-hint">
-							{bassinCategorie === "TRAITEMENT"
-								? "Bassin de traitement : seules les provendes de type « Traitement » sont proposées."
-								: "Les provendes « Traitement » ne sont pas proposées ici."}
-						</small>
+					
 						<FieldError messages={fieldErrors.id_provende} />
 					</label>
 					<label>
