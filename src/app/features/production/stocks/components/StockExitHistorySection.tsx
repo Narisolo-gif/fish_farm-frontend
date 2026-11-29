@@ -16,13 +16,16 @@ import {
 	TYPE_SORTIE_LABELS,
 	type SortieStock,
 	type StatutSortieStock,
+	type TypeSortie,
 } from "@/app/features/production/stocks/types/sortieStock.types";
+import { ClotureStockVente } from "@/app/features/production/stocks/components/ClotureStockVente";
 import { Squelette } from "@/components/Chargement";
 import { formatDateHeure } from "@/lib/formatters";
 
 const rowsPerPage = 5;
 
 type StatutFilter = "TOUS" | StatutSortieStock;
+type TypeFilter = "TOUS" | TypeSortie;
 
 const STATUT_BADGES: Record<StatutSortieStock, string> = {
 	VALIDEE: "badge badge-green",
@@ -38,13 +41,16 @@ export function StockExitHistorySection({
 	lotId,
 	finalite,
 	lotStade,
+	ouvrirCloture = false,
 	onLotChanged,
 }: {
 	stockId: number;
 	lotId: number;
 	finalite: string | null;
 	lotStade: string | null;
-	/** Appelé après une annulation : le lot revient en stock. */
+	/** Arrivée depuis une vente qui a vidé un lot 100 % vente : proposer la clôture. */
+	ouvrirCloture?: boolean;
+	/** Appelé après une annulation ou une clôture : le stade du lot a pu changer. */
 	onLotChanged: () => void;
 }) {
 	const [sorties, setSorties] = useState<SortieStock[]>([]);
@@ -56,32 +62,45 @@ export function StockExitHistorySection({
 
 	const [search, setSearch] = useState("");
 	const [statutFilter, setStatutFilter] = useState<StatutFilter>("TOUS");
+	// Filtre côté API (`?type_sortie=`).
+	const [typeFilter, setTypeFilter] = useState<TypeFilter>("TOUS");
+	// Incrémenté après une annulation : l'aperçu de clôture est relu.
+	const [rechargementCloture, setRechargementCloture] = useState(0);
 
 	const load = useCallback(async () => {
 		try {
-			setSorties(await getSortiesDuLot(lotId));
+			setSorties(await getSortiesDuLot(lotId, typeFilter === "TOUS" ? undefined : typeFilter));
 			setLoadError("");
 		} catch (error) {
 			setLoadError(error instanceof Error ? error.message : "Impossible de charger l'historique de sortie.");
 		} finally {
 			setIsLoading(false);
 		}
-	}, [lotId]);
+	}, [lotId, typeFilter]);
 
 	useEffect(() => {
 		void Promise.resolve().then(load);
 	}, [load]);
 
 	const peutSortir = useCan("lots_grossissement", "create");
+	const peutVendre = useCan("sorties_stock", "vente");
 	const peutAnnuler = useCan("sorties_stock", "annuler");
 
-	// La sortie se fait depuis l'écran de sortie du grossissement (guide § 4.7), une seule sortie validée par lot.
+	// Sorties depuis l'écran « Nouvelle sortie de stock » (retour 6) :
+	// vers le grossissement (hapas « grossissement », une seule sortie validée par lot) et vente (hapas « vente »).
+	const aDesHapasGrossissement = finalite === "GROSSISSEMENT" || finalite === "MIXTE";
+	const aDesHapasVente = finalite === "VENTE" || finalite === "MIXTE";
+	const lotCloture = lotStade === "CLOTUREE";
+	const grossissementPossible = aDesHapasGrossissement && (lotStade === null || lotStade === "EN_STOCK");
+	const ventePossible = aDesHapasVente && !lotCloture;
 	const creationBlockedReason =
-		finalite !== "GROSSISSEMENT"
-			? `Finalité du stock : ${finalite === "VENTE" ? "vente" : "non définie"}. Seule la sortie vers le grossissement existe.`
-			: lotStade !== null && lotStade !== "EN_STOCK"
-				? "Le lot n'est plus au stade « En stock » : aucune nouvelle sortie n'est possible."
-				: "";
+		finalite === null
+			? "Finalité du stock non définie : aucune sortie n'est possible."
+			: lotCloture
+				? "Le lot est clôturé : aucune nouvelle sortie n'est possible."
+				: !grossissementPossible && !ventePossible
+					? "Le lot n'est plus au stade « En stock » : aucune nouvelle sortie n'est possible."
+					: "";
 
 	const filteredSorties = sorties.filter(
 		(sortie) =>
@@ -111,11 +130,31 @@ export function StockExitHistorySection({
 			<SectionHeading
 				title="Historique de sortie"
 				action={
-					peutSortir && !creationBlockedReason ? (
-						<Button href={`/production/grossissement/nouveau?stock=${stockId}`}>Sortir vers le grossissement</Button>
+					(peutSortir && grossissementPossible) || (peutVendre && ventePossible) ? (
+						<div className="lot-actions">
+							{peutSortir && grossissementPossible && (
+								<Button href={`/production/grossissement/nouveau?type=grossissement&stock=${stockId}`}>
+									Sortir vers le grossissement
+								</Button>
+							)}
+							{peutVendre && ventePossible && (
+								<Button variant="ghost" href={`/production/grossissement/nouveau?type=vente&stock=${stockId}`}>
+									Vendre
+								</Button>
+							)}
+						</div>
 					) : undefined
 				}
 			/>
+
+			{finalite === "VENTE" && (
+				<ClotureStockVente
+					stockId={stockId}
+					rechargement={rechargementCloture}
+					ouvrirConfirmation={ouvrirCloture}
+					onCloture={onLotChanged}
+				/>
+			)}
 
 			{!isLoading && !loadError && creationBlockedReason && <p className="helper-text">{creationBlockedReason}</p>}
 			{message && <p className="form-success" role="status">{message}</p>}
@@ -150,6 +189,20 @@ export function StockExitHistorySection({
 								<option value="ANNULEE">Annulées</option>
 							</select>
 						</label>
+						<label className="journal-filter">
+							<span>Type</span>
+							<select
+								value={typeFilter}
+								onChange={(event) => {
+									setTypeFilter(event.target.value as TypeFilter);
+									goToPage(1);
+								}}
+							>
+								<option value="TOUS">Tous</option>
+								<option value="GROSSISSEMENT">Grossissement</option>
+								<option value="VENTE">Vente</option>
+							</select>
+						</label>
 						<span className="list-result-count" aria-live="polite">
 							{filteredSorties.length} sortie{filteredSorties.length > 1 ? "s" : ""}
 						</span>
@@ -162,7 +215,7 @@ export function StockExitHistorySection({
 								"Date de sortie",
 								"Type",
 								"Bassin source → destination",
-								"Hapas vidés",
+								"Hapas (quantité)",
 								"Effectif sortant",
 								"Effectif entrant",
 								"Écart",
@@ -172,7 +225,7 @@ export function StockExitHistorySection({
 							rows={visible.map((sortie) => [
 								formatDateHeure(sortie.date_sortie),
 								TYPE_SORTIE_LABELS[sortie.type_sortie] ?? sortie.type_sortie,
-								`${sortie.reference_bassin_source ?? "—"} → ${sortie.reference_bassin_destination}`,
+								`${sortie.reference_bassin_source ?? "—"} → ${sortie.reference_bassin_destination ?? "—"}`,
 								sortie.lignes.length > 0
 									? sortie.lignes
 											.map((ligne) => `${ligne.nom_hapa} (${ligne.quantite.toLocaleString("fr-FR")})`)
@@ -234,13 +287,23 @@ export function StockExitHistorySection({
 			{annulation && (
 				<AnnulationDialog
 					title="Annuler la sortie"
-					description={`Sortie validée du ${formatDateHeure(annulation.date_sortie)} vers ${annulation.reference_bassin_destination}. Les mouvements d'effectif seront annulés, le lot de grossissement créé sera supprimé et le lot repassera en stock. Impossible si le lot de grossissement a déjà un poids initial ou un historique.`}
+					description={
+						annulation.type_sortie === "VENTE"
+							? `Vente validée du ${formatDateHeure(annulation.date_sortie)}. Les mouvements d'effectif seront annulés : les poissons vendus reviennent dans leurs hapas « Vente ».`
+							: `Sortie validée du ${formatDateHeure(annulation.date_sortie)} vers ${annulation.reference_bassin_destination ?? "—"}. Les mouvements d'effectif seront annulés, le lot de grossissement créé sera supprimé et le lot repassera en stock. Impossible si le lot de grossissement a déjà un poids initial ou un historique.`
+					}
 					onClose={() => setAnnulation(null)}
 					onConfirm={async (motif) => {
+						const estVente = annulation.type_sortie === "VENTE";
 						await annulerSortie(annulation.id, motif);
 						setAnnulation(null);
-						setMessage("Sortie annulée : le lot est revenu en stock.");
+						setMessage(
+							estVente
+								? "Vente annulée : les poissons sont revenus dans leurs hapas « Vente »."
+								: "Sortie annulée : le lot est revenu en stock.",
+						);
 						await load();
+						setRechargementCloture((valeur) => valeur + 1);
 						onLotChanged();
 					}}
 				/>

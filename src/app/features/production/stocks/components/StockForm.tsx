@@ -8,6 +8,7 @@ import { formatDate, todayIso } from "@/lib/formatters";
 import {
 	createStock,
 	getStockFormOptions,
+	type DestinationHapa,
 	type FinaliteStock,
 	type StockBassin,
 	type StockLot,
@@ -17,10 +18,33 @@ import {
 	dateMinimale,
 	justificationRequise,
 	referenceEffectif,
+	resumeDestinations,
 } from "@/app/features/production/stocks/stock.logic";
 import { Squelette } from "@/components/Chargement";
 
-const CHAMPS_AFFICHES = ["id_lot", "id_bassin", "finalite", "date_mise_en_stock", "hapas", "justification_ecart", "observation"];
+const CHAMPS_AFFICHES = ["id_lot", "id_bassin", "date_mise_en_stock", "hapas", "justification_ecart", "observation"];
+
+const DESTINATIONS: { valeur: DestinationHapa; libelle: string }[] = [
+	{ valeur: "GROSSISSEMENT", libelle: "Grossissement" },
+	{ valeur: "VENTE", libelle: "Vente" },
+];
+
+const FINALITE_LIBELLES: Record<FinaliteStock, string> = {
+	GROSSISSEMENT: "Grossissement",
+	VENTE: "Vente",
+	MIXTE: "Mixte",
+};
+
+/** Conséquence de la finalité calculée, affichée sous le résumé. */
+const FINALITE_EXPLICATIONS: Record<FinaliteStock, string> = {
+	GROSSISSEMENT: "Le lot passe « En stock ». Tous les hapas partiront à la sortie vers le grossissement.",
+	VENTE: "Pas de lot de grossissement ni de suivi biologique. Le lot restera en stock jusqu'à sa clôture manuelle.",
+	MIXTE: "Le lot passe « En stock ». Seuls les hapas « Grossissement » partiront à la sortie vers le grossissement.",
+};
+
+function nombre(valeur: number) {
+	return valeur.toLocaleString("fr-FR");
+}
 
 function FieldError({ messages }: { messages?: string[] }) {
 	if (!messages || messages.length === 0) return null;
@@ -34,6 +58,7 @@ function traitementCloture(lot: StockLot, treatments: StockTreatment[]) {
 
 /**
  * Mise en stock (guide § 4.3) : un lot sans traitement, ou dont le traitement est clôturé.
+ * Chaque hapa reçoit une destination (grossissement ou vente) ; la finalité du lot en est déduite.
  * Pas de modification ni de suppression ensuite.
  */
 export function StockForm({ initialLotId }: { initialLotId?: string } = {}) {
@@ -44,9 +69,9 @@ export function StockForm({ initialLotId }: { initialLotId?: string } = {}) {
 	const [isLoading, setIsLoading] = useState(true);
 	const [lotId, setLotId] = useState(initialLotId ?? "");
 	const [basinId, setBasinId] = useState("");
-	const [finalite, setFinalite] = useState<FinaliteStock | "">("");
 	const [dateMiseEnStock, setDateMiseEnStock] = useState(todayIso);
 	const [hapaEffectifs, setHapaEffectifs] = useState<Record<number, string>>({});
+	const [hapaDestinations, setHapaDestinations] = useState<Record<number, DestinationHapa>>({});
 	const [justification, setJustification] = useState("");
 	const [observation, setObservation] = useState("");
 	const [errors, setErrors] = useState<string[]>([]);
@@ -100,9 +125,11 @@ export function StockForm({ initialLotId }: { initialLotId?: string } = {}) {
 	const activeHapas = selectedBasin?.hapas.filter((hapa) => hapa.actif && hapa.statut === "ACTIF") ?? [];
 	const hapaLines = activeHapas.flatMap((hapa) => {
 		const quantity = hapaEffectifs[hapa.id]?.trim();
-		return quantity ? [{ id_hapa: hapa.id, effectif_entrant: Number(quantity) }] : [];
+		const destination = hapaDestinations[hapa.id] ?? "GROSSISSEMENT";
+		return quantity ? [{ id_hapa: hapa.id, effectif_entrant: Number(quantity), destination }] : [];
 	});
-	const total = hapaLines.reduce((sum, line) => sum + line.effectif_entrant, 0);
+	const resume = resumeDestinations(hapaLines);
+	const total = resume.total;
 	const depasse = reference !== null && total > reference;
 	const ecartAJustifier = total > 0 && justificationRequise(total, reference);
 
@@ -111,8 +138,8 @@ export function StockForm({ initialLotId }: { initialLotId?: string } = {}) {
 		setErrors([]);
 		setFieldErrors({});
 
-		if (!selectedLot || !selectedBasin || !finalite || reference === null) {
-			setErrors(["Sélectionnez un lot éligible, un bassin de stock et une finalité."]);
+		if (!selectedLot || !selectedBasin || reference === null) {
+			setErrors(["Sélectionnez un lot éligible et un bassin de stock."]);
 			return;
 		}
 		if (hapaLines.length === 0 || hapaLines.some((line) => !Number.isInteger(line.effectif_entrant) || line.effectif_entrant <= 0)) {
@@ -132,7 +159,6 @@ export function StockForm({ initialLotId }: { initialLotId?: string } = {}) {
 		createStock({
 			id_lot: selectedLot.id,
 			id_bassin: selectedBasin.id,
-			finalite,
 			date_mise_en_stock: dateMiseEnStock,
 			justification_ecart: justification.trim(),
 			observation: observation.trim(),
@@ -191,6 +217,7 @@ export function StockForm({ initialLotId }: { initialLotId?: string } = {}) {
 								onChange={(event) => {
 									setBasinId(event.target.value);
 									setHapaEffectifs({});
+									setHapaDestinations({});
 								}}
 								required
 							>
@@ -200,19 +227,6 @@ export function StockForm({ initialLotId }: { initialLotId?: string } = {}) {
 								))}
 							</select>
 							<FieldError messages={fieldErrors.id_bassin} />
-						</label>
-						<label>
-							Finalité
-							<select
-								value={finalite}
-								onChange={(event) => setFinalite(event.target.value as FinaliteStock)}
-								required
-							>
-								<option value="" disabled>Sélectionner la finalité</option>
-								<option value="GROSSISSEMENT">Grossissement</option>
-								<option value="VENTE">Vente</option>
-							</select>
-							<FieldError messages={fieldErrors.finalite} />
 						</label>
 						<label>
 							Date de mise en stock
@@ -229,11 +243,10 @@ export function StockForm({ initialLotId }: { initialLotId?: string } = {}) {
 						</label>
 					</div>
 
-					{selectedLot && reference !== null && (
+					{selectedLot && reference !== null && activeHapas.length === 0 && (
 						<p className="helper-text" role="status">
-							Effectif de référence : <strong>{reference.toLocaleString("fr-FR")}</strong>
+							Effectif de référence : <strong>{nombre(reference)}</strong>
 							{selectedTreatment ? " (effectif final du traitement)." : " (quantité initiale du lot, sans traitement)."}
-							{" "}L&apos;effectif entrant ne peut pas le dépasser ; tout écart doit être justifié.
 						</p>
 					)}
 
@@ -242,32 +255,92 @@ export function StockForm({ initialLotId }: { initialLotId?: string } = {}) {
 					)}
 					{activeHapas.length > 0 && (
 						<fieldset className="stock-hapas-section">
-							<legend>Effectif entrant par hapa</legend>
-							<div className="stock-hapas-grid">
-								{activeHapas.map((hapa) => (
-									<label key={hapa.id}>
-										{hapa.nom}
-										<input
-											type="number"
-											min="1"
-											step="1"
-											value={hapaEffectifs[hapa.id] ?? ""}
-											onChange={(event) =>
-												setHapaEffectifs((current) => ({ ...current, [hapa.id]: event.target.value }))
-											}
-										/>
-									</label>
-								))}
-								<label className="stock-total-field">
-									Effectif entrant total
-									<input type="text" value={total > 0 ? total.toLocaleString("fr-FR") : ""} readOnly disabled aria-live="polite" />
-								</label>
-							</div>
+							<legend>Effectif entrant et destination par hapa</legend>
+							{selectedLot && reference !== null && (
+								<p className="stock-hapas-reference">
+									Effectif de référence ({selectedTreatment ? "fin de traitement" : "quantité initiale, sans traitement"}) :{" "}
+									<strong>{nombre(reference)}</strong>
+								</p>
+							)}
+							<table className="stock-destination-table">
+								<thead>
+									<tr>
+										<th scope="col">Hapa</th>
+										<th scope="col">Effectif entrant</th>
+										<th scope="col">Destination</th>
+									</tr>
+								</thead>
+								<tbody>
+									{activeHapas.map((hapa) => {
+										const destination = hapaDestinations[hapa.id] ?? "GROSSISSEMENT";
+										return (
+											<tr key={hapa.id}>
+												<th scope="row">{hapa.nom}</th>
+												<td>
+													<input
+														type="number"
+														min="1"
+														step="1"
+														aria-label={`Effectif entrant du hapa ${hapa.nom}`}
+														value={hapaEffectifs[hapa.id] ?? ""}
+														onChange={(event) =>
+															setHapaEffectifs((current) => ({ ...current, [hapa.id]: event.target.value }))
+														}
+													/>
+												</td>
+												<td>
+													<div className="destination-toggle" role="group" aria-label={`Destination du hapa ${hapa.nom}`}>
+														{DESTINATIONS.map((option) => (
+															<button
+																key={option.valeur}
+																type="button"
+																className={`destination-option is-${option.valeur.toLowerCase()}`}
+																aria-pressed={destination === option.valeur}
+																onClick={() =>
+																	setHapaDestinations((current) => ({ ...current, [hapa.id]: option.valeur }))
+																}
+															>
+																{option.libelle}
+															</button>
+														))}
+													</div>
+												</td>
+											</tr>
+										);
+									})}
+								</tbody>
+							</table>
+							<p className="helper-text">Cliquez sur Grossissement ou Vente pour voir le résumé changer.</p>
 							{depasse && reference !== null && (
-								<small className="form-error">Dépasse l&apos;effectif de référence ({reference.toLocaleString("fr-FR")}).</small>
+								<small className="form-error">Dépasse l&apos;effectif de référence ({nombre(reference)}).</small>
 							)}
 							<FieldError messages={fieldErrors.hapas} />
 						</fieldset>
+					)}
+
+					{activeHapas.length > 0 && (
+						<>
+							<div className="resume-cartes" aria-live="polite">
+								<div className="resume-carte">
+									<span>Total mis en stock</span>
+									<strong>{nombre(resume.total)}</strong>
+								</div>
+								<div className="resume-carte is-grossissement">
+									<span>Vers le grossissement (suivi biologique)</span>
+									<strong>{nombre(resume.grossissement)}</strong>
+								</div>
+								<div className="resume-carte is-vente">
+									<span>Pour la vente (stock temporaire, pas de suivi)</span>
+									<strong>{nombre(resume.vente)}</strong>
+								</div>
+							</div>
+							{resume.finalite && (
+								<div className={`finalite-calculee is-${resume.finalite.toLowerCase()}`} role="status">
+									<strong>Finalité du lot (calculée) : {FINALITE_LIBELLES[resume.finalite]}</strong>
+									<p>{FINALITE_EXPLICATIONS[resume.finalite]}</p>
+								</div>
+							)}
+						</>
 					)}
 
 					{ecartAJustifier && !depasse && reference !== null && (
@@ -303,7 +376,7 @@ export function StockForm({ initialLotId }: { initialLotId?: string } = {}) {
 					type="submit"
 					disabled={isLoading || isSubmitting || !selectedLot || activeHapas.length === 0 || depasse}
 				>
-					{isSubmitting ? "Enregistrement…" : "Mettre en stock"}
+					{isSubmitting ? "Enregistrement…" : "Enregistrer la mise en stock"}
 				</button>
 			</div>
 		</form>

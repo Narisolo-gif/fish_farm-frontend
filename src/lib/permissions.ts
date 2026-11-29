@@ -39,6 +39,9 @@ export const MATRICE = {
 		update: ADMIN_SEUL,
 		partial_update: ADMIN_SEUL,
 		destroy: ADMIN_SEUL,
+		// Clôture manuelle d'un lot 100 % vente (retour 6).
+		apercu_cloture: TOUS,
+		cloturer: PILOTAGE,
 	},
 	utilisateurs: {
 		list: [ADMINISTRATEUR, DIRECTEUR, GESTIONNAIRE],
@@ -81,6 +84,9 @@ export const MATRICE = {
 		partial_update: PILOTAGE,
 		// Outil de nettoyage des tests : Administrateur seul.
 		destroy: ADMIN_SEUL,
+		// Clôture manuelle d'un lot 100 % vente (retour 6).
+		apercu_cloture: TOUS,
+		cloturer: PILOTAGE,
 	},
 	// Journaux de terrain
 	mouvements: { ...LECTURE, solde: TOUS, par_hapa: TOUS, annuler: PILOTAGE },
@@ -110,7 +116,8 @@ export const MATRICE = {
 		partial_update: PILOTAGE,
 		destroy: PILOTAGE,
 	},
-	sorties_stock: { ...LECTURE, annuler: PILOTAGE },
+	// Vente depuis les hapas « vente » (retour 6).
+	sorties_stock: { ...LECTURE, annuler: PILOTAGE, vente: PILOTAGE, apercu_vente: PILOTAGE },
 	// Grossissement
 	lots_grossissement: {
 		...LECTURE,

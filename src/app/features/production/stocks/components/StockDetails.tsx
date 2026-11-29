@@ -42,9 +42,25 @@ const StockExitHistorySection = dynamic(
     { loading: () => <Squelette variante="section" label="Chargement de l'historique de sortie…" /> },
 );
 
-export function StockDetail({ lotStockageId }: { lotStockageId: string }) {
-    const [activeSection, setActiveSection] = useState<StockSection>("mortalite");
-    const [visitedSections, setVisitedSections] = useState<StockSection[]>(["mortalite"]);
+const SECTIONS: readonly StockSection[] = ["mortalite", "provende", "plan", "environnement", "historique-sortie"];
+
+function sectionValide(section: string | undefined): StockSection {
+    return SECTIONS.find((item) => item === section) ?? "mortalite";
+}
+
+export function StockDetail({
+    lotStockageId,
+    initialSection,
+    ouvrirCloture = false,
+}: {
+    lotStockageId: string;
+    /** Onglet ouvert à l'arrivée (`?onglet=`), « mortalite » par défaut. */
+    initialSection?: string;
+    /** Arrivée depuis une vente qui a vidé un lot 100 % vente (`?cloture=1`). */
+    ouvrirCloture?: boolean;
+}) {
+    const [activeSection, setActiveSection] = useState<StockSection>(() => sectionValide(initialSection));
+    const [visitedSections, setVisitedSections] = useState<StockSection[]>(() => [sectionValide(initialSection)]);
     const [stock, setStock] = useState<StockRecord | null>(null);
     const [lotStade, setLotStade] = useState<string | null>(null);
     const [stockError, setStockError] = useState("");
@@ -160,6 +176,7 @@ export function StockDetail({ lotStockageId }: { lotStockageId: string }) {
                             lotId={stock.id_lot}
                             finalite={stock.finalite}
                             lotStade={lotStade}
+                            ouvrirCloture={ouvrirCloture}
                             onLotChanged={() => setReloadKey((key) => key + 1)}
                         />
                     ) : (

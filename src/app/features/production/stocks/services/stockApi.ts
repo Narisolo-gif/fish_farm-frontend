@@ -1,14 +1,18 @@
 import { listResults } from "@/lib/formatters";
 import { apiRequest } from "@/lib/apiClient";
 
+/** Destination des poissons d'un hapa, choisie à la mise en stock (retour 6). */
+export type DestinationHapa = "GROSSISSEMENT" | "VENTE";
+
 export type StockHapa = {
 	id_hapa: number;
 	nom_hapa: string;
 	effectif_entrant: number;
+	destination: DestinationHapa;
 };
 
-/** `MiseEnStock.Finalite` : obligatoire à la création, non modifiable ensuite. */
-export type FinaliteStock = "GROSSISSEMENT" | "VENTE";
+/** `MiseEnStock.Finalite` : calculée par le backend à partir des destinations des hapas. */
+export type FinaliteStock = "GROSSISSEMENT" | "VENTE" | "MIXTE";
 
 export type StockRecord = {
 	id: number;
@@ -92,15 +96,17 @@ export async function getStockFormOptions() {
 	};
 }
 
-/** Corps de `POST /api/v1/stocks/` (guide § 4.3) : les hapas sont obligatoires. */
+/**
+ * Corps de `POST /api/v1/stocks/` (guide § 4.3) : les hapas sont obligatoires, chacun avec sa destination.
+ * La finalité n'est plus envoyée : le backend la calcule.
+ */
 export type StockPayload = {
 	id_lot: number;
 	id_bassin: number;
-	finalite: FinaliteStock;
 	date_mise_en_stock: string;
 	justification_ecart: string;
 	observation: string;
-	hapas: { id_hapa: number; effectif_entrant: number }[];
+	hapas: { id_hapa: number; effectif_entrant: number; destination: DestinationHapa }[];
 };
 
 export async function createStock(payload: StockPayload) {
@@ -108,4 +114,24 @@ export async function createStock(payload: StockPayload) {
 		method: "POST",
 		body: JSON.stringify(payload),
 	});
+}
+
+/** Aperçu de la clôture manuelle d'un lot 100 % vente (lecture seule, tous les rôles). */
+export type ApercuClotureStock = {
+	cloturable: boolean;
+	raison_refus: string;
+	effectif_restant: number;
+	lignes: { id_hapa: number; nom_hapa: string; effectif: number }[];
+	stade: string;
+};
+
+export type ClotureStock = { id_lot: number; reference_lot: string; stade: "CLOTUREE" | string };
+
+export function apercuClotureStock(stockId: number) {
+	return apiRequest<ApercuClotureStock>(`/api/v1/stocks/${stockId}/apercu-cloture/`);
+}
+
+/** A et D : clôture un lot 100 % vente dont les hapas vente sont vides ; 400 sur `id_lot` sinon. */
+export function cloturerStock(stockId: number) {
+	return apiRequest<ClotureStock>(`/api/v1/stocks/${stockId}/cloturer/`, { method: "POST" });
 }

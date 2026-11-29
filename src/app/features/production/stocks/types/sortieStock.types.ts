@@ -5,9 +5,12 @@ export const STATUT_SORTIE_LABELS: Record<StatutSortieStock, string> = {
 	ANNULEE: "Annulée",
 };
 
-/** Seul type de sortie géré par le backend (`SortieStock.TypeSortie`). */
+/** Types de sortie du backend (`SortieStock.TypeSortie`). */
+export type TypeSortie = "GROSSISSEMENT" | "VENTE";
+
 export const TYPE_SORTIE_LABELS: Record<string, string> = {
 	GROSSISSEMENT: "Grossissement",
+	VENTE: "Vente",
 };
 
 export type SortieStockLigne = { id_hapa: number; nom_hapa: string; quantite: number };
@@ -19,9 +22,10 @@ export type SortieStock = {
 	reference_lot: string;
 	espece: string;
 	id_bassin_source: number | null;
-	id_bassin_destination: number;
+	/** `null` pour une vente. */
+	id_bassin_destination: number | null;
 	reference_bassin_source: string | null;
-	reference_bassin_destination: string;
+	reference_bassin_destination: string | null;
 	date_sortie: string;
 	statut: StatutSortieStock;
 	observation: string;
@@ -37,3 +41,16 @@ export type SortieStock = {
 	created_at: string;
 };
 
+/** `GET …/sorties-stock/apercu-vente/?id_lot=` : hapas « vente » du lot où il reste des poissons. */
+export type ApercuVente = {
+	id_lot: number;
+	lignes: { id_hapa: number; nom_hapa: string; effectif: number }[];
+};
+
+/** Corps de `POST …/sorties-stock/vente/` ; vente partielle permise. */
+export type VentePayload = {
+	id_lot: number;
+	date_sortie?: string;
+	lignes: { id_hapa: number; quantite: number }[];
+	observation?: string;
+};

@@ -11,6 +11,13 @@
     --lime: #35c1d5;
     --amber: #c47b16;
     --red: #b94a4a;
+    /* Destinations des hapas (retour 6) : grossissement en bleu, vente en orange */
+    --grossissement: #1f56c9;
+    --grossissement-fond: #edf3fe;
+    --grossissement-bord: #bcd0f5;
+    --vente: #b4530f;
+    --vente-fond: #fdf3e7;
+    --vente-bord: #f2c99a;
     --squelette: #b4c8d6;
     --squelette-reflet: #ccdbe5
 }
@@ -2178,6 +2185,412 @@ tr:last-child td {
     .form-card .provende-periode-saisie input {
         width: 100px
     }
+}
+
+/* Mise en stock : effectif et destination par hapa */
+.stock-hapas-reference {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: right
+}
+
+.stock-destination-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px
+}
+
+.stock-destination-table th,
+.stock-destination-table td {
+    padding: 10px 12px 10px 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: middle
+}
+
+.stock-destination-table thead th {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700
+}
+
+.stock-destination-table tbody th {
+    color: var(--ink);
+    font-weight: 700
+}
+
+.stock-destination-table input {
+    width: 140px;
+    max-width: 100%
+}
+
+.destination-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px
+}
+
+.destination-option {
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 9px 16px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700
+}
+
+.destination-option:hover {
+    border-color: var(--muted)
+}
+
+.destination-option.is-grossissement[aria-pressed="true"] {
+    border-color: var(--grossissement);
+    background: var(--grossissement);
+    color: #fff
+}
+
+.destination-option.is-vente[aria-pressed="true"] {
+    border-color: var(--vente);
+    background: var(--vente);
+    color: #fff
+}
+
+.destination-option:focus-visible {
+    outline: 2px solid var(--teal);
+    outline-offset: 2px
+}
+
+/* Cartes de résumé (mise en stock, sortie vente) */
+.resume-cartes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin: 0 0 16px
+}
+
+.resume-carte {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface)
+}
+
+.resume-carte span {
+    color: var(--muted);
+    font-size: 13px
+}
+
+.resume-carte strong {
+    color: var(--ink);
+    font: 700 24px 'Space Grotesk';
+    font-variant-numeric: tabular-nums
+}
+
+.resume-carte.is-grossissement {
+    border-color: var(--grossissement-bord);
+    background: var(--grossissement-fond)
+}
+
+.resume-carte.is-grossissement span,
+.resume-carte.is-grossissement strong {
+    color: var(--grossissement)
+}
+
+.resume-carte.is-vente {
+    border-color: var(--vente-bord);
+    background: var(--vente-fond)
+}
+
+.resume-carte.is-vente span,
+.resume-carte.is-vente strong {
+    color: var(--vente)
+}
+
+.finalite-calculee {
+    margin: 0 0 17px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    font-size: 14px
+}
+
+.finalite-calculee p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 13px
+}
+
+.finalite-calculee.is-vente {
+    border-color: var(--vente-bord);
+    background: var(--vente-fond)
+}
+
+.badge-grossissement {
+    background: var(--grossissement-fond);
+    color: var(--grossissement)
+}
+
+.badge-vente {
+    background: var(--vente-fond);
+    color: var(--vente)
+}
+
+.stock-meta-hapas {
+    grid-column: 1 / -1
+}
+
+.stock-hapas-destinations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none
+}
+
+/* Nouvelle sortie de stock : choix du type */
+.sortie-type-cartes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    max-width: 1100px
+}
+
+.sortie-type-carte {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 28px 30px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--muted)
+}
+
+.sortie-type-carte h2 {
+    margin: 4px 0 0;
+    font: 700 22px 'Space Grotesk'
+}
+
+.sortie-type-carte p {
+    margin: 0;
+    line-height: 1.5
+}
+
+.sortie-type-note {
+    font-size: 14px
+}
+
+.sortie-type-continuer {
+    margin-top: 10px;
+    font-weight: 700
+}
+
+.sortie-type-carte.is-grossissement {
+    border-color: var(--grossissement)
+}
+
+.sortie-type-carte.is-grossissement svg,
+.sortie-type-carte.is-grossissement h2,
+.sortie-type-carte.is-grossissement .sortie-type-continuer {
+    color: var(--grossissement)
+}
+
+.sortie-type-carte.is-vente {
+    border-color: var(--vente)
+}
+
+.sortie-type-carte.is-vente svg,
+.sortie-type-carte.is-vente h2,
+.sortie-type-carte.is-vente .sortie-type-continuer {
+    color: var(--vente)
+}
+
+.sortie-type-carte:hover,
+.sortie-type-carte:focus-visible {
+    box-shadow: 0 4px 16px rgba(16, 35, 63, .1)
+}
+
+/* Sortie vers le grossissement : hapas transférés et hapas qui restent en stock */
+.sortie-panneaux {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 16px
+}
+
+.sortie-panneau {
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 7px
+}
+
+.sortie-panneau h4 {
+    margin: 0 0 8px;
+    font: 600 15px 'Space Grotesk'
+}
+
+.sortie-panneau dl {
+    margin: 0
+}
+
+.sortie-panneau dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 5px 0
+}
+
+.sortie-panneau dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums
+}
+
+.sortie-panneau .is-total {
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--grossissement-bord);
+    font-weight: 700
+}
+
+.sortie-panneau-note {
+    margin: 10px 0 0;
+    font-size: 12px
+}
+
+.sortie-panneau.is-grossissement {
+    border-color: var(--grossissement-bord);
+    background: var(--grossissement-fond);
+    color: var(--ink)
+}
+
+.sortie-panneau.is-grossissement h4,
+.sortie-panneau.is-grossissement .sortie-panneau-note {
+    color: var(--grossissement)
+}
+
+.sortie-panneau.is-reste {
+    border-style: dashed;
+    color: var(--muted)
+}
+
+.sortie-apres-validation {
+    margin: 16px 0;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    font-size: 14px
+}
+
+/* Sortie vente */
+.button-vente {
+    background: var(--vente);
+    color: #fff
+}
+
+.button-vente:hover {
+    filter: brightness(.92)
+}
+
+.vente-quantite {
+    display: flex;
+    gap: 8px;
+    align-items: center
+}
+
+.vente-quantite .button {
+    padding: 10px 12px
+}
+
+.stock-destination-table .vente-quantite input {
+    width: 110px
+}
+
+.vente-lot,
+.vente-etat {
+    color: var(--muted)
+}
+
+.vente-etat.is-libere {
+    color: #24764b;
+    font-weight: 700
+}
+
+@media (max-width: 600px) {
+    .sortie-panneaux {
+        grid-template-columns: 1fr
+    }
+
+    .vente-table {
+        display: block;
+        overflow-x: auto
+    }
+}
+
+/* Clôture manuelle d'un lot 100 % vente */
+.cloture-vente {
+    margin: 0 0 20px;
+    padding: 16px 18px;
+    border: 1px solid var(--vente-bord);
+    border-radius: 7px;
+    background: var(--vente-fond)
+}
+
+.cloture-vente-entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap
+}
+
+.cloture-vente-entete h3 {
+    margin: 0;
+    color: var(--vente);
+    font: 600 16px 'Space Grotesk'
+}
+
+.cloture-vente-entete p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 13px
+}
+
+.cloture-vente-lignes {
+    max-width: 360px;
+    margin: 12px 0 0
+}
+
+.cloture-vente-lignes div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 4px 0;
+    font-size: 14px
+}
+
+.cloture-vente-lignes dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums
+}
+
+.cloture-vente-lignes .is-total {
+    margin-top: 4px;
+    padding-top: 6px;
+    border-top: 1px solid var(--vente-bord);
+    font-weight: 700
+}
+
+.cloture-vente-refus {
+    margin: 10px 0 0;
+    color: var(--vente);
+    font-size: 13px;
+    font-weight: 600
 }
 
 .stock-total-field input[readonly] {
