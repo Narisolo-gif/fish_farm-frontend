@@ -25,6 +25,15 @@ export function depuisDateTimeLocale(valeur: string): string {
 	return `${valeur.slice(0, 16)}:00${DECALAGE}`;
 }
 
+/*
+ * Valeurs à cocher : nuancier du kit de test utilisé à la ferme (Freshwater Master Test Kit).
+ * Les ppm du kit valent des mg/L. Le pH réunit l'échelle normale (6,0 à 7,6) et l'échelle haute (7,4 à 8,8).
+ */
+export const OPTIONS_PH = [6.0, 6.4, 6.6, 6.8, 7.0, 7.2, 7.4, 7.6, 7.8, 8.0, 8.2, 8.4, 8.8];
+export const OPTIONS_AMMONIAC = [0, 0.25, 0.5, 1, 2, 4, 8];
+export const OPTIONS_NITRITE = [0, 0.25, 0.5, 1, 2, 5];
+export const OPTIONS_NITRATE = [0, 5, 10, 20, 40, 80, 160];
+
 /** Choix proposés en modification : la valeur enregistrée reste sélectionnable même hors de la liste. */
 export function optionsAvecValeur(options: number[], valeur: number | null): number[] {
 	if (valeur === null || options.includes(valeur)) return options;

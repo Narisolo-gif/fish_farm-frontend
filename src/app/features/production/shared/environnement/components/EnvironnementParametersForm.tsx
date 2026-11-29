@@ -7,6 +7,10 @@ import type {
   EnvironmentalMeasurementInput,
 } from "@/app/features/production/shared/environnement/types/environment.types";
 import {
+  OPTIONS_AMMONIAC,
+  OPTIONS_NITRATE,
+  OPTIONS_NITRITE,
+  OPTIONS_PH,
   depuisDateTimeLocale,
   optionsAvecValeur,
   versDateTimeLocale,
@@ -15,11 +19,6 @@ import {
 function nombreOuNull(valeur: number | string | undefined) {
   return valeur === undefined || valeur === "" ? null : Number(valeur);
 }
-
-const phOptions = [6.2, 6.8, 7.2, 7.6, 7.8, 8.1];
-const nitrateOptions = [0, 10, 20, 25, 50, 100, 250];
-const nitriteOptions = [0, 1, 5, 10];
-const ammoniaOptions = [0, 0.5, 1, 3, 5, 10];
 
 export function EnvironnementParametersForm({
   basins,
@@ -131,10 +130,10 @@ export function EnvironnementParametersForm({
       </div>
 
       <div className="environment-measurement-groups">
-        <MeasurementCheckboxGroup label="pH" options={optionsAvecValeur(phOptions, ph)} selected={ph} onChange={setPh} />
-        <MeasurementCheckboxGroup label="Taux de nitrate (mg/L)" options={optionsAvecValeur(nitrateOptions, nitrate)} selected={nitrate} onChange={setNitrate} />
-        <MeasurementCheckboxGroup label="Taux de nitrite (mg/L)" options={optionsAvecValeur(nitriteOptions, nitrite)} selected={nitrite} onChange={setNitrite} />
-        <MeasurementCheckboxGroup label="Ammoniac (mg/L)" options={optionsAvecValeur(ammoniaOptions, ammonia)} selected={ammonia} onChange={setAmmonia} />
+        <MeasurementCheckboxGroup label="pH" options={optionsAvecValeur(OPTIONS_PH, ph)} selected={ph} onChange={setPh} decimales={1} />
+        <MeasurementCheckboxGroup label="Taux de nitrate (mg/L)" options={optionsAvecValeur(OPTIONS_NITRATE, nitrate)} selected={nitrate} onChange={setNitrate} />
+        <MeasurementCheckboxGroup label="Taux de nitrite (mg/L)" options={optionsAvecValeur(OPTIONS_NITRITE, nitrite)} selected={nitrite} onChange={setNitrite} />
+        <MeasurementCheckboxGroup label="Ammoniac (mg/L)" options={optionsAvecValeur(OPTIONS_AMMONIAC, ammonia)} selected={ammonia} onChange={setAmmonia} />
       </div>
 
       {measurementError && <p className="form-error" role="alert">{measurementError}</p>}
@@ -156,11 +155,14 @@ function MeasurementCheckboxGroup({
   options,
   selected,
   onChange,
+  decimales = 0,
 }: {
   label: string;
   options: number[];
   selected: number | null;
   onChange: (value: number | null) => void;
+  /** Décimales affichées au minimum (pH : « 7,0 » comme sur le nuancier). */
+  decimales?: number;
 }) {
   function toggleOption(option: number) {
     onChange(selected === option ? null : option);
@@ -179,7 +181,7 @@ function MeasurementCheckboxGroup({
               disabled={selected !== null && selected !== option}
               onChange={() => toggleOption(option)}
             />
-            <span>{option.toLocaleString("fr-FR")}</span>
+            <span>{option.toLocaleString("fr-FR", { minimumFractionDigits: decimales })}</span>
           </label>
         ))}
       </div>
