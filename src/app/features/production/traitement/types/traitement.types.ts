@@ -8,7 +8,24 @@ export type TraitementFeature =
 
 export type TraitementSection = TraitementFeature;
 
-export type TraitementDetailData = {
+/** État par rapport à la durée prévue (retour 3), calculé par le backend. */
+export type EtatDuree = "EN_COURS" | "EN_RETARD" | "CLOTURE_ANTICIPEE" | "CLOTURE_DANS_LES_TEMPS";
+
+export const ETATS_DUREE: readonly EtatDuree[] = ["EN_COURS", "EN_RETARD", "CLOTURE_ANTICIPEE", "CLOTURE_DANS_LES_TEMPS"];
+
+/** Durée prévue du traitement (25 jours), renvoyée par la liste et la fiche. */
+export type DureeTraitement = {
+	duree_prevue_jours: number;
+	/** Ouverture + durée prévue (YYYY-MM-DD) ; indicative, la clôture reste manuelle. */
+	date_fin_prevue: string;
+	/** Jours depuis l'ouverture, ou jusqu'à la clôture une fois clôturé. */
+	jour_de_traitement: number;
+	/** Négatif en cas de retard. */
+	jours_restants: number;
+	etat_duree: EtatDuree;
+};
+
+export type TraitementDetailData = DureeTraitement & {
 	id: number;
 	id_lot: number;
 	reference_lot: string;
@@ -48,6 +65,12 @@ export type ApercuClotureTraitement = {
 	taux_survie: string | null;
 	cloturable: boolean;
 	raison_refus: string | null;
+	duree_prevue_jours: number;
+	date_fin_prevue: string;
+	/** Vrai si la date de clôture précède la fin prévue : avertit, ne bloque jamais (seul `cloturable` décide). */
+	cloture_anticipee: boolean;
+	/** « Clôture anticipée : 16 jours avant la fin prévue (26/11/2026). », ou null. */
+	avertissement: string | null;
 };
 
 /** Réponse de `POST …/cloturer/` : le traitement clôturé, plus un message. */
