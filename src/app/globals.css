@@ -2364,6 +2364,67 @@ tr:last-child td {
     }
 }
 
+/* Clôture manuelle d'un lot 100 % vente */
+.cloture-vente {
+    margin: 0 0 20px;
+    padding: 16px 18px;
+    border: 1px solid var(--vente-bord);
+    border-radius: 7px;
+    background: var(--vente-fond)
+}
+
+.cloture-vente-entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap
+}
+
+.cloture-vente-entete h3 {
+    margin: 0;
+    color: var(--vente);
+    font: 600 16px 'Space Grotesk'
+}
+
+.cloture-vente-entete p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 13px
+}
+
+.cloture-vente-lignes {
+    max-width: 360px;
+    margin: 12px 0 0
+}
+
+.cloture-vente-lignes div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 4px 0;
+    font-size: 14px
+}
+
+.cloture-vente-lignes dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums
+}
+
+.cloture-vente-lignes .is-total {
+    margin-top: 4px;
+    padding-top: 6px;
+    border-top: 1px solid var(--vente-bord);
+    font-weight: 700
+}
+
+.cloture-vente-refus {
+    margin: 10px 0 0;
+    color: var(--vente);
+    font-size: 13px;
+    font-weight: 600
+}
+
 .stock-total-field input[readonly] {
     color: var(--ink);
     font-weight: 700;

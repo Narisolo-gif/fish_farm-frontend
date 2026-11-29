@@ -310,7 +310,7 @@ export function SortieVenteForm({ initialStockId }: { initialStockId?: string } 
 							<button
 								className="button button-primary"
 								type="button"
-								onClick={() => router.push(`/production/stock/${stock.id}?onglet=historique-sortie`)}
+								onClick={() => router.push(`/production/stock/${stock.id}?onglet=historique-sortie&cloture=1`)}
 							>
 								Passer à la clôture
 							</button>

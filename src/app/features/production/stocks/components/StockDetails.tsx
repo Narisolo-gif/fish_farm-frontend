@@ -51,10 +51,13 @@ function sectionValide(section: string | undefined): StockSection {
 export function StockDetail({
     lotStockageId,
     initialSection,
+    ouvrirCloture = false,
 }: {
     lotStockageId: string;
     /** Onglet ouvert à l'arrivée (`?onglet=`), « mortalite » par défaut. */
     initialSection?: string;
+    /** Arrivée depuis une vente qui a vidé un lot 100 % vente (`?cloture=1`). */
+    ouvrirCloture?: boolean;
 }) {
     const [activeSection, setActiveSection] = useState<StockSection>(() => sectionValide(initialSection));
     const [visitedSections, setVisitedSections] = useState<StockSection[]>(() => [sectionValide(initialSection)]);
@@ -172,6 +175,7 @@ export function StockDetail({
                             lotId={stock.id_lot}
                             finalite={stock.finalite}
                             lotStade={lotStade}
+                            ouvrirCloture={ouvrirCloture}
                             onLotChanged={() => setReloadKey((key) => key + 1)}
                         />
                     ) : (
