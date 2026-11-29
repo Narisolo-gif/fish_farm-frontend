@@ -2,8 +2,9 @@ import { listResults } from "@/lib/formatters";
 import { apiRequest } from "@/lib/apiClient";
 import type {
 	ConsommationProvende,
-	ConsommationProvendePayload,
+	CumulProvende,
 	JoursManquantsResponse,
+	PeriodePayload,
 	Provende,
 	TotalJournalier,
 	TypeProvende,
@@ -36,15 +37,22 @@ export function getTypesProvende() {
 	return getList<TypeProvende>("/api/v1/provende/types/");
 }
 
-export function getConsommations(filters: { bassin: number; hapa?: number; date_min?: string }) {
+/** Retient une saisie dès que sa période touche [date_min, date_max]. */
+export function getConsommations(filters: { bassin: number; hapa?: number; date_min?: string; date_max?: string }) {
 	return getList<ConsommationProvende>(`${CONSOMMATIONS}${query(filters)}`);
 }
 
-export function createConsommation(payload: ConsommationProvendePayload) {
-	return apiRequest<ConsommationProvende>(CONSOMMATIONS, {
+/** Provende réellement donnée sur une période : une saisie créée par ligne, toutes ou aucune. */
+export function enregistrerPeriode(payload: PeriodePayload) {
+	return apiRequest<ConsommationProvende[]>(`${CONSOMMATIONS}periode/`, {
 		method: "POST",
 		body: JSON.stringify(payload),
 	});
+}
+
+/** Total donné depuis l'ouverture du stade du lot présent, par hapa (ou pour le bassin). */
+export function cumulProvende(idBassin: number) {
+	return apiRequest<CumulProvende>(`${CONSOMMATIONS}cumul/${query({ id_bassin: idBassin })}`);
 }
 
 export function annulerConsommation(id: number, motif: string) {
@@ -58,9 +66,9 @@ export class CorrectionPartielleError extends Error {
 	cause: unknown;
 	constructor(cause: unknown) {
 		super(
-			`La distribution d'origine a été annulée, mais la nouvelle saisie a échoué : ${
+			`La saisie d'origine a été annulée, mais la nouvelle saisie a échoué : ${
 				cause instanceof Error ? cause.message : "erreur inconnue"
-			} Corrigez le formulaire puis enregistrez-le comme nouvelle distribution.`,
+			} Corrigez le formulaire puis enregistrez-le comme nouvelle saisie.`,
 		);
 		this.name = "CorrectionPartielleError";
 		this.cause = cause;
@@ -68,14 +76,14 @@ export class CorrectionPartielleError extends Error {
 }
 
 /**
- * Le backend interdit la modification d'une distribution : on l'annule (motif obligatoire)
- * puis on enregistre la version corrigée. L'annulation passe en premier pour libérer
- * le créneau du plafond journalier et la contrainte d'unicité à la minute.
+ * Le backend interdit la modification d'une saisie : on l'annule (motif obligatoire)
+ * puis on ressaisit la période corrigée. L'annulation passe en premier : sinon la
+ * nouvelle période chevaucherait l'ancienne (même provende, même hapa).
  */
-export async function corrigerConsommation(id: number, motif: string, payload: ConsommationProvendePayload) {
+export async function corrigerConsommation(id: number, motif: string, payload: PeriodePayload) {
 	await annulerConsommation(id, motif);
 	try {
-		return await createConsommation(payload);
+		return await enregistrerPeriode(payload);
 	} catch (error) {
 		throw new CorrectionPartielleError(error);
 	}

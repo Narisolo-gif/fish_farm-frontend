@@ -95,6 +95,9 @@ export const MATRICE = {
 		totaux_journaliers: TOUS,
 		jours_manquants_action: TOUS,
 		create: TERRAIN,
+		// Saisie par période (retour 4) : comme la saisie d'une distribution.
+		periode: TERRAIN,
+		cumul: TOUS,
 		annuler: PILOTAGE,
 	},
 	environnement: {
