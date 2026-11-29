@@ -14,7 +14,16 @@ import { AnnulationDialog } from "@/app/features/production/shared/mortalite-ui/
 import type { JournalHapa } from "@/app/features/production/shared/mortalite-ui/types/mortalite.types";
 import { ConsommationProvendeForm } from "@/app/features/production/shared/provende-ui/components/ConsommationProvendeForm";
 import {
-	annulerConsommation,
+	formatGrammes,
+	groupesSaisies,
+	nombreJours,
+	provendeAutorisee,
+	resumeCumul,
+	type GroupeSaisies,
+} from "@/app/features/production/shared/provende-ui/provende.logic";
+import {
+	annulerSaisie,
+	cumulProvende,
 	getConsommations,
 	getJoursManquants,
 	getProvendes,
@@ -22,18 +31,17 @@ import {
 	getTypesProvende,
 } from "@/app/features/production/shared/provende-ui/services/provendeApi";
 import {
-	MAX_DISTRIBUTIONS_PAR_JOUR,
 	formatKg,
-	getProvendeHapaMode,
 	toBackendDay,
 	toKg,
 	type ConsommationProvende,
+	type CumulCible,
 	type Provende,
 	type TotalJournalier,
 	type TypeProvendeCode,
 } from "@/app/features/production/shared/provende-ui/types/provende.types";
 import { Squelette } from "@/components/Chargement";
-import { formatDate, formatDateHeure } from "@/lib/formatters";
+import { formatDate } from "@/lib/formatters";
 
 const rowsPerPage = 10;
 /** Limite backend de `jours-manquants`. */
@@ -48,6 +56,9 @@ const BASSIN_ENTIER: CibleKey = "bassin";
 
 export type ConsommationProvendeJournalProps = {
 	bassinId: number | null;
+	/** Référence du bassin, affichée dans le formulaire de saisie. */
+	bassinReference: string;
+	/** Catégorie du bassin : fixe les types de provende proposés (Traitement seul en bassin de traitement). */
 	bassinCategorie: string | null;
 	/** Hapas de l'opération proposés à la saisie. */
 	hapas?: JournalHapa[];
@@ -55,8 +66,6 @@ export type ConsommationProvendeJournalProps = {
 	restrictToHapas?: boolean;
 	/** Date de début de l'opération (YYYY-MM-DD) : les distributions antérieures sont ignorées. */
 	dateMin?: string | null;
-	/** Types de provende proposés à la saisie ; toutes les provendes si absent. */
-	typesAutorises?: TypeProvendeCode[];
 	title?: string;
 };
 
@@ -68,11 +77,11 @@ function addDays(day: string, days: number) {
 
 export function ConsommationProvendeJournal({
 	bassinId,
+	bassinReference,
 	bassinCategorie,
 	hapas = [],
 	restrictToHapas = false,
 	dateMin = null,
-	typesAutorises,
 	title = "Journal de consommation de provende",
 }: ConsommationProvendeJournalProps) {
 	const actions = actionsJournal({
@@ -83,22 +92,23 @@ export function ConsommationProvendeJournal({
 	const [consommations, setConsommations] = useState<ConsommationProvende[]>([]);
 	const [provendes, setProvendes] = useState<Provende[]>([]);
 	const [typeCodes, setTypeCodes] = useState<Map<number, TypeProvendeCode>>(new Map());
+	const [cumul, setCumul] = useState<CumulCible[]>([]);
 	const [totaux, setTotaux] = useState<Map<CibleKey, TotalJournalier[]>>(new Map());
 	const [joursManquants, setJoursManquants] = useState<Map<CibleKey, string[]>>(new Map());
 	const [isLoading, setIsLoading] = useState(true);
 	const [loadError, setLoadError] = useState("");
 	const [statsError, setStatsError] = useState("");
+	const [cumulError, setCumulError] = useState("");
 	const [message, setMessage] = useState("");
 
 	const [isFormOpen, setIsFormOpen] = useState(false);
-	const [correction, setCorrection] = useState<ConsommationProvende | null>(null);
-	const [annulation, setAnnulation] = useState<ConsommationProvende | null>(null);
+	const [correction, setCorrection] = useState<GroupeSaisies | null>(null);
+	const [annulation, setAnnulation] = useState<GroupeSaisies | null>(null);
 
 	const [search, setSearch] = useState("");
 	const [statutFilter, setStatutFilter] = useState<StatutFilter>("TOUS");
 	const [hapaFilter, setHapaFilter] = useState<CibleKey>("TOUS");
 
-	const hapaMode = getProvendeHapaMode(bassinCategorie);
 	const scopeHapaIds = useMemo(() => new Set(hapas.map((hapa) => hapa.id)), [hapas]);
 	// Clé stable : le parent recrée le tableau `hapas` à chaque rendu.
 	const hapaIdsKey = hapas.map((hapa) => hapa.id).join(",");
@@ -143,6 +153,22 @@ export function ConsommationProvendeJournal({
 		}
 	}, [bassinId, cibles, periodeMin, today]);
 
+	// À part : un indicateur en échec ne doit jamais bloquer la saisie (liste des provendes).
+	const loadCumul = useCallback(async () => {
+		if (bassinId === null) return;
+		try {
+			setCumul((await cumulProvende(bassinId)).cibles);
+			setCumulError("");
+		} catch (error) {
+			setCumul([]);
+			setCumulError(
+				`Total depuis le début du stade indisponible : ${
+					error instanceof Error ? error.message : "erreur inconnue"
+				}`,
+			);
+		}
+	}, [bassinId]);
+
 	const load = useCallback(async () => {
 		if (bassinId === null) return;
 		try {
@@ -151,6 +177,7 @@ export function ConsommationProvendeJournal({
 				getProvendes(),
 				getTypesProvende(),
 				loadStats(),
+				loadCumul(),
 			]);
 			setConsommations(loadedConsommations);
 			setProvendes(loadedProvendes);
@@ -161,21 +188,16 @@ export function ConsommationProvendeJournal({
 		} finally {
 			setIsLoading(false);
 		}
-	}, [bassinId, dateMin, loadStats]);
+	}, [bassinId, dateMin, loadStats, loadCumul]);
 
 	useEffect(() => {
 		void Promise.resolve().then(load);
 	}, [load]);
 
+	// Même règle que le backend : Traitement seul en bassin de traitement, tout sauf Traitement ailleurs.
 	const provendesAutorisees = useMemo(
-		() =>
-			typesAutorises
-				? provendes.filter((provende) => {
-						const code = typeCodes.get(provende.type_provende);
-						return code !== undefined && typesAutorises.includes(code);
-					})
-				: provendes,
-		[provendes, typeCodes, typesAutorises],
+		() => provendes.filter((provende) => provendeAutorisee(typeCodes.get(provende.type_provende), bassinCategorie)),
+		[provendes, typeCodes, bassinCategorie],
 	);
 
 	// En correction, la provende d'origine reste sélectionnable même si son type n'est plus proposé.
@@ -195,6 +217,12 @@ export function ConsommationProvendeJournal({
 			),
 		[consommations, restrictToHapas, scopeHapaIds],
 	);
+	// Une ligne du journal = un envoi du formulaire (une ligne par hapa côté API).
+	const groupes = useMemo(() => groupesSaisies(scopedConsommations), [scopedConsommations]);
+	const resume = useMemo(
+		() => resumeCumul(cumul, restrictToHapas ? scopeHapaIds : null),
+		[cumul, restrictToHapas, scopeHapaIds],
+	);
 
 	const ciblesSelectionnees = hapaFilter === "TOUS" ? cibles : [hapaFilter];
 
@@ -202,39 +230,34 @@ export function ConsommationProvendeJournal({
 		(total, cible) => total + (totaux.get(cible) ?? []).reduce((somme, jour) => somme + toKg(jour.total_kg), 0),
 		0,
 	);
-	const restantes = ciblesSelectionnees.reduce((total, cible) => {
-		const jour = (totaux.get(cible) ?? []).find((item) => item.date === today);
-		return total + (jour ? jour.distributions_restantes : MAX_DISTRIBUTIONS_PAR_JOUR);
-	}, 0);
-	const capacite = ciblesSelectionnees.length * MAX_DISTRIBUTIONS_PAR_JOUR;
-	const joursSansDistribution = new Set(ciblesSelectionnees.flatMap((cible) => joursManquants.get(cible) ?? [])).size;
+	const joursPeriode = nombreJours(periodeMin, today) ?? 0;
+	const joursSansSaisie = new Set(ciblesSelectionnees.flatMap((cible) => joursManquants.get(cible) ?? [])).size;
 	const statsReady = !isLoading && !statsError;
 
-	const filteredConsommations = scopedConsommations.filter(
-		(consommation) =>
-			(statutFilter === "TOUS" || consommation.statut === statutFilter) &&
-			(hapaFilter === "TOUS" || String(consommation.id_hapa) === hapaFilter) &&
+	const filteredGroupes = groupes.filter(
+		(groupe) =>
+			(statutFilter === "TOUS" || groupe.statut === statutFilter) &&
+			(hapaFilter === "TOUS" || groupe.lignes.some((ligne) => String(ligne.id_hapa) === hapaFilter)) &&
 			matchesSearch(
 				[
-					consommation.nom_hapa,
-					consommation.reference_provende,
-					consommation.type_provende,
-					toKg(consommation.quantite_kg),
-					consommation.observation,
-					consommation.motif_annulation,
-					formatDateHeure(consommation.date_distribution),
+					groupe.periode,
+					groupe.reference_provende,
+					groupe.type_provende,
+					...groupe.lignes.map((ligne) => ligne.nom_hapa),
+					groupe.observation,
+					groupe.motif_annulation,
 				],
 				search,
 			),
 	);
 	const { items: visible, currentPage, totalPages, goToPage, startItem, endItem } = usePagination(
-		filteredConsommations,
+		filteredGroupes,
 		rowsPerPage,
 	);
 
-	function openForm(consommation: ConsommationProvende | null) {
+	function openForm(groupe: GroupeSaisies | null) {
 		setMessage("");
-		setCorrection(consommation);
+		setCorrection(groupe);
 		setIsFormOpen(true);
 	}
 
@@ -248,48 +271,96 @@ export function ConsommationProvendeJournal({
 	}
 
 	const periodeLabel = `depuis le ${formatDate(periodeMin)}`;
-	const showHapa = hapas.length > 0 || scopedConsommations.some((item) => item.nom_hapa);
-	const headers = [
-		"Date",
-		...(showHapa ? ["Hapa"] : []),
-		"Provende",
-		"Type",
-		"Quantité",
-		"Observation",
-		"Statut",
-		"Actions",
-	];
+	const avecHapas = hapas.length > 0;
+	const headers = ["Période", "Provende", "Type", avecHapas ? "Hapas" : "Cible", "Total", "Observation", "Statut", "Actions"];
 
 	return (
 		<section className="treatment-mortality mortality-journal" aria-label={title}>
 			<div className="stats-grid three">
 				<StatCard
-					label="Provende distribuée"
-					value={statsReady ? formatKg(totalKg) : "…"}
-					detail={periodeLabel}
-				/>
-				<StatCard
-					label="Distributions restantes aujourd'hui"
-					value={statsReady ? `${restantes} / ${capacite}` : "…"}
-					detail={`max. ${MAX_DISTRIBUTIONS_PAR_JOUR} par jour et par ${hapas.length > 0 ? "hapa" : "bassin"}`}
-				/>
-				<StatCard
-					label="Jours sans distribution"
-					value={statsReady ? joursSansDistribution.toLocaleString("fr-FR") : "…"}
+					label={`Total donné depuis le début ${resume.stade}`}
+					value={statsReady && !cumulError ? formatKg(resume.totalKg) : "…"}
 					detail={
-						ciblesSelectionnees.length > 1
-							? `${periodeLabel}, sur au moins un hapa`
-							: `${periodeLabel}, avec poissons présents`
+						!statsReady || cumulError
+							? undefined
+							: resume.ouverture === null
+								? "aucun stade en cours"
+								: resume.derniere
+									? `du ${formatDate(resume.ouverture)} au ${formatDate(resume.derniere)} (dernière saisie)`
+									: `aucune saisie depuis le ${formatDate(resume.ouverture)}`
+					}
+				/>
+				<StatCard label="Provende distribuée" value={statsReady ? formatKg(totalKg) : "…"} detail={periodeLabel} />
+				<StatCard
+					label="Jours couverts par une saisie"
+					value={statsReady ? `${joursPeriode - joursSansSaisie} / ${joursPeriode}` : "…"}
+					detail={
+						joursSansSaisie === 0
+							? `${periodeLabel}, aucun jour oublié`
+							: `${periodeLabel}, ${joursSansSaisie} jour${joursSansSaisie > 1 ? "s" : ""} sans saisie${
+									ciblesSelectionnees.length > 1 ? " sur au moins un hapa" : ""
+								}`
 					}
 				/>
 			</div>
 			{statsError && <p className="form-error" role="alert">{statsError}</p>}
+			{cumulError && <p className="form-error" role="alert">{cumulError}</p>}
+
+			{!isLoading && resume.cibles.length > 0 && (
+				<div className="provende-cumul">
+					<h3>
+						Total par {avecHapas ? "hapa" : "bassin"} depuis le début {resume.stade}
+					</h3>
+					<table className="provende-periode-table">
+						<thead>
+							<tr>
+								<th scope="col">{avecHapas ? "Hapa" : "Cible"}</th>
+								<th scope="col">Lot présent</th>
+								<th scope="col">Depuis le</th>
+								<th scope="col">Dernière saisie</th>
+								<th scope="col" className="provende-cumul-total">Total</th>
+							</tr>
+						</thead>
+						<tbody>
+							{resume.cibles.map((cible) => (
+								<tr key={cible.id_hapa ?? "bassin"}>
+									<th scope="row">{cible.nom_hapa ?? "Bassin entier"}</th>
+									<td>
+										{cible.partage ? (
+											<span className="badge badge-amber" title="Plusieurs lots se partagent la provende de cette cible.">
+												partagé
+											</span>
+										) : (
+											(cible.lot?.reference ?? "Aucun lot")
+										)}
+									</td>
+									<td>{cible.date_ouverture_stade ? formatDate(cible.date_ouverture_stade) : "—"}</td>
+									<td>{cible.derniere_saisie ? formatDate(cible.derniere_saisie) : "—"}</td>
+									<td className="provende-cumul-total">
+										{cible.total_kg === null ? "—" : formatKg(cible.total_kg)}
+									</td>
+								</tr>
+							))}
+						</tbody>
+						{avecHapas && (
+							<tfoot>
+								<tr>
+									<th scope="row" colSpan={4}>
+										Bassin
+									</th>
+									<td className="provende-cumul-total">{formatKg(resume.totalKg)}</td>
+								</tr>
+							</tfoot>
+						)}
+					</table>
+				</div>
+			)}
 
 			<div className="treatment-mortality-heading">
 				<h2>{title}</h2>
 				{actions.saisir && !isFormOpen && (
-					<button className="button button-primary" type="button" onClick={() => openForm(null)} disabled={isLoading}>
-						+ Consommation
+					<button className="button button-primary" type="button" onClick={() => openForm(null)} disabled={isLoading || Boolean(loadError)}>
+						+ Saisie de provende
 					</button>
 				)}
 			</div>
@@ -298,10 +369,12 @@ export function ConsommationProvendeJournal({
 
 			{isFormOpen && (
 				<ConsommationProvendeForm
-					key={correction?.id ?? "new"}
+					key={correction?.cle ?? "new"}
 					bassinId={bassinId}
-					hapaMode={hapaMode}
+					bassinReference={bassinReference}
+					bassinCategorie={bassinCategorie}
 					hapas={hapas}
+					cumul={cumul}
 					provendes={provendesFormulaire}
 					correction={correction}
 					onCancel={closeForm}
@@ -327,9 +400,9 @@ export function ConsommationProvendeJournal({
 								goToPage(1);
 							}}
 							placeholder="Provende, hapa, observation…"
-							label="Rechercher dans le journal de consommation de provende"
+							label="Rechercher dans le journal des saisies de provende"
 						/>
-						{hapas.length > 0 && (
+						{avecHapas && (
 							<label className="journal-filter">
 								<span>Hapa</span>
 								<select
@@ -361,41 +434,47 @@ export function ConsommationProvendeJournal({
 							</select>
 						</label>
 						<span className="list-result-count" aria-live="polite">
-							{filteredConsommations.length} distribution{filteredConsommations.length > 1 ? "s" : ""}
+							{filteredGroupes.length} saisie{filteredGroupes.length > 1 ? "s" : ""}
 						</span>
 					</div>
 					{visible.length > 0 ? (
 						<DataTable
 							className="treatment-journal-table table-with-actions journal-table"
 							headers={headers}
-							rows={visible.map((consommation) => {
-								const isValide = consommation.statut === "VALIDE";
+							rows={visible.map((groupe) => {
+								const isValide = groupe.statut === "VALIDE";
+								const detailHapas = groupe.lignes
+									.map((ligne) => `${ligne.nom_hapa ?? "Bassin entier"} : ${formatGrammes(ligne.quantite_g)}`)
+									.join(" · ");
 								return [
-									formatDateHeure(consommation.date_distribution),
-									...(showHapa ? [consommation.nom_hapa ?? "Bassin entier"] : []),
-									consommation.reference_provende,
-									consommation.type_provende,
-									formatKg(consommation.quantite_kg),
-									consommation.observation || "—",
+									groupe.periode,
+									groupe.reference_provende,
+									groupe.type_provende,
+									<span key={`${groupe.cle}-hapas`} className="provende-journal-hapas">
+										{avecHapas && <strong>{groupe.lignes.length}</strong>}
+										<small>{detailHapas}</small>
+									</span>,
+									formatKg(groupe.totalG / 1000),
+									groupe.observation || "—",
 									isValide ? (
-										<span key={`${consommation.id}-statut`} className="badge badge-green">Validée</span>
+										<span key={`${groupe.cle}-statut`} className="badge badge-green">Validée</span>
 									) : (
 										<span
-											key={`${consommation.id}-statut`}
+											key={`${groupe.cle}-statut`}
 											className="badge badge-amber"
-											title={consommation.motif_annulation ? `Motif : ${consommation.motif_annulation}` : undefined}
+											title={groupe.motif_annulation ? `Motif : ${groupe.motif_annulation}` : undefined}
 										>
 											Annulée
 										</span>
 									),
 									isValide && (actions.corriger || actions.annuler) ? (
-										<div key={`${consommation.id}-actions`} className="lot-actions">
+										<div key={`${groupe.cle}-actions`} className="lot-actions">
 											{actions.corriger && (
 												<button
 													type="button"
 													className="button button-ghost icon-button"
-													onClick={() => openForm(consommation)}
-													aria-label={`Corriger la distribution du ${formatDateHeure(consommation.date_distribution)}`}
+													onClick={() => openForm(groupe)}
+													aria-label={`Corriger la saisie ${groupe.periode}`}
 													title="Corriger"
 												>
 													<ActionIcon name="edit" />
@@ -407,9 +486,9 @@ export function ConsommationProvendeJournal({
 													className="button button-danger icon-button"
 													onClick={() => {
 														setMessage("");
-														setAnnulation(consommation);
+														setAnnulation(groupe);
 													}}
-													aria-label={`Annuler la distribution du ${formatDateHeure(consommation.date_distribution)}`}
+													aria-label={`Annuler la saisie ${groupe.periode}`}
 													title="Annuler"
 												>
 													<ActionIcon name="cancel" />
@@ -424,31 +503,38 @@ export function ConsommationProvendeJournal({
 						/>
 					) : (
 						<p className="list-empty-state">
-							{scopedConsommations.length === 0
-								? "Aucune consommation enregistrée."
-								: "Aucune distribution ne correspond aux filtres."}
+							{groupes.length === 0 ? "Aucune saisie de provende enregistrée." : "Aucune saisie ne correspond aux filtres."}
 						</p>
 					)}
 					<Pagination
 						currentPage={currentPage}
 						totalPages={totalPages}
-						totalItems={filteredConsommations.length}
+						totalItems={filteredGroupes.length}
 						startItem={startItem}
 						endItem={endItem}
 						onPageChange={goToPage}
 					/>
+					<p className="helper-text">
+						Une saisie erronée s&apos;annule avec un motif, puis se ressaisit (rien n&apos;est effacé).
+					</p>
 				</div>
 			)}
 
 			{annulation && (
 				<AnnulationDialog
-					title="Annuler la distribution"
-					description={`${formatKg(annulation.quantite_kg)} de ${annulation.reference_provende} du ${formatDateHeure(annulation.date_distribution)}${annulation.nom_hapa ? ` (${annulation.nom_hapa})` : ""}. La distribution restera visible avec le statut « Annulée ».`}
+					title="Annuler la saisie de provende"
+					description={`${formatKg(annulation.totalG / 1000)} de ${annulation.reference_provende}, ${annulation.periode}${
+						avecHapas
+							? `, ${annulation.lignes.length} hapa${annulation.lignes.length > 1 ? "s" : ""} (${annulation.lignes
+									.map((ligne) => ligne.nom_hapa)
+									.join(", ")})`
+							: ""
+					}. La saisie restera visible avec le statut « Annulée ».`}
 					onClose={() => setAnnulation(null)}
 					onConfirm={async (motif) => {
-						await annulerConsommation(annulation.id, motif);
+						await annulerSaisie(annulation.ids, motif);
 						setAnnulation(null);
-						setMessage("Distribution annulée.");
+						setMessage("Saisie annulée.");
 						await load();
 					}}
 				/>

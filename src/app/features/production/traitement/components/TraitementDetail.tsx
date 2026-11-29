@@ -140,7 +140,7 @@ export function TraitementDetail({ traitementId }: { traitementId: string }) {
 							hapas={traitementDetail.hapas.map((hapa) => ({ id: hapa.id_hapa, nom: hapa.nom_hapa }))}
 							restrictToHapas
 							dateMin={traitementDetail.date_ouverture.slice(0, 10)}
-							typesAutorises={["TRAITEMENT"]}
+							bassinReference={traitementDetail.reference_bassin}
 						/>
 					) : isLoadingDetail ? (
 						<Squelette variante="section" label="Chargement de la provende…" />

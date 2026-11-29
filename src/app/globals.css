@@ -2018,6 +2018,168 @@ tr:last-child td {
     gap: 0 16px
 }
 
+/* Provende saisie par période (retour 4) */
+.provende-periode-form {
+    display: grid;
+    gap: 16px;
+    max-width: 840px;
+    margin: 0 0 20px
+}
+
+.provende-periode-form h3 {
+    margin: 0;
+    font: 600 19px 'Space Grotesk'
+}
+
+.provende-periode-form > .helper-text {
+    margin: -10px 0 0
+}
+
+.provende-periode-form .form-card {
+    padding: 22px 24px
+}
+
+.provende-periode-form .form-card h4 {
+    margin: 0 0 16px;
+    font-size: 15px
+}
+
+.provende-periode-form input[readonly] {
+    background: var(--paper);
+    color: var(--muted)
+}
+
+.provende-periode-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px
+}
+
+.provende-periode-table th,
+.provende-periode-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: middle
+}
+
+.provende-periode-table thead th {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700
+}
+
+.provende-periode-table tbody th {
+    font-weight: 700
+}
+
+.provende-periode-table tbody td:nth-child(2) {
+    color: var(--muted)
+}
+
+.provende-periode-quantite {
+    display: flex;
+    flex-direction: column;
+    gap: 4px
+}
+
+.provende-periode-saisie {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted)
+}
+
+.form-card .provende-periode-saisie input {
+    width: 130px
+}
+
+.provende-periode-lots {
+    display: grid;
+    gap: 4px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line)
+}
+
+.provende-periode-total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 24px;
+    padding: 16px 20px;
+    border: 1px solid var(--teal);
+    border-radius: 7px;
+    background: #eaf4fb;
+    color: var(--teal-dark)
+}
+
+.provende-periode-total div {
+    display: grid;
+    gap: 2px
+}
+
+.provende-periode-total span {
+    font-size: 12px
+}
+
+.provende-periode-total strong {
+    font: 700 24px 'Space Grotesk'
+}
+
+.provende-periode-total p {
+    margin: 0
+}
+
+/* Tableau de bord provende : total par hapa depuis le début du stade */
+.provende-cumul {
+    margin: 0 0 20px;
+    padding: 20px 24px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    overflow-x: auto
+}
+
+.provende-cumul h3 {
+    margin: 0 0 12px;
+    font: 600 16px 'Space Grotesk'
+}
+
+.provende-cumul .provende-periode-table {
+    margin: 0
+}
+
+.provende-cumul-total {
+    text-align: right !important;
+    white-space: nowrap
+}
+
+.provende-cumul tfoot th,
+.provende-cumul tfoot td {
+    border-bottom: 0;
+    font-weight: 700
+}
+
+.provende-journal-hapas {
+    display: grid;
+    gap: 2px
+}
+
+.provende-journal-hapas small {
+    color: var(--muted)
+}
+
+@media (max-width: 640px) {
+    .provende-periode-form .form-grid {
+        grid-template-columns: 1fr
+    }
+
+    .form-card .provende-periode-saisie input {
+        width: 100px
+    }
+}
+
 .stock-total-field input[readonly] {
     color: var(--ink);
     font-weight: 700;

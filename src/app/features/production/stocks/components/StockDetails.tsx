@@ -119,6 +119,7 @@ export function StockDetail({ lotStockageId }: { lotStockageId: string }) {
                     ) : stock ? (
                         <ConsommationProvendeJournal
                             bassinId={stock.id_bassin}
+                            bassinReference={stock.reference_bassin}
                             bassinCategorie="STOCKS"
                             hapas={stock.hapas.map((hapa) => ({ id: hapa.id_hapa, nom: hapa.nom_hapa }))}
                             restrictToHapas
