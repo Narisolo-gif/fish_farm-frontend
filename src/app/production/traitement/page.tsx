@@ -11,6 +11,8 @@ import { Pagination } from "@/components/Pagination";
 import { usePagination } from "@/app/hooks/usePagination";
 import { useCan } from "@/lib/currentUser";
 import { getTraitements } from "@/app/features/production/traitement/services/traitementApi";
+import { badgeDuree, libelleJour } from "@/app/features/production/traitement/duree.logic";
+import type { DureeTraitement, EtatDuree } from "@/app/features/production/traitement/types/traitement.types";
 import { Squelette } from "@/components/Chargement";
 import { formatDate } from "@/lib/formatters";
 
@@ -23,7 +25,33 @@ type ApiTraitement = {
 	date_ouverture: string;
 	date_cloture: string | null;
 	statut: "EN_COURS" | "CLOTUREE" | string;
-};
+} & Partial<DureeTraitement>;
+
+type DureeFilter = "TOUS" | EtatDuree;
+
+const FILTRES_DUREE: { valeur: DureeFilter; libelle: string }[] = [
+	{ valeur: "TOUS", libelle: "Tous" },
+	{ valeur: "EN_COURS", libelle: "En cours" },
+	{ valeur: "EN_RETARD", libelle: "En retard" },
+	{ valeur: "CLOTURE_ANTICIPEE", libelle: "Clôturé en avance" },
+	{ valeur: "CLOTURE_DANS_LES_TEMPS", libelle: "Clôturé dans les temps" },
+];
+
+/** Badge de l'état de durée, sinon « Jour N sur 25 » pour un traitement en cours dans les temps. */
+function celluleDuree(traitement: ApiTraitement) {
+	const badge = badgeDuree(traitement.etat_duree);
+	if (badge) {
+		return (
+			<span key={`duree-${traitement.id}`} className={`badge ${badge.classe}`}>
+				{badge.libelle}
+			</span>
+		);
+	}
+	if (typeof traitement.jour_de_traitement === "number" && typeof traitement.duree_prevue_jours === "number") {
+		return libelleJour(traitement as DureeTraitement);
+	}
+	return "—";
+}
 
 function getStatusLabel(status: ApiTraitement["statut"]) {
 	switch (status) {
@@ -40,6 +68,8 @@ export default function TraitementsPage() {
 	const peutOuvrir = useCan("traitement", "create");
 	const [traitements, setTraitements] = useState<ApiTraitement[]>([]);
 	const [search, setSearch] = useState("");
+	// Filtre côté API (`?etat_duree=`).
+	const [dureeFilter, setDureeFilter] = useState<DureeFilter>("TOUS");
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState("");
 	const normalizedSearch = search.trim().toLocaleLowerCase();
@@ -50,6 +80,7 @@ export default function TraitementsPage() {
 			traitement.reference_bassin,
 			traitement.reference_provende,
 			getStatusLabel(traitement.statut),
+			badgeDuree(traitement.etat_duree)?.libelle ?? "",
 			traitement.date_ouverture,
 			traitement.date_cloture ?? "",
 		]
@@ -71,12 +102,16 @@ export default function TraitementsPage() {
 
 		async function loadTraitements() {
 			try {
-				const liste = await getTraitements<ApiTraitement>();
+				const liste = await getTraitements<ApiTraitement>(
+					dureeFilter === "TOUS" ? {} : { etat_duree: dureeFilter },
+				);
 				if (isActive) {
 					setTraitements(liste);
+					setError("");
 				}
 			} catch (loadError) {
 				if (isActive) {
+					setTraitements([]);
 					setError(
 						loadError instanceof Error
 							? loadError.message
@@ -95,7 +130,7 @@ export default function TraitementsPage() {
 		return () => {
 			isActive = false;
 		};
-	}, []);
+	}, [dureeFilter]);
 
 	return (
 		<div className="page">
@@ -108,7 +143,8 @@ export default function TraitementsPage() {
 			{error && <p role="alert" className="login-error">{error}</p>}
 			{loading ? (
 				<Squelette variante="liste" label="Chargement des traitements…" />
-			) : error ? null : (
+			) : error && dureeFilter === "TOUS" ? null : (
+				// Filtre en erreur : la barre reste visible pour revenir à « Tous ».
 				<div className="list-content">
 					<div className="list-toolbar">
 						<ListSearch
@@ -120,6 +156,21 @@ export default function TraitementsPage() {
 							placeholder="Lot, bassin, provende, statut…"
 							label="Rechercher un traitement"
 						/>
+						<label className="journal-filter">
+							<span>Durée</span>
+							<select
+								value={dureeFilter}
+								onChange={(event) => {
+									setLoading(true);
+									setDureeFilter(event.target.value as DureeFilter);
+									goToPage(1);
+								}}
+							>
+								{FILTRES_DUREE.map((filtre) => (
+									<option key={filtre.valeur} value={filtre.valeur}>{filtre.libelle}</option>
+								))}
+							</select>
+						</label>
 						<span className="list-result-count">
 							{filteredTraitements.length} {filteredTraitements.length === 1 ? "traitement" : "traitements"}
 						</span>
@@ -129,7 +180,7 @@ export default function TraitementsPage() {
 						{visibleTraitements.length > 0 ? (
 							<DataTable
 								className="ecloserie-table table-with-actions"
-								headers={["Traitement", "Lot", "Bassin", "Provende", "Statut", "Ouvert le", "Clôturé le", "Actions"]}
+								headers={["Traitement", "Lot", "Bassin", "Provende", "Statut", "Durée", "Ouvert le", "Clôturé le", "Actions"]}
 								rows={visibleTraitements.map((traitement) => [
 									<Link
 										key={`traitement-${traitement.id}`}
@@ -146,6 +197,7 @@ export default function TraitementsPage() {
 									>
 										{getStatusLabel(traitement.statut)}
 									</span>,
+									celluleDuree(traitement),
 									formatDate(traitement.date_ouverture),
 									formatDate(traitement.date_cloture),
 									<DetailIconLink
@@ -157,9 +209,11 @@ export default function TraitementsPage() {
 							/>
 						) : (
 							<p className="list-empty-state">
-								{traitements.length === 0
-									? "Aucun traitement enregistré pour le moment."
-									: "Aucun traitement ne correspond à la recherche."}
+								{traitements.length > 0
+									? "Aucun traitement ne correspond à la recherche."
+									: dureeFilter !== "TOUS"
+										? "Aucun traitement dans cet état de durée."
+										: "Aucun traitement enregistré pour le moment."}
 							</p>
 						)}
 						<Pagination
