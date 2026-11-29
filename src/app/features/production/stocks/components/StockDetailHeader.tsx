@@ -5,7 +5,8 @@ import type { StockSection } from "@/app/features/production/stocks/types/stock.
 import { SqueletteTexte } from "@/components/Chargement";
 import { formatDate } from "@/lib/formatters";
 
-const FINALITE_LABELS: Record<string, string> = { GROSSISSEMENT: "Grossissement", VENTE: "Vente" };
+const FINALITE_LABELS: Record<string, string> = { GROSSISSEMENT: "Grossissement", VENTE: "Vente", MIXTE: "Mixte" };
+const DESTINATION_LABELS: Record<string, string> = { GROSSISSEMENT: "Grossissement", VENTE: "Vente" };
 
 /** Le stock n'a pas de statut propre : il suit le stade du lot (« En stock » tant qu'il n'est pas sorti). */
 export function StockDetailHeader({
@@ -53,6 +54,27 @@ export function StockDetailHeader({
 				<div>
 					<dt>Effectif entrant</dt>
 					<dd>{stock ? stock.effectif_entrant.toLocaleString("fr-FR") : chargement}</dd>
+				</div>
+				<div className="stock-meta-hapas">
+					<dt>Hapas et destination</dt>
+					<dd>
+						{!stock ? (
+							chargement
+						) : stock.hapas.length === 0 ? (
+							"—"
+						) : (
+							<ul className="stock-hapas-destinations">
+								{stock.hapas.map((hapa) => (
+									<li key={hapa.id_hapa}>
+										{hapa.nom_hapa} ({hapa.effectif_entrant.toLocaleString("fr-FR")}){" "}
+										<span className={`badge ${hapa.destination === "VENTE" ? "badge-vente" : "badge-grossissement"}`}>
+											{DESTINATION_LABELS[hapa.destination] ?? "—"}
+										</span>
+									</li>
+								))}
+							</ul>
+						)}
+					</dd>
 				</div>
 			</dl>
 			<StockFeatureNav activeFeature={activeFeature} onSelect={onFeatureChange} />
