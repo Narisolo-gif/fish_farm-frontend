@@ -13,8 +13,10 @@ import { actionsJournal } from "@/app/features/production/shared/journal/journal
 import { AnnulationDialog } from "@/app/features/production/shared/mortalite-ui/components/AnnulationDialog";
 import type { JournalHapa } from "@/app/features/production/shared/mortalite-ui/types/mortalite.types";
 import { ConsommationProvendeForm } from "@/app/features/production/shared/provende-ui/components/ConsommationProvendeForm";
+import { provendeAutorisee } from "@/app/features/production/shared/provende-ui/provende.logic";
 import {
 	annulerConsommation,
+	cumulProvende,
 	getConsommations,
 	getJoursManquants,
 	getProvendes,
@@ -22,12 +24,11 @@ import {
 	getTypesProvende,
 } from "@/app/features/production/shared/provende-ui/services/provendeApi";
 import {
-	MAX_DISTRIBUTIONS_PAR_JOUR,
 	formatKg,
-	getProvendeHapaMode,
 	toBackendDay,
 	toKg,
 	type ConsommationProvende,
+	type CumulCible,
 	type Provende,
 	type TotalJournalier,
 	type TypeProvendeCode,
@@ -48,6 +49,9 @@ const BASSIN_ENTIER: CibleKey = "bassin";
 
 export type ConsommationProvendeJournalProps = {
 	bassinId: number | null;
+	/** Référence du bassin, affichée dans le formulaire de saisie. */
+	bassinReference: string;
+	/** Catégorie du bassin : fixe les types de provende proposés (Traitement seul en bassin de traitement). */
 	bassinCategorie: string | null;
 	/** Hapas de l'opération proposés à la saisie. */
 	hapas?: JournalHapa[];
@@ -55,8 +59,6 @@ export type ConsommationProvendeJournalProps = {
 	restrictToHapas?: boolean;
 	/** Date de début de l'opération (YYYY-MM-DD) : les distributions antérieures sont ignorées. */
 	dateMin?: string | null;
-	/** Types de provende proposés à la saisie ; toutes les provendes si absent. */
-	typesAutorises?: TypeProvendeCode[];
 	title?: string;
 };
 
@@ -68,11 +70,11 @@ function addDays(day: string, days: number) {
 
 export function ConsommationProvendeJournal({
 	bassinId,
+	bassinReference,
 	bassinCategorie,
 	hapas = [],
 	restrictToHapas = false,
 	dateMin = null,
-	typesAutorises,
 	title = "Journal de consommation de provende",
 }: ConsommationProvendeJournalProps) {
 	const actions = actionsJournal({
@@ -83,6 +85,7 @@ export function ConsommationProvendeJournal({
 	const [consommations, setConsommations] = useState<ConsommationProvende[]>([]);
 	const [provendes, setProvendes] = useState<Provende[]>([]);
 	const [typeCodes, setTypeCodes] = useState<Map<number, TypeProvendeCode>>(new Map());
+	const [cumul, setCumul] = useState<CumulCible[]>([]);
 	const [totaux, setTotaux] = useState<Map<CibleKey, TotalJournalier[]>>(new Map());
 	const [joursManquants, setJoursManquants] = useState<Map<CibleKey, string[]>>(new Map());
 	const [isLoading, setIsLoading] = useState(true);
@@ -98,7 +101,6 @@ export function ConsommationProvendeJournal({
 	const [statutFilter, setStatutFilter] = useState<StatutFilter>("TOUS");
 	const [hapaFilter, setHapaFilter] = useState<CibleKey>("TOUS");
 
-	const hapaMode = getProvendeHapaMode(bassinCategorie);
 	const scopeHapaIds = useMemo(() => new Set(hapas.map((hapa) => hapa.id)), [hapas]);
 	// Clé stable : le parent recrée le tableau `hapas` à chaque rendu.
 	const hapaIdsKey = hapas.map((hapa) => hapa.id).join(",");
@@ -146,15 +148,17 @@ export function ConsommationProvendeJournal({
 	const load = useCallback(async () => {
 		if (bassinId === null) return;
 		try {
-			const [loadedConsommations, loadedProvendes, loadedTypes] = await Promise.all([
+			const [loadedConsommations, loadedProvendes, loadedTypes, loadedCumul] = await Promise.all([
 				getConsommations({ bassin: bassinId, date_min: dateMin ?? undefined }),
 				getProvendes(),
 				getTypesProvende(),
+				cumulProvende(bassinId),
 				loadStats(),
 			]);
 			setConsommations(loadedConsommations);
 			setProvendes(loadedProvendes);
 			setTypeCodes(new Map(loadedTypes.map((type) => [type.id, type.type])));
+			setCumul(loadedCumul.cibles);
 			setLoadError("");
 		} catch (error) {
 			setLoadError(error instanceof Error ? error.message : "Impossible de charger le journal.");
@@ -167,15 +171,10 @@ export function ConsommationProvendeJournal({
 		void Promise.resolve().then(load);
 	}, [load]);
 
+	// Même règle que le backend : Traitement seul en bassin de traitement, tout sauf Traitement ailleurs.
 	const provendesAutorisees = useMemo(
-		() =>
-			typesAutorises
-				? provendes.filter((provende) => {
-						const code = typeCodes.get(provende.type_provende);
-						return code !== undefined && typesAutorises.includes(code);
-					})
-				: provendes,
-		[provendes, typeCodes, typesAutorises],
+		() => provendes.filter((provende) => provendeAutorisee(typeCodes.get(provende.type_provende), bassinCategorie)),
+		[provendes, typeCodes, bassinCategorie],
 	);
 
 	// En correction, la provende d'origine reste sélectionnable même si son type n'est plus proposé.
@@ -202,11 +201,6 @@ export function ConsommationProvendeJournal({
 		(total, cible) => total + (totaux.get(cible) ?? []).reduce((somme, jour) => somme + toKg(jour.total_kg), 0),
 		0,
 	);
-	const restantes = ciblesSelectionnees.reduce((total, cible) => {
-		const jour = (totaux.get(cible) ?? []).find((item) => item.date === today);
-		return total + (jour ? jour.distributions_restantes : MAX_DISTRIBUTIONS_PAR_JOUR);
-	}, 0);
-	const capacite = ciblesSelectionnees.length * MAX_DISTRIBUTIONS_PAR_JOUR;
 	const joursSansDistribution = new Set(ciblesSelectionnees.flatMap((cible) => joursManquants.get(cible) ?? [])).size;
 	const statsReady = !isLoading && !statsError;
 
@@ -269,11 +263,6 @@ export function ConsommationProvendeJournal({
 					detail={periodeLabel}
 				/>
 				<StatCard
-					label="Distributions restantes aujourd'hui"
-					value={statsReady ? `${restantes} / ${capacite}` : "…"}
-					detail={`max. ${MAX_DISTRIBUTIONS_PAR_JOUR} par jour et par ${hapas.length > 0 ? "hapa" : "bassin"}`}
-				/>
-				<StatCard
 					label="Jours sans distribution"
 					value={statsReady ? joursSansDistribution.toLocaleString("fr-FR") : "…"}
 					detail={
@@ -289,7 +278,7 @@ export function ConsommationProvendeJournal({
 				<h2>{title}</h2>
 				{actions.saisir && !isFormOpen && (
 					<button className="button button-primary" type="button" onClick={() => openForm(null)} disabled={isLoading}>
-						+ Consommation
+						+ Saisie de provende
 					</button>
 				)}
 			</div>
@@ -300,8 +289,10 @@ export function ConsommationProvendeJournal({
 				<ConsommationProvendeForm
 					key={correction?.id ?? "new"}
 					bassinId={bassinId}
-					hapaMode={hapaMode}
+					bassinReference={bassinReference}
+					bassinCategorie={bassinCategorie}
 					hapas={hapas}
+					cumul={cumul}
 					provendes={provendesFormulaire}
 					correction={correction}
 					onCancel={closeForm}

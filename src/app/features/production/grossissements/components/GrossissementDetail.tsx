@@ -140,7 +140,7 @@ export function GrossissementDetail({ grossissementId }: { grossissementId?: str
               bassinId={lot.id_bassin}
               bassinCategorie="GROSSISSEMENT"
               dateMin={lot.date_mise_en_place.slice(0, 10)}
-              typesAutorises={["DEMARRAGE", "CROISSANCE", "FINITION"]}
+              bassinReference={lot.reference_bassin}
             />
           ) : isLoadingLot ? (
             <Squelette variante="section" label="Chargement de la provende…" />
