@@ -1569,6 +1569,12 @@ button {
     color: #12658a
 }
 
+/* Alerte (ex. traitement en retard sur sa durée prévue). */
+.badge-red {
+    background: #f8e1e1;
+    color: var(--red)
+}
+
 .helper-text {
     font-size: 12px;
     color: var(--muted);
@@ -2051,6 +2057,38 @@ tr:last-child td {
     color: var(--ink);
     font-size: 14px;
     font-weight: 600
+}
+
+/* Durée prévue du traitement (retour 3) : sur toute la largeur de l'en-tête. */
+.treatment-duree {
+    grid-column: 1 / -1
+}
+
+.treatment-duree-ligne {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px
+}
+
+.treatment-duree-ligne span:not(.badge) {
+    color: var(--muted);
+    font-weight: 500
+}
+
+.treatment-duree-ligne .treatment-duree-retard {
+    color: var(--red);
+    font-weight: 600
+}
+
+.treatment-duree-progress {
+    display: block;
+    max-width: 480px;
+    margin: 10px 0 0
+}
+
+.treatment-duree-progress.is-late span {
+    background: var(--red)
 }
 
 .treatment-feature-nav,

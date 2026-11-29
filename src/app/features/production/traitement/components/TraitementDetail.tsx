@@ -108,6 +108,7 @@ export function TraitementDetail({ traitementId }: { traitementId: string }) {
 				dateOuverture={traitementDetail?.date_ouverture ?? null}
 				referenceLot={traitementDetail?.reference_lot ?? null}
 				statut={traitementDetail?.statut ?? null}
+				duree={traitementDetail ?? null}
 				isLoading={isLoadingDetail}
 				activeFeature={activeSection}
 				onFeatureChange={selectSection}
