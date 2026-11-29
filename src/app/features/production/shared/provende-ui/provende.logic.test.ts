@@ -4,12 +4,15 @@ import {
 	erreurPeriode,
 	formatGrammes,
 	formatPeriode,
+	groupesSaisies,
 	jourLocal,
+	libelleStade,
 	lignesPeriode,
 	nombreJours,
 	provendeAutorisee,
+	resumeCumul,
 } from "./provende.logic";
-import { formatKg } from "./types/provende.types";
+import { formatKg, type ConsommationProvende, type CumulCible } from "./types/provende.types";
 
 /** fr-FR sépare les milliers par une espace fine insécable. */
 const espaces = (texte: string) => texte.replace(/[  ]/g, " ");
@@ -152,5 +155,123 @@ describe("formats", () => {
 		expect(formatKg("2.050")).toBe("2,05 kg");
 		expect(formatKg("0.125")).toBe("0,125 kg");
 		expect(formatKg(null)).toBe("0 kg");
+	});
+});
+
+function saisie(partiel: Partial<ConsommationProvende>): ConsommationProvende {
+	return {
+		id: 1,
+		id_bassin: 5,
+		reference_bassin: "BT-02",
+		id_hapa: 1,
+		nom_hapa: "H1",
+		id_provende: 3,
+		reference_provende: "PR-TRAIT-03",
+		type_provende: "Traitement",
+		date_debut: "2026-11-21",
+		date_fin: "2026-11-27",
+		nombre_jours: 7,
+		date_distribution: "2026-11-27T23:59:00+03:00",
+		quantite_kg: "0.700",
+		quantite_g: 700,
+		observation: "",
+		statut: "VALIDE",
+		motif_annulation: "",
+		annulee_le: null,
+		id_user: 1,
+		created_at: "2026-11-28T08:00:00.100000+03:00",
+		...partiel,
+	};
+}
+
+describe("groupesSaisies", () => {
+	it("maquette : les lignes d'un même envoi forment une saisie (3 hapas, 2,05 kg)", () => {
+		const groupes = groupesSaisies([
+			saisie({ id: 3, id_hapa: 3, nom_hapa: "H3", quantite_g: 650, created_at: "2026-11-28T08:00:00.300000+03:00" }),
+			saisie({ id: 2, id_hapa: 2, nom_hapa: "H2", created_at: "2026-11-28T08:00:00.200000+03:00" }),
+			saisie({ id: 1 }),
+		]);
+		expect(groupes).toHaveLength(1);
+		expect(groupes[0].ids).toEqual([1, 2, 3]);
+		expect(groupes[0].totalG).toBe(2050);
+		expect(groupes[0].lignes.map((ligne) => [ligne.nom_hapa, ligne.quantite_g])).toEqual([
+			["H1", 700],
+			["H2", 700],
+			["H3", 650],
+		]);
+		expect(groupes[0].periode).toBe("du 21/11 au 27/11 (7 j)");
+	});
+
+	it("période, provende, statut ou envoi différents : saisies distinctes, la plus récente d'abord", () => {
+		const groupes = groupesSaisies([
+			saisie({ id: 1 }),
+			saisie({ id: 2, id_hapa: 2, statut: "ANNULEE" }),
+			saisie({ id: 3, id_provende: 4, reference_provende: "PR-TRAIT-04" }),
+			saisie({ id: 4, date_debut: "2026-11-14", date_fin: "2026-11-20", created_at: "2026-11-21T08:00:00+03:00" }),
+			saisie({ id: 5, id_hapa: 2, created_at: "2026-11-28T09:30:00+03:00" }),
+		]);
+		expect(groupes.map((groupe) => groupe.ids)).toEqual([[5], [1], [2], [3], [4]]);
+	});
+
+	it("saisie ancienne d'un jour sans hapa : « le 27/11 (1 j) », bassin entier", () => {
+		const [groupe] = groupesSaisies([
+			saisie({ id_hapa: null, nom_hapa: null, date_debut: "2026-11-27", nombre_jours: 1 }),
+		]);
+		expect(groupe.periode).toBe("le 27/11 (1 j)");
+		expect(groupe.lignes[0].nom_hapa).toBeNull();
+	});
+});
+
+describe("resumeCumul", () => {
+	const cibles: CumulCible[] = [
+		{
+			id_hapa: 1,
+			nom_hapa: "H1",
+			lot: { id: 9, reference: "LOT-T-015", stade: "EN_TRAITEMENT" },
+			partage: false,
+			date_ouverture_stade: "2026-11-02",
+			total_kg: "3.200",
+			derniere_saisie: "2026-11-27",
+		},
+		{
+			id_hapa: 2,
+			nom_hapa: "H2",
+			lot: { id: 9, reference: "LOT-T-015", stade: "EN_TRAITEMENT" },
+			partage: false,
+			date_ouverture_stade: "2026-11-02",
+			total_kg: "3.150",
+			derniere_saisie: "2026-11-20",
+		},
+		{
+			id_hapa: 7,
+			nom_hapa: "H7",
+			lot: null,
+			partage: false,
+			date_ouverture_stade: null,
+			total_kg: null,
+			derniere_saisie: null,
+		},
+	];
+
+	it("total du bassin, ouverture la plus ancienne, dernière saisie la plus récente", () => {
+		const resume = resumeCumul(cibles, null);
+		expect(resume.totalKg).toBeCloseTo(6.35);
+		expect(resume.ouverture).toBe("2026-11-02");
+		expect(resume.derniere).toBe("2026-11-27");
+		expect(resume.stade).toBe("du traitement");
+		expect(resume.cibles).toHaveLength(3);
+	});
+
+	it("limité aux hapas de l'opération", () => {
+		const resume = resumeCumul(cibles, new Set([2]));
+		expect(resume.cibles.map((cible) => cible.id_hapa)).toEqual([2]);
+		expect(resume.totalKg).toBeCloseTo(3.15);
+		expect(resume.derniere).toBe("2026-11-20");
+	});
+
+	it("libellé du stade", () => {
+		expect(libelleStade("EN_STOCK")).toBe("de la mise en stock");
+		expect(libelleStade("EN_GROSSISSEMENT")).toBe("du grossissement");
+		expect(libelleStade(undefined)).toBe("du stade");
 	});
 });

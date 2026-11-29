@@ -62,6 +62,13 @@ export function annulerConsommation(id: number, motif: string) {
 	});
 }
 
+/** Annule toutes les lignes d'une saisie par période, avec le même motif. */
+export async function annulerSaisie(ids: number[], motif: string) {
+	for (const id of ids) {
+		await annulerConsommation(id, motif);
+	}
+}
+
 export class CorrectionPartielleError extends Error {
 	cause: unknown;
 	constructor(cause: unknown) {
@@ -76,12 +83,12 @@ export class CorrectionPartielleError extends Error {
 }
 
 /**
- * Le backend interdit la modification d'une saisie : on l'annule (motif obligatoire)
+ * Le backend interdit la modification d'une saisie : on annule toutes ses lignes (motif obligatoire)
  * puis on ressaisit la période corrigée. L'annulation passe en premier : sinon la
  * nouvelle période chevaucherait l'ancienne (même provende, même hapa).
  */
-export async function corrigerConsommation(id: number, motif: string, payload: PeriodePayload) {
-	await annulerConsommation(id, motif);
+export async function corrigerConsommation(ids: number[], motif: string, payload: PeriodePayload) {
+	await annulerSaisie(ids, motif);
 	try {
 		return await enregistrerPeriode(payload);
 	} catch (error) {

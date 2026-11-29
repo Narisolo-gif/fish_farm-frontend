@@ -3,6 +3,7 @@ import { mockApi } from "@/test/apiMock";
 import { ApiError } from "@/lib/apiErrors";
 import {
 	annulerConsommation,
+	annulerSaisie,
 	corrigerConsommation,
 	CorrectionPartielleError,
 	creerProvende,
@@ -101,21 +102,31 @@ describe("provendeApi : annulation et correction", () => {
 		expect(appels[0].body).toEqual({ motif: "Erreur de saisie" });
 	});
 
-	it("corrigerConsommation annule puis ressaisit la période", async () => {
-		const { appels } = mockApi(() => ({ status: 201, body: [{ id: 8 }] }));
-		await corrigerConsommation(7, "Quantité fausse", periode);
+	it("annulerSaisie annule chaque ligne d'une saisie avec le même motif", async () => {
+		const { appels } = mockApi(() => ({ body: { id: 7 } }));
+		await annulerSaisie([7, 8], "Erreur de saisie");
+		expect(appels.map((a) => [a.url.replace(/^.*\/api\/v1/, ""), a.body])).toEqual([
+			["/provende/consommations-provende/7/annuler/", { motif: "Erreur de saisie" }],
+			["/provende/consommations-provende/8/annuler/", { motif: "Erreur de saisie" }],
+		]);
+	});
+
+	it("corrigerConsommation annule toutes les lignes puis ressaisit la période", async () => {
+		const { appels } = mockApi(() => ({ status: 201, body: [{ id: 9 }] }));
+		await corrigerConsommation([7, 8], "Quantité fausse", periode);
 		expect(appels.map((a) => [a.method, a.url.replace(/^.*\/api\/v1/, "")])).toEqual([
 			["POST", "/provende/consommations-provende/7/annuler/"],
+			["POST", "/provende/consommations-provende/8/annuler/"],
 			["POST", "/provende/consommations-provende/periode/"],
 		]);
-		expect(appels[1].body).toEqual(periode);
+		expect(appels[2].body).toEqual(periode);
 	});
 
 	it("corrigerConsommation : CorrectionPartielleError si la ressaisie échoue après l'annulation", async () => {
 		mockApi((appel) =>
 			appel.url.endsWith("/annuler/") ? { body: { id: 7 } } : { status: 400, body: { date_debut: ["Chevauchement."] } },
 		);
-		const erreur = await corrigerConsommation(7, "Quantité fausse", periode).catch((e: unknown) => e);
+		const erreur = await corrigerConsommation([7], "Quantité fausse", periode).catch((e: unknown) => e);
 		expect(erreur).toBeInstanceOf(CorrectionPartielleError);
 		expect((erreur as CorrectionPartielleError).cause).toBeInstanceOf(ApiError);
 	});

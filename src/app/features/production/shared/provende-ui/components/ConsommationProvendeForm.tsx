@@ -16,11 +16,11 @@ import {
 	jourLocal,
 	lignesPeriode,
 	nombreJours,
+	type GroupeSaisies,
 } from "@/app/features/production/shared/provende-ui/provende.logic";
 import {
 	formatKg,
 	getProvendeHapaMode,
-	type ConsommationProvende,
 	type CumulCible,
 	type PeriodePayload,
 	type Provende,
@@ -50,8 +50,8 @@ export function ConsommationProvendeForm({
 	cumul: CumulCible[];
 	/** Provendes proposées (déjà filtrées selon la catégorie du bassin). */
 	provendes: Provende[];
-	/** Saisie à corriger : elle sera annulée puis la période ressaisie. */
-	correction?: ConsommationProvende | null;
+	/** Saisie à corriger (toutes ses lignes) : elle sera annulée puis la période ressaisie. */
+	correction?: GroupeSaisies | null;
 	onSaved: (message: string) => void;
 	onCancel: () => void;
 }) {
@@ -73,7 +73,9 @@ export function ConsommationProvendeForm({
 	const [dateDebut, setDateDebut] = useState(correction?.date_debut ?? aujourdhui);
 	const [dateFin, setDateFin] = useState(correction?.date_fin ?? aujourdhui);
 	const [saisies, setSaisies] = useState<Record<string, string>>(() =>
-		correction ? { [cleCible(correction.id_hapa)]: String(correction.quantite_g) } : {},
+		correction
+			? Object.fromEntries(correction.lignes.map((ligne) => [cleCible(ligne.id_hapa), String(ligne.quantite_g)]))
+			: {},
 	);
 	const [observation, setObservation] = useState(correction?.observation ?? "");
 	const [motif, setMotif] = useState("");
@@ -143,7 +145,7 @@ export function ConsommationProvendeForm({
 		setIsSubmitting(true);
 		try {
 			if (mode === "correct" && correction) {
-				await corrigerConsommation(correction.id, motif.trim(), payload);
+				await corrigerConsommation(correction.ids, motif.trim(), payload);
 				onSaved("Saisie corrigée : l'ancienne est annulée et la nouvelle période est enregistrée.");
 			} else {
 				const creees = await enregistrerPeriode(payload);
@@ -199,7 +201,7 @@ export function ConsommationProvendeForm({
 							aria-invalid={fieldErrors.id_provende ? true : undefined}
 						>
 							<option value="" disabled>
-								{provendes.length === 0 ? "Aucune provende disponible" : "Sélectionner une provende"}
+								{provendes.length === 0 ? "Aucune provende autorisée pour ce bassin" : "Sélectionner une provende"}
 							</option>
 							{provendes.map((provende) => (
 								<option key={provende.id} value={provende.id}>
@@ -207,6 +209,14 @@ export function ConsommationProvendeForm({
 								</option>
 							))}
 						</select>
+						{provendes.length === 0 && (
+							<small className="field-error">
+								{bassinCategorie === "TRAITEMENT"
+									? "Aucune provende de type « Traitement » dans le catalogue."
+									: "Le catalogue ne contient que des provendes « Traitement », réservées aux bassins de traitement."}{" "}
+								Ajoutez-en une depuis le catalogue des provendes.
+							</small>
+						)}
 						<small className="field-hint">
 							{bassinCategorie === "TRAITEMENT"
 								? "Bassin de traitement : seules les provendes de type « Traitement » sont proposées."
