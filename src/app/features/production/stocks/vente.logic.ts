@@ -3,6 +3,22 @@
  * ces fonctions servent seulement à guider la saisie.
  */
 
+/**
+ * Stocks proposés à la vente : au moins un hapa « vente » (finalité VENTE ou MIXTE) et lot
+ * pas encore clôturé. Un lot mixte parti au grossissement garde ses hapas vente en stock.
+ */
+export function stocksVendables<S extends { id_lot: number; finalite: string | null }>(
+	stocks: S[],
+	lots: { id: number; stade: string }[],
+): S[] {
+	const ouverts = new Set(
+		lots.filter((lot) => lot.stade === "EN_STOCK" || lot.stade === "EN_GROSSISSEMENT").map((lot) => lot.id),
+	);
+	return stocks.filter(
+		(stock) => (stock.finalite === "VENTE" || stock.finalite === "MIXTE") && ouverts.has(stock.id_lot),
+	);
+}
+
 export type LigneVente = {
 	id_hapa: number;
 	nom_hapa: string;

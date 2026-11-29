@@ -1,5 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { dateSortieVente, venteLignes } from "./vente.logic";
+import { dateSortieVente, stocksVendables, venteLignes } from "./vente.logic";
+
+describe("stocksVendables", () => {
+	const stock = (id: number, id_lot: number, finalite: string | null) => ({ id, id_lot, finalite });
+	it("garde les stocks vente ou mixte dont le lot n'est pas clôturé", () => {
+		const stocks = [
+			stock(1, 10, "VENTE"),
+			stock(2, 11, "MIXTE"),
+			stock(3, 12, "GROSSISSEMENT"),
+			stock(4, 13, "VENTE"),
+			stock(5, 14, "MIXTE"),
+		];
+		const lots = [
+			{ id: 10, stade: "EN_STOCK" },
+			{ id: 11, stade: "EN_GROSSISSEMENT" },
+			{ id: 12, stade: "EN_STOCK" },
+			{ id: 13, stade: "CLOTUREE" },
+			{ id: 14, stade: "EN_STOCK" },
+		];
+		// Un lot mixte parti au grossissement garde ses hapas vente en stock : il reste vendable.
+		expect(stocksVendables(stocks, lots).map((s) => s.id)).toEqual([1, 2, 5]);
+	});
+});
 
 const apercu = [
 	{ id_hapa: 3, nom_hapa: "H3", effectif: 986 },

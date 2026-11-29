@@ -23,6 +23,8 @@ import {
 	type BassinGrossissement,
 } from "@/app/features/production/grossissements/services/sortieGrossissementApi";
 import type { StockRecord } from "@/app/features/production/stocks/services/stockApi";
+import { apercuVente } from "@/app/features/production/stocks/services/sortieStockApi";
+import type { ApercuVente } from "@/app/features/production/stocks/types/sortieStock.types";
 import { Squelette } from "@/components/Chargement";
 
 const ETAPES: { numero: EtapeSortie; libelle: string; champs: string[] }[] = [
@@ -68,6 +70,7 @@ function Ligne({ libelle, valeur, style }: { libelle: string; valeur: string; st
 /**
  * Sortie du stock et création du lot de grossissement (guide § 4.7), en trois étapes :
  * sortie, pesée initiale, lot. L'aperçu (`apercu-sortie/`) calcule tout ; « Valider » crée le lot.
+ * Seuls les hapas « grossissement » sortent ; les hapas « vente » d'un lot mixte restent en stock (retour 6).
  * Le pourcentage d'échantillon n'est pas saisi : le pourcentage réel est affiché, le backend garde sa cible.
  */
 export function SortieGrossissementForm({ initialStockId }: { initialStockId?: string } = {}) {
@@ -98,6 +101,8 @@ export function SortieGrossissementForm({ initialStockId }: { initialStockId?: s
 	const [champErreurs, setChampErreurs] = useState<Record<string, string[]>>({});
 	const [confirmation, setConfirmation] = useState<{ message: string; lignes: unknown[] } | null>(null);
 	const [isSubmitting, setIsSubmitting] = useState(false);
+	// Hapas « vente » du lot choisi, qui restent en stock (affichés en grisé).
+	const [hapasVente, setHapasVente] = useState<ApercuVente | null>(null);
 
 	useEffect(() => {
 		let actif = true;
@@ -120,6 +125,24 @@ export function SortieGrossissementForm({ initialStockId }: { initialStockId?: s
 
 	const stock = stocks.find((item) => String(item.id) === stockId) ?? null;
 	const stockDemandeIndisponible = !isLoading && Boolean(initialStockId) && stockId === initialStockId && !stock;
+	const lotId = stock?.id_lot ?? null;
+
+	useEffect(() => {
+		if (lotId === null) return;
+		let actif = true;
+		apercuVente(lotId)
+			.then((resultat) => {
+				if (actif) setHapasVente(resultat);
+			})
+			.catch(() => {
+				// Panneau informatif : en cas d'échec, on ne l'affiche pas.
+				if (actif) setHapasVente({ id_lot: lotId, lignes: [] });
+			});
+		return () => {
+			actif = false;
+		};
+	}, [lotId]);
+	const lignesVente = hapasVente && hapasVente.id_lot === lotId ? hapasVente.lignes : [];
 
 	const payload = useMemo(
 		() =>
@@ -217,7 +240,7 @@ export function SortieGrossissementForm({ initialStockId }: { initialStockId?: s
 			))}
 			{stockDemandeIndisponible && (
 				<p className="form-error" role="alert">
-					Ce stock ne peut pas sortir : sa finalité n&apos;est pas le grossissement, ou le lot est déjà sorti.
+					Ce stock ne peut pas sortir vers le grossissement : il n&apos;a aucun hapa « Grossissement », ou le lot est déjà sorti.
 				</p>
 			)}
 
@@ -243,9 +266,11 @@ export function SortieGrossissementForm({ initialStockId }: { initialStockId?: s
 								{stocks.map((item) => (
 									<option key={item.id} value={item.id} title={`${item.reference_lot} — ${item.reference_bassin}`}>
 										{libelleCourt(item.reference_lot)} — {item.reference_bassin}
+										{item.finalite === "MIXTE" ? " (Mixte)" : ""}
 									</option>
 								))}
 							</select>
+							<small className="field-hint">Seuls les lots qui ont au moins un hapa « Grossissement » sont proposés.</small>
 							<FieldError messages={err("id_lot")} />
 						</label>
 						<label>
@@ -265,27 +290,46 @@ export function SortieGrossissementForm({ initialStockId }: { initialStockId?: s
 							<FieldError messages={err("id_bassin_destination")} />
 						</label>
 					</div>
-					{apercu && (
-						<div className="closure-bilan">
-							<section className="closure-bilan-bloc" aria-label="Sortie">
-								<h4>Sortie totale</h4>
-								<dl>
-									<Ligne libelle="Lot d'origine" valeur={apercu.reference_lot_origine} />
-									<Ligne libelle="Espèce" valeur={apercu.espece} />
-									<Ligne libelle="Bassin source" valeur={apercu.reference_bassin_source} />
-									<Ligne libelle="Bassin destination" valeur={apercu.reference_bassin_destination} />
-									<Ligne libelle="Effectif sortant" valeur={nombre(apercu.quantite_sortie)} style="total" />
-								</dl>
-							</section>
-							<section className="closure-bilan-bloc" aria-label="Hapas vidés">
-								<h4>Hapas vidés</h4>
-								<dl>
-									{apercu.lignes.map((ligne) => (
-										<Ligne key={ligne.id_hapa} libelle={ligne.nom_hapa} valeur={nombre(ligne.quantite)} />
-									))}
-								</dl>
-							</section>
+					{(apercu || lignesVente.length > 0) && (
+						<div className="sortie-panneaux">
+							{apercu && (
+								<section className="sortie-panneau is-grossissement" aria-label="Hapas transférés">
+									<h4>Hapas transférés (destination Grossissement)</h4>
+									<dl>
+										{apercu.lignes.map((ligne) => (
+											<Ligne key={ligne.id_hapa} libelle={ligne.nom_hapa} valeur={nombre(ligne.quantite)} />
+										))}
+										<Ligne
+											libelle="Effectif initial du lot de grossissement"
+											valeur={nombre(apercu.quantite_sortie)}
+											style="total"
+										/>
+									</dl>
+									<p className="sortie-panneau-note">
+										Effectif vivant lu dans le registre à la date de sortie (morts déjà déduits).
+									</p>
+								</section>
+							)}
+							{lignesVente.length > 0 && (
+								<section className="sortie-panneau is-reste" aria-label="Hapas qui restent en stock">
+									<h4>Hapas qui restent en stock (destination Vente)</h4>
+									<dl>
+										{lignesVente.map((ligne) => (
+											<Ligne key={ligne.id_hapa} libelle={ligne.nom_hapa} valeur={nombre(ligne.effectif)} />
+										))}
+									</dl>
+									<p className="sortie-panneau-note">
+										Non concernés par cette sortie. Ils sortiront par une « Sortie vente ».
+									</p>
+								</section>
+							)}
 						</div>
+					)}
+					{apercu && (
+						<p className="sortie-apres-validation">
+							<strong>Après validation :</strong> le lot {apercu.reference_lot_origine} passe « En grossissement ». Il
+							sera clôturé à la clôture de son lot de grossissement.
+						</p>
 					)}
 				</fieldset>
 			)}
@@ -461,7 +505,12 @@ export function SortieGrossissementForm({ initialStockId }: { initialStockId?: s
 
 			<div className="form-actions">
 				{etape === 1 ? (
-					<Button variant="ghost" href="/production/grossissement">Annuler</Button>
+					<Button
+						variant="ghost"
+						href={`/production/grossissement/nouveau${initialStockId ? `?stock=${encodeURIComponent(initialStockId)}` : ""}`}
+					>
+						Retour
+					</Button>
 				) : (
 					<button
 						className="button button-ghost"
@@ -474,7 +523,7 @@ export function SortieGrossissementForm({ initialStockId }: { initialStockId?: s
 				)}
 				{etape < 3 ? (
 					<button className="button button-primary" type="submit" disabled={!etapeOk(etape as 1 | 2)}>
-						Suivant →
+						{etape === 1 ? "Suivant : pesée initiale" : "Suivant : lot de grossissement"}
 					</button>
 				) : (
 					<button className="button button-primary" type="submit" disabled={isSubmitting || !cle}>

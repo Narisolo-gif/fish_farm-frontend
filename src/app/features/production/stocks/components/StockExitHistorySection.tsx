@@ -73,15 +73,24 @@ export function StockExitHistorySection({
 	}, [load]);
 
 	const peutSortir = useCan("lots_grossissement", "create");
+	const peutVendre = useCan("sorties_stock", "vente");
 	const peutAnnuler = useCan("sorties_stock", "annuler");
 
-	// La sortie se fait depuis l'écran de sortie du grossissement (guide § 4.7), une seule sortie validée par lot.
+	// Sorties depuis l'écran « Nouvelle sortie de stock » (retour 6) :
+	// vers le grossissement (hapas « grossissement », une seule sortie validée par lot) et vente (hapas « vente »).
+	const aDesHapasGrossissement = finalite === "GROSSISSEMENT" || finalite === "MIXTE";
+	const aDesHapasVente = finalite === "VENTE" || finalite === "MIXTE";
+	const lotCloture = lotStade === "CLOTUREE";
+	const grossissementPossible = aDesHapasGrossissement && (lotStade === null || lotStade === "EN_STOCK");
+	const ventePossible = aDesHapasVente && !lotCloture;
 	const creationBlockedReason =
-		finalite !== "GROSSISSEMENT"
-			? `Finalité du stock : ${finalite === "VENTE" ? "vente" : "non définie"}. Seule la sortie vers le grossissement existe.`
-			: lotStade !== null && lotStade !== "EN_STOCK"
-				? "Le lot n'est plus au stade « En stock » : aucune nouvelle sortie n'est possible."
-				: "";
+		finalite === null
+			? "Finalité du stock non définie : aucune sortie n'est possible."
+			: lotCloture
+				? "Le lot est clôturé : aucune nouvelle sortie n'est possible."
+				: !grossissementPossible && !ventePossible
+					? "Le lot n'est plus au stade « En stock » : aucune nouvelle sortie n'est possible."
+					: "";
 
 	const filteredSorties = sorties.filter(
 		(sortie) =>
@@ -111,8 +120,19 @@ export function StockExitHistorySection({
 			<SectionHeading
 				title="Historique de sortie"
 				action={
-					peutSortir && !creationBlockedReason ? (
-						<Button href={`/production/grossissement/nouveau?stock=${stockId}`}>Sortir vers le grossissement</Button>
+					(peutSortir && grossissementPossible) || (peutVendre && ventePossible) ? (
+						<div className="lot-actions">
+							{peutSortir && grossissementPossible && (
+								<Button href={`/production/grossissement/nouveau?type=grossissement&stock=${stockId}`}>
+									Sortir vers le grossissement
+								</Button>
+							)}
+							{peutVendre && ventePossible && (
+								<Button variant="ghost" href={`/production/grossissement/nouveau?type=vente&stock=${stockId}`}>
+									Vendre
+								</Button>
+							)}
+						</div>
 					) : undefined
 				}
 			/>
