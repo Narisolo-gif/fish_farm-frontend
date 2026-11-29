@@ -39,9 +39,6 @@ export const MATRICE = {
 		update: ADMIN_SEUL,
 		partial_update: ADMIN_SEUL,
 		destroy: ADMIN_SEUL,
-		// Clôture manuelle d'un lot 100 % vente (retour 6).
-		apercu_cloture: TOUS,
-		cloturer: PILOTAGE,
 	},
 	utilisateurs: {
 		list: [ADMINISTRATEUR, DIRECTEUR, GESTIONNAIRE],

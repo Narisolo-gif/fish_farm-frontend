@@ -31,6 +31,8 @@ describe("can", () => {
 		["Employé", "sorties_stock", "vente", false],
 		["Directeur", "sorties_stock", "apercu_vente", true],
 		["Gestionnaire", "sorties_stock", "apercu_vente", false],
+		["Administrateur", "roles", "cloturer", false],
+		["Employé", "roles", "apercu_cloture", false],
 	] as const)("%s / %s.%s → %s", (role, ressource, action, attendu) => {
 		expect(can(role, ressource, action)).toBe(attendu);
 	});
