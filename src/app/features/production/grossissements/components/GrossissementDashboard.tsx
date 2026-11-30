@@ -90,7 +90,7 @@ export function GrossissementDashboard({ lot }: { lot: LotGrossissementRecord })
 			{peutExporter && (
 				<div className="suivi-export">
 					<button
-						className="button button-ghost"
+						className="button button-ghost button-excel"
 						type="button"
 						disabled={exportEnCours}
 						onClick={() => void exporter(suivi)}
