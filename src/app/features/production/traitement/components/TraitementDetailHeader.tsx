@@ -13,6 +13,7 @@ import { formatDate } from "@/lib/formatters";
 export function TraitementDetailHeader({
 	dateOuverture,
 	referenceLot,
+	referenceBassin,
 	statut,
 	duree,
 	isLoading,
@@ -21,6 +22,7 @@ export function TraitementDetailHeader({
 }: {
 	dateOuverture: string | null;
 	referenceLot: string | null;
+	referenceBassin: string | null;
 	statut: "EN_COURS" | "CLOTUREE" | null;
 	/** Durée prévue (retour 3) ; absente d'un backend plus ancien. */
 	duree: DureeTraitement | null;
@@ -46,6 +48,10 @@ export function TraitementDetailHeader({
 				<div>
 					<dt>Lot</dt>
 					<dd>{isLoading ? <SqueletteTexte /> : referenceLot ?? "—"}</dd>
+				</div>
+				<div>
+					<dt>Bassin</dt>
+					<dd>{isLoading ? <SqueletteTexte /> : referenceBassin ?? "—"}</dd>
 				</div>
 				<div>
 					<dt>Statut</dt>
