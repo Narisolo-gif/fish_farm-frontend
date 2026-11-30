@@ -129,12 +129,29 @@ export type GroupeSaisies = {
 };
 
 /**
+ * Champs de période d'une saisie, complétés comme le backend (`jours_periode`) quand ils manquent :
+ * saisie antérieure au retour 4, ou backend qui ne les renvoie pas encore. Elle couvre alors
+ * un seul jour, celui de `date_distribution` à l'heure de la ferme.
+ */
+export function normaliserSaisie(saisie: ConsommationProvende): ConsommationProvende {
+	const dateFin = saisie.date_fin ?? jourLocal(new Date(saisie.date_distribution));
+	const dateDebut = saisie.date_debut ?? dateFin;
+	return {
+		...saisie,
+		date_debut: dateDebut,
+		date_fin: dateFin,
+		nombre_jours: saisie.nombre_jours ?? nombreJours(dateDebut, dateFin) ?? 1,
+		quantite_g: saisie.quantite_g ?? Math.round(toKg(saisie.quantite_kg) * 1000),
+	};
+}
+
+/**
  * Une saisie par période crée une ligne par hapa : on les regroupe comme à l'écran de saisie.
  * Même période, provende, statut, auteur et observation, créées à quelques secondes d'écart,
  * sans hapa en double. Les plus récentes d'abord.
  */
 export function groupesSaisies(consommations: ConsommationProvende[]): GroupeSaisies[] {
-	const triees = [...consommations].sort(
+	const triees = consommations.map(normaliserSaisie).sort(
 		(a, b) => Date.parse(a.created_at) - Date.parse(b.created_at) || a.id - b.id,
 	);
 	const groupes: (GroupeSaisies & { cleEnvoi: string; dernier: number })[] = [];
