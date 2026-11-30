@@ -69,7 +69,7 @@ export function GrossissementDetailHeader({
 							: pending}
 					</dd>
 				</div>
-				<div>
+				{/* <div>
 					<dt>{isClosed ? "Poids moyen final" : "Poids moyen actuel"}</dt>
 					<dd>
 						{lot
@@ -80,7 +80,7 @@ export function GrossissementDetailHeader({
 							: pending}
 						{lot && !isClosed && lot.date_derniere_pesee && ` (pesée du ${formatDate(lot.date_derniere_pesee)})`}
 					</dd>
-				</div>
+				</div>*/}
 				{lot && !isClosed && (
 					<div>
 						<dt>Prochaine pesée</dt>
