@@ -127,6 +127,8 @@ export const MATRICE = {
 		partial_update: PILOTAGE,
 		cloturer: PILOTAGE,
 		evacuer: PILOTAGE,
+		// Export Excel du cycle : interface seulement, aucune route backend (données du suivi).
+		exporter_cycle: PILOTAGE,
 	},
 	pesees: {
 		...LECTURE,
