@@ -17,6 +17,7 @@ import {
 	LOT_PARCOURS_LABELS,
 	getStadeBadgeClass,
 	getStadeLabel,
+	getLotEclosionContributions,
 	type LotRecord,
 } from "@/app/features/production/lots/types/lot.types";
 import { Squelette } from "@/components/Chargement";
@@ -33,7 +34,7 @@ export default function LotsPage() {
 		matchesSearch(
 			[
 				lot.reference,
-				lot.reference_eclosion,
+				...getLotEclosionContributions(lot).map((origin) => origin.reference_eclosion),
 				LOT_ESPECE_LABELS[lot.espece] ?? lot.espece,
 				lot.quantite_initiale,
 				LOT_PARCOURS_LABELS[lot.parcours_production],
@@ -106,12 +107,12 @@ export default function LotsPage() {
 							{visibleLots.length > 0 ? (
 								<DataTable
 									className="ecloserie-table lots-table table-with-actions"
-									headers={["Référence", "Éclosion", "Espèce", "Quantité initiale", "Parcours", "Stade", "Créé le", "Actions"]}
+									headers={["Référence", "Éclosions", "Espèce", "Quantité initiale", "Parcours", "Stade", "Créé le", "Actions"]}
 									rows={visibleLots.map((lot) => [
 										<Link key={`${lot.id}-ref`} href={`/production/lots/${lot.id}`}>
 											<strong>{lot.reference}</strong>
 										</Link>,
-										lot.reference_eclosion,
+										getLotEclosionContributions(lot).map((origin) => origin.reference_eclosion).join(", ") || "—",
 										LOT_ESPECE_LABELS[lot.espece] ?? lot.espece,
 										lot.quantite_initiale.toLocaleString("fr-FR"),
 										LOT_PARCOURS_LABELS[lot.parcours_production] ?? lot.parcours_production,

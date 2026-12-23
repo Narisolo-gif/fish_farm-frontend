@@ -2025,6 +2025,73 @@ tr:last-child td {
     gap: 0 16px
 }
 
+.lot-eclosions-section {
+    padding-bottom: 8px
+}
+
+.lot-eclosions-section > .helper-text {
+    margin: 0 0 8px
+}
+
+.lot-eclosions-list {
+    display: flex;
+    flex-direction: column
+}
+
+.lot-eclosion-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 250px);
+    align-items: center;
+    gap: 16px;
+    padding: 10px 0;
+    border-top: 1px solid var(--line)
+}
+
+.form-card .lot-eclosion-selection {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--ink);
+    cursor: pointer
+}
+
+.form-card .lot-eclosion-selection input[type="checkbox"] {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--teal)
+}
+
+.lot-eclosion-details {
+    display: flex;
+    flex-direction: column;
+    gap: 3px
+}
+
+.lot-eclosion-details small {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500
+}
+
+.form-card .lot-eclosion-quantity {
+    margin: 0
+}
+
+@media (max-width: 600px) {
+    .lot-eclosion-row {
+        grid-template-columns: minmax(0, 1fr)
+    }
+
+    .form-card .lot-eclosion-quantity {
+        margin-left: 26px
+    }
+}
+
 /* Provende saisie par période (retour 4) */
 .provende-periode-form {
     display: grid;

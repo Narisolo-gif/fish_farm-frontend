@@ -8,7 +8,10 @@ afterEach(() => {
 
 const creation = {
 	reference: "LOT-1",
-	id_eclosion: 4,
+	eclosions: [
+		{ id_eclosion: 4, quantite_alevins: 750 },
+		{ id_eclosion: 7, quantite_alevins: 250 },
+	],
 	date_creation: "2026-11-18",
 	parcours_production: "TRAITEMENT_REQUIS" as const,
 	observations: "",
@@ -40,19 +43,50 @@ describe("lotApi", () => {
 		expect("cloturerLot" in lotApi).toBe(false);
 	});
 
-	it("propose seulement les éclosions actives sans lot", async () => {
-		const { appels } = mockApi(({ url }) => ({
-			body: url.includes("/ecloserie/")
-				? [
-						{ id: 1, reference: "ECL-1", statut: "ACTIF" },
-						{ id: 2, reference: "ECL-2", statut: "ACTIF" },
-						{ id: 3, reference: "ECL-3", statut: "INACTIF" },
-					]
-				: [{ id: 9, reference_eclosion: "ECL-1" }],
-		}));
+	it("propose les éclosions actives avec un disponible positif, même si elles alimentent déjà un lot", async () => {
+		const { appels } = mockApi(({ url }) => {
+			if (url.includes("/ecloserie/")) {
+				return {
+					body: [
+						{ id: 1, reference: "ECL-1", reference_ponte: "PON-1", quantite_alevins_disponible: 25, statut: "ACTIF" },
+						{ id: 2, reference: "ECL-2", reference_ponte: "PON-2", quantite_alevins_disponible: 0, statut: "ACTIF" },
+						{ id: 3, reference: "ECL-3", reference_ponte: "PON-3", quantite_alevins_disponible: 60, statut: "INACTIF" },
+					],
+				};
+			}
+			if (url.includes("/pontes/")) {
+				return {
+					body: [
+						{ id: 1, reference: "PON-1", reproduction: 8 },
+						{ id: 2, reference: "PON-2", reproduction: 8 },
+						{ id: 3, reference: "PON-3", reproduction: 9 },
+					],
+				};
+			}
+			return {
+				body: [
+					{ id: 8, espece: "CARPE" },
+					{ id: 9, espece: "TILAPIA" },
+				],
+			};
+		});
 		const disponibles = await lotApi.getAvailableEclosions();
-		expect(disponibles.map((e) => e.reference)).toEqual(["ECL-2"]);
-		expect(appels.map((a) => a.url).some((u) => /\/api\/v1\/ecloserie\/$/.test(u))).toBe(true);
+		expect(disponibles).toMatchObject([
+			{ reference: "ECL-1", quantite_alevins_disponible: 25, espece: "CARPE" },
+		]);
+		expect(appels.map((a) => new URL(a.url).pathname)).toEqual([
+			"/api/v1/ecloserie/",
+			"/api/v1/reproduction/pontes/",
+			"/api/v1/reproduction/reproductions/",
+		]);
+	});
+
+	it("ne charge pas les pontes si aucune éclosion n'a de disponible", async () => {
+		const { appels } = mockApi(() => ({
+			body: [{ id: 1, reference: "ECL-1", quantite_alevins_disponible: 0, statut: "ACTIF" }],
+		}));
+		await expect(lotApi.getAvailableEclosions()).resolves.toEqual([]);
+		expect(appels).toHaveLength(1);
 	});
 
 	it("calcule l'effectif du lot depuis le registre", async () => {

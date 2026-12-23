@@ -11,6 +11,7 @@ import {
 	LOT_ESPECE_LABELS,
 	LOT_PARCOURS_LABELS,
 	getLotSteps,
+	getLotEclosionContributions,
 	getStadeBadgeClass,
 	getStadeLabel,
 	type LotRecord,
@@ -92,6 +93,7 @@ export function LotDetails({ lotId }: { lotId: string }) {
 
 	const steps = getLotSteps(lot.parcours_production);
 	const currentIndex = steps.indexOf(lot.stade);
+	const eclosionContributions = getLotEclosionContributions(lot);
 
 	return (
 		<div className="page">
@@ -172,10 +174,15 @@ export function LotDetails({ lotId }: { lotId: string }) {
 
 			<section className="lot-overview" aria-label="Informations du lot">
 				<article className="lot-info-panel">
-					<h2>Éclosion d&apos;origine</h2>
-					<p>
-						<Link href="/production/ecloserie">{lot.reference_eclosion}</Link>
-					</p>
+					<h2>Éclosions d&apos;origine</h2>
+					{eclosionContributions.length > 0
+						? eclosionContributions.map((origin) => (
+								<p key={origin.id_eclosion}>
+									<Link href="/production/ecloserie">{origin.reference_eclosion}</Link>
+									{" · "}{origin.quantite_alevins.toLocaleString("fr-FR")} alevins
+								</p>
+							))
+						: <p>—</p>}
 				</article>
 				<article className="lot-info-panel">
 					<h2>Espèce</h2>

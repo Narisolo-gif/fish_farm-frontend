@@ -14,6 +14,7 @@ export type ApiEclosionRecord = {
 	date_eclosion: string;
 	quantite_oeufs_eclos: number | string | null;
 	quantite_alevins_obtenu: number;
+	quantite_alevins_disponible: number;
 	observation: string | null;
 	statut?: "ACTIF" | "INACTIF" | string;
 };

@@ -18,7 +18,7 @@ import type {
 	ReproductionRecord,
 } from "@/app/features/production/reproduction/types/reproduction.types";
 import type { EnvironmentalBasin } from "@/app/features/production/shared/environnement/types/environment.types";
-import type { LotRecord } from "@/app/features/production/lots/types/lot.types";
+import { getLotEclosionContributions, type LotRecord } from "@/app/features/production/lots/types/lot.types";
 import { useCan } from "@/lib/currentUser";
 import { getEclosions } from "@/app/features/production/ecloserie/services/ecloserieApi";
 import { getLots } from "@/app/features/production/lots/services/lotApi";
@@ -95,10 +95,17 @@ export function EcloserieDashboard() {
 		const reproductionBasin = new Map(reproductions.map((reproduction) => [reproduction.id, reproduction.bassin]));
 		return new Map(pontes.map((ponte) => [ponte.reference, reproductionBasin.get(ponte.reproduction)]));
 	}, [pontes, reproductions]);
-	const lotByEclosionReference = useMemo(
-		() => new Map(lots.map((lot) => [lot.reference_eclosion, lot])),
-		[lots],
-	);
+	const lotsByEclosionReference = useMemo(() => {
+		const lotsByReference = new Map<string, LotRecord[]>();
+		lots.forEach((lot) => {
+			getLotEclosionContributions(lot).forEach(({ reference_eclosion }) => {
+				const relatedLots = lotsByReference.get(reference_eclosion) ?? [];
+				relatedLots.push(lot);
+				lotsByReference.set(reference_eclosion, relatedLots);
+			});
+		});
+		return lotsByReference;
+	}, [lots]);
 	const basinReproductions =reproductions.filter((reproduction) => reproduction.bassin === selectedBasinId);
 	const currentLot = getCurrentLot(basinReproductions);
 	const basinEclosions = eclosions.filter(
@@ -169,9 +176,10 @@ export function EcloserieDashboard() {
 					) : visibleEclosions.length > 0 ? (
 						<DataTable
 							className="ecloserie-table"
-							headers={["Référence", "Référence ponte", "Date d’éclosion", "Quantité d’alevins obtenus", "Quantité d’œufs éclos", "Observation", "Lot"]}
+							headers={["Référence", "Référence ponte", "Date d’éclosion", "Quantité d’alevins obtenus", "Quantité d’œufs éclos", "Observation", "Lots / disponible"]}
 							rows={visibleEclosions.map((eclosion) => {
-								const lot = lotByEclosionReference.get(eclosion.reference);
+								const relatedLots = lotsByEclosionReference.get(eclosion.reference) ?? [];
+								const hasAvailableFry = eclosion.quantite_alevins_disponible > 0;
 								return [
 								<strong key={`${eclosion.id}-reference`}>{eclosion.reference}</strong>,
 								eclosion.reference_ponte,
@@ -181,15 +189,33 @@ export function EcloserieDashboard() {
 									? "—"
 									: Number(eclosion.quantite_oeufs_eclos).toLocaleString("fr-FR"),
 								eclosion.observation || "—",
-								lot ? (
-									<Link key={`${eclosion.id}-lot`} href={`/production/lots/${lot.id}`}>{lot.reference}</Link>
-								) : peutCreerLot && (eclosion.statut === undefined || eclosion.statut === "ACTIF") ? (
-									<Link key={`${eclosion.id}-lot`} href={`/production/lots/new?eclosion=${eclosion.id}`}>
-										Créer le lot
-									</Link>
-								) : (
-									"—"
-								),
+								<span key={`${eclosion.id}-lots`}>
+									{relatedLots.map((lot, index) => (
+										<span key={lot.id}>
+											{index > 0 && ", "}
+											<Link href={`/production/lots/${lot.id}`}>{lot.reference}</Link>
+										</span>
+									))}
+									{hasAvailableFry && (
+										<>
+											{relatedLots.length > 0 && " · "}
+											<span>{eclosion.quantite_alevins_disponible.toLocaleString("fr-FR")} disponibles</span>
+										</>
+									)}
+									{peutCreerLot &&
+										hasAvailableFry &&
+										(eclosion.statut === undefined || eclosion.statut === "ACTIF") && (
+											<>
+												{" · "}
+												<Link href={`/production/lots/new?eclosion=${eclosion.id}`}>
+													{relatedLots.length > 0
+														? "Créer un autre lot"
+														: "Créer le lot"}
+												</Link>
+											</>
+										)}
+									{relatedLots.length === 0 && !hasAvailableFry && "—"}
+								</span>,
 							];
 							})}
 						/>
