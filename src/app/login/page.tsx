@@ -1,3 +1,19 @@
-import Link from "next/link";
+import { ConnexionForm } from "@/app/login/ConnexionForm";
 
-export default function LoginPage() { return <div className="login-page"><form className="login-card"><div className="logo-box">Fish Farm Anosy</div><h1>Bon retour</h1><p>Connectez-vous à votre espace de pilotage.</p><label>Email<input type="email" placeholder="vous@fishfarm.local" /></label><label>Mot de passe<input type="password" placeholder="••••••••" /></label><button className="button button-primary" type="submit">Se connecter</button><Link href="/" className="back-link">← Retour à l'accueil</Link></form></div>; }
+/**
+ * Connexion. `?raison=` affiche l'invitation à se (re)connecter (session expirée, non connecté,
+ * déconnexion) ; `?suite=` est la page à retrouver après connexion, si le rôle y a droit.
+ */
+export default async function LoginPage({
+	searchParams,
+}: {
+	searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+	const { raison, suite } = await searchParams;
+	return (
+		<ConnexionForm
+			raison={typeof raison === "string" ? raison : undefined}
+			suite={typeof suite === "string" ? suite : undefined}
+		/>
+	);
+}
