@@ -213,6 +213,20 @@ describe("groupesSaisies", () => {
 		expect(groupes.map((groupe) => groupe.ids)).toEqual([[5], [1], [2], [3], [4]]);
 	});
 
+	it("backend sans le retour 4 (ni date_debut, ni date_fin, ni quantite_g) : un jour, celui de date_distribution", () => {
+		const ancienne = saisie({ quantite_kg: "1.250", date_distribution: "2026-11-26T22:30:00Z" }) as Partial<ConsommationProvende>;
+		delete ancienne.date_debut;
+		delete ancienne.date_fin;
+		delete ancienne.nombre_jours;
+		delete ancienne.quantite_g;
+		const [groupe] = groupesSaisies([ancienne as ConsommationProvende]);
+		// 22:30 UTC = 01:30 le 27/11 à Antananarivo.
+		expect(groupe.periode).toBe("le 27/11 (1 j)");
+		expect(groupe.date_debut).toBe("2026-11-27");
+		expect(groupe.totalG).toBe(1250);
+		expect(groupe.lignes[0].quantite_g).toBe(1250);
+	});
+
 	it("saisie ancienne d'un jour sans hapa : « le 27/11 (1 j) », bassin entier", () => {
 		const [groupe] = groupesSaisies([
 			saisie({ id_hapa: null, nom_hapa: null, date_debut: "2026-11-27", nombre_jours: 1 }),

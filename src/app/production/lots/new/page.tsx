@@ -12,7 +12,7 @@ export default async function NewLotPage({
 		<div className="page">
 			<PageHeader
 				title="Créer un lot"
-				description="Un lot est créé à partir d'une éclosion active ; l'espèce et la quantité initiale en sont reprises."
+				description="Un lot peut regrouper des alevins issus de plusieurs éclosions de même espèce."
 			/>
 			<LotForm mode="create" initialEclosionId={typeof eclosion === "string" ? eclosion : undefined} />
 		</div>

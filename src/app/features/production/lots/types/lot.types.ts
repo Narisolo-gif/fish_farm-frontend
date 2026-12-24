@@ -5,11 +5,18 @@ export type LotStade ="CREEE" | "EN_TRAITEMENT" | "EN_STOCK" | "EN_GROSSISSEMENT
 export type LotParcours = "TRAITEMENT_REQUIS" | "SANS_TRAITEMENT";
 export type LotEspece = "CARPE" | "TILAPIA";
 
+export type LotEclosionContribution = {
+	id_eclosion: number;
+	reference_eclosion: string;
+	quantite_alevins: number;
+};
+
 export type LotRecord = {
 	id: number;
 	reference: string;
-	id_eclosion: number;
-	reference_eclosion: string;
+	id_eclosion: number | null;
+	reference_eclosion: string | null;
+	eclosions?: LotEclosionContribution[];
 	date_creation: string;
 	espece: LotEspece | string;
 	id_utilisateur_createur: number;
@@ -20,6 +27,18 @@ export type LotRecord = {
 	created_at: string;
 	updated_at: string;
 };
+
+export function getLotEclosionContributions(
+	lot: Pick<LotRecord, "eclosions" | "id_eclosion" | "reference_eclosion" | "quantite_initiale">,
+): LotEclosionContribution[] {
+	if (lot.eclosions?.length) return lot.eclosions;
+	if (lot.id_eclosion === null || !lot.reference_eclosion) return [];
+	return [{
+		id_eclosion: lot.id_eclosion,
+		reference_eclosion: lot.reference_eclosion,
+		quantite_alevins: lot.quantite_initiale,
+	}];
+}
 
 type MouvementEffectif = Pick<
 	SharedMouvementEffectif,
@@ -63,7 +82,7 @@ export function computeLotEffectif(lot: Pick<LotRecord, "id" | "quantite_initial
 
 export type LotCreatePayload = {
 	reference: string;
-	id_eclosion: number;
+	eclosions: Array<Pick<LotEclosionContribution, "id_eclosion" | "quantite_alevins">>;
 	date_creation: string;
 	parcours_production: LotParcours;
 	observations: string;

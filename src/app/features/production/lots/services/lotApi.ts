@@ -3,13 +3,21 @@ import { apiRequest } from "@/lib/apiClient";
 import {
 	computeLotEffectif,
 	type LotCreatePayload,
+	type LotEspece,
 	type LotRecord,
 	type LotUpdatePayload,
 } from "@/app/features/production/lots/types/lot.types";
 import type { MouvementEffectif } from "@/app/features/production/shared/mortalite-ui/types/mortalite.types";
 import { getEclosions } from "@/app/features/production/ecloserie/services/ecloserieApi";
+import {
+	getPontes,
+	getReproductions,
+} from "@/app/features/production/reproduction/services/reproductionApi";
+import type { ApiEclosionRecord } from "@/app/features/production/ecloserie/data/ecloserieData";
 
 type ApiListResponse<T> = T[] | { results: T[] };
+
+export type EclosionDisponible = ApiEclosionRecord & { espece: LotEspece };
 
 function lotUrl(lotId: number | string) {
 	return `/api/v1/lots/${encodeURIComponent(String(lotId))}/`;
@@ -36,13 +44,25 @@ export async function getLotEffectif(lot: Pick<LotRecord, "id" | "quantite_initi
 	return computeLotEffectif(lot, mouvements);
 }
 
-/** Éclosions actives qui n'ont pas encore donné de lot (relation OneToOne côté backend). */
+/** Éclosions actives dont une partie des alevins reste disponible pour un lot. */
 export async function getAvailableEclosions() {
-	const [eclosions, lots] = await Promise.all([getEclosions(), getLots()]);
-	const usedReferences = new Set(lots.map((lot) => lot.reference_eclosion));
-	return eclosions.filter(
-		(eclosion) => eclosion.statut === "ACTIF" && !usedReferences.has(eclosion.reference),
+	const candidates = (await getEclosions()).filter(
+		(eclosion) => eclosion.statut === "ACTIF" && eclosion.quantite_alevins_disponible > 0,
 	);
+	if (candidates.length === 0) return [];
+
+	const [pontes, reproductions] = await Promise.all([getPontes(), getReproductions()]);
+	const ponteByReference = new Map(pontes.map((ponte) => [ponte.reference, ponte]));
+	const reproductionById = new Map(reproductions.map((reproduction) => [reproduction.id, reproduction]));
+
+	return candidates.map((eclosion) => {
+		const ponte = ponteByReference.get(eclosion.reference_ponte);
+		const reproduction = ponte ? reproductionById.get(ponte.reproduction) : undefined;
+		if (!reproduction) {
+			throw new Error(`Impossible de déterminer l'espèce de l'éclosion ${eclosion.reference}.`);
+		}
+		return { ...eclosion, espece: reproduction.espece };
+	});
 }
 
 export async function createLot(payload: LotCreatePayload) {

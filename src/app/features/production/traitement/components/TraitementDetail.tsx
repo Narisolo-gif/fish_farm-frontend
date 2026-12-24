@@ -107,6 +107,7 @@ export function TraitementDetail({ traitementId }: { traitementId: string }) {
 			<TraitementDetailHeader
 				dateOuverture={traitementDetail?.date_ouverture ?? null}
 				referenceLot={traitementDetail?.reference_lot ?? null}
+				referenceBassin={traitementDetail?.reference_bassin ?? null}
 				statut={traitementDetail?.statut ?? null}
 				duree={traitementDetail ?? null}
 				isLoading={isLoadingDetail}
