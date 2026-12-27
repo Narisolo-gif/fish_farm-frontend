@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { StatCard } from "@/components/ui";
-import { formatDate, formatDecimal } from "@/lib/formatters";
+import { formatDate, formatDecimal, todayIso } from "@/lib/formatters";
+import { useCan } from "@/lib/currentUser";
 import { AssistantIaAlerte, useExplicationsAlertes } from "@/app/features/production/grossissements/components/AssistantIaAlerte";
 import { CourbeSuivi } from "@/app/features/production/grossissements/components/CourbeSuivi";
 import { getSuivi } from "@/app/features/production/grossissements/services/grossissementApi";
@@ -31,6 +32,23 @@ export function GrossissementDashboard({ lot }: { lot: LotGrossissementRecord })
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState("");
 	const explications = useExplicationsAlertes(lot.id);
+	const peutExporter = useCan("lots_grossissement", "exporter_cycle");
+	const [exportEnCours, setExportEnCours] = useState(false);
+	const [erreurExport, setErreurExport] = useState("");
+
+	// Export Excel du cycle : exceljs n'est chargé qu'au clic (import dynamique).
+	async function exporter(donnees: SuiviLot) {
+		setExportEnCours(true);
+		setErreurExport("");
+		try {
+			const { telechargerCycle } = await import("@/app/features/production/grossissements/exportExcel");
+			await telechargerCycle(donnees, todayIso());
+		} catch {
+			setErreurExport("Impossible de générer le fichier Excel.");
+		} finally {
+			setExportEnCours(false);
+		}
+	}
 
 	// Clé de rechargement : ce qui change après une action sur le lot.
 	const version = `${lot.id}|${lot.date_derniere_pesee ?? ""}|${lot.poids_moyen_actuel ?? ""}|${lot.statut}|${lot.evacue_le ?? ""}`;
@@ -69,6 +87,19 @@ export function GrossissementDashboard({ lot }: { lot: LotGrossissementRecord })
 
 	return (
 		<section className="grossissement-dashboard" aria-label="Dashboard du grossissement">
+			{peutExporter && (
+				<div className="suivi-export">
+					<button
+						className="button button-ghost button-excel"
+						type="button"
+						disabled={exportEnCours}
+						onClick={() => void exporter(suivi)}
+					>
+						{exportEnCours ? "Préparation…" : "Exporter (Excel)"}
+					</button>
+					{erreurExport && <p className="form-error" role="alert">{erreurExport}</p>}
+				</div>
+			)}
 			{cloture && (
 				<p className="helper-text suivi-bandeau" role="status">
 					Cycle clôturé : les valeurs restent consultables.

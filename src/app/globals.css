@@ -668,6 +668,13 @@ button {
     color: var(--teal)
 }
 
+/* Export Excel : survol au vert Excel (#217346), comme la convention des boutons d'export. */
+.button-excel:hover:not(:disabled) {
+    background: #217346;
+    border-color: #217346;
+    color: #fff
+}
+
 .button-danger {
     border: 1px solid #e3b8b8;
     background: #fff;
